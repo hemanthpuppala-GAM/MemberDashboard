@@ -16,6 +16,11 @@ Schedule::command('supabase:sync --write --scheduled')
     ->withoutOverlapping()
     ->when(fn () => config('services.supabase.auto_sync') && \App\Services\People\SupabaseSync::configured() && ! \App\Services\Site\GoLive::isLive());
 
+// After each deploy (the workflow uploads a new deploy-stamp.json): back up, migrate, refresh caches, build
+// Dhyana Mitra's library the first time. DEPLOY_AUTO_APPLY=false returns to the manual cPanel commands.
+Schedule::command('deploy:apply')->everyMinute()->withoutOverlapping()
+    ->when(fn () => (bool) config('deploy.auto_apply', env('DEPLOY_AUTO_APPLY', true)));
+
 // Send queued emails (bulk replies from the support desk) — shared hosting has no long-running worker.
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
 

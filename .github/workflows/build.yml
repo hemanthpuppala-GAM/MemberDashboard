@@ -104,6 +104,12 @@ jobs:
       - run: cp deploy/htaccess-backend-root backend/.htaccess
       - name: Strip local-only files
         run: rm -rf backend/tests backend/node_modules backend/.env backend/storage/logs/*.log
+      - name: Deploy stamp
+        # The server's scheduler (`deploy:apply`, every minute) sees a new stamp and runs the migrations,
+        # refreshes the caches and builds Dhyana Mitra's library — the steps that used to be typed in cPanel.
+        run: |
+          printf '{"sha":"%s","run":"%s","at":"%s"}\n' "$GITHUB_SHA" "$GITHUB_RUN_NUMBER" "$(date -u +%FT%TZ)" > backend/deploy-stamp.json
+          cat backend/deploy-stamp.json
       - name: Keep Laravel's empty working folders
         # FTP only creates folders that hold a file, and Laravel's own
         # placeholders are .gitignore files (excluded below). Without these the
