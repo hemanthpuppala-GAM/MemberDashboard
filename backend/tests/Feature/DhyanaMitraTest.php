@@ -223,6 +223,11 @@ class DhyanaMitraTest extends TestCase
         $this->patchJson("/api/v1/admin/mitra/answers/{$id}", ['status' => 'hidden'])->assertOk();
         $this->getJson("/api/v1/mitra/answers/{$code}")->assertNotFound();
 
+        $this->postJson('/api/v1/admin/mitra/test')->assertOk()->assertJsonPath('ok', true)->assertJsonPath('lang', 'te')->assertJsonPath('model', 'fake');
+        config(['mitra.enabled' => false]);
+        $this->postJson('/api/v1/admin/mitra/test')->assertOk()->assertJsonPath('ok', false);
+        config(['mitra.enabled' => true]);
+
         $talk = MitraVideo::where('code', 'TESTVID0001')->first();
         $this->getJson('/api/v1/admin/mitra/videos')->assertOk()->assertJsonPath('0.code', 'TESTVID0001')->assertJsonPath('0.included', true);
         $this->patchJson("/api/v1/admin/mitra/videos/{$talk->id}", ['included' => false, 'notes' => 'Not Sir'])->assertOk()->assertJsonPath('included', false);

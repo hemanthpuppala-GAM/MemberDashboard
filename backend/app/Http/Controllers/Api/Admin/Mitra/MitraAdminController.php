@@ -8,6 +8,7 @@ use App\Models\Mitra\MitraChunk;
 use App\Models\Mitra\MitraShare;
 use App\Models\Mitra\MitraVideo;
 use App\Models\Reports\ActivityLog;
+use App\Services\Mitra\Llm\LlmUnavailable;
 use App\Services\Mitra\Mitra;
 use App\Services\Mitra\Speech;
 use Illuminate\Http\Request;
@@ -128,6 +129,25 @@ class MitraAdminController extends Controller
         ActivityLog::create(['user_id' => auth('sanctum')->id(), 'action' => 'reviewed dhyana mitra answer', 'target_type' => 'MitraAnswer', 'target_id' => $answer->id, 'meta' => ['status' => $answer->status], 'ip_address' => request()->ip()]);
 
         return response()->json($this->row($answer->refresh(), true));
+    }
+
+    /** "Test the model": one short understand call, with the real error shown to admins when it fails. */
+    public function test()
+    {
+        if (! Mitra::enabled()) {
+            return response()->json(['ok' => false, 'error' => 'Not switched on: ANTHROPIC_API_KEY is missing on the server (or MITRA_ENABLED=false).']);
+        }
+        $t0 = microtime(true);
+        try {
+            $u = Mitra::llm()->understand('ధ్యానంలో నిద్ర ఎందుకు వస్తుంది?', null);
+        } catch (LlmUnavailable $e) {
+            $prev = $e->getPrevious();
+            $detail = $prev ? get_class($prev).': '.$prev->getMessage() : $e->getMessage();
+
+            return response()->json(['ok' => false, 'error' => mb_substr(preg_replace('/sk-ant-[\w-]+/', 'sk-ant-…', $detail) ?? $detail, 0, 1200), 'ms' => (int) ((microtime(true) - $t0) * 1000)]);
+        }
+
+        return response()->json(['ok' => true, 'ms' => (int) ((microtime(true) - $t0) * 1000), 'model' => $u['usage']['model'], 'lang' => $u['lang'], 'script' => $u['script'], 'intent' => $u['intent'], 'question_en' => $u['question_en'], 'keywords' => $u['keywords'], 'tokens' => ['in' => $u['usage']['in'], 'out' => $u['usage']['out']]]);
     }
 
     public function videos()

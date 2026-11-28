@@ -273,6 +273,7 @@ export const api = {
   updateMitraAnswer: (id, payload) => apiFetch(`/admin/mitra/answers/${id}`, { method: "PATCH", body: payload }),
   mitraVideos: () => apiFetch("/admin/mitra/videos"),
   updateMitraVideo: (id, payload) => apiFetch(`/admin/mitra/videos/${id}`, { method: "PATCH", body: payload }),
+  mitraTest: () => apiFetch("/admin/mitra/test", { method: "POST" }),
 
   broadcasts: () => apiFetch("/admin/broadcasts"),
   createBroadcast: (payload) => apiFetch("/admin/broadcasts", { method: "POST", body: payload }),

@@ -355,6 +355,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/mitra/stats', [MitraAdminController::class, 'stats']);
             Route::get('/mitra/answers', [MitraAdminController::class, 'answers']);
             Route::get('/mitra/videos', [MitraAdminController::class, 'videos']);
+            Route::post('/mitra/test', [MitraAdminController::class, 'test'])->middleware('throttle:10,1,mitra-test');
         });
         Route::middleware('permission:cms.edit')->group(function () {
             Route::patch('/mitra/answers/{answer}', [MitraAdminController::class, 'update']);
