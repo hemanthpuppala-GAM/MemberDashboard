@@ -23,7 +23,7 @@ const TABS = [
   { key: "advanced", label: "Advanced" },
 ];
 
-const BOOLEAN_FIELDS = { banner: ["enabled"], maintenance: ["enabled"], email: ["notifyOnSubmission"] };
+const BOOLEAN_FIELDS = { banner: ["enabled"], maintenance: ["enabled"], email: ["notifyOnSubmission"], advanced: ["elevenlabsVoiceIsSir"] };
 
 function decodeBooleans(settings) {
   const next = structuredClone(settings);
@@ -362,6 +362,21 @@ export default function SettingsPage() {
               fields={[
                 ["anthropicWorkspaceId", "Anthropic workspace ID", "Needed when the API key is an organization-wide key: Dhyana Mitra and the photo reader send it with every request. Find it in the Anthropic Console → Settings → Workspaces (starts with wrkspc_).", "wrkspc_…"],
               ]}
+            />
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="ElevenLabs API key" hint="Write-only — leave blank to keep the current key. Gives Dhyana Mitra voice in and read-aloud in Telugu, Kannada, Tamil, Hindi and English.">
+                <TextInput type="password" value={settings.advanced?.elevenlabsApiKey ?? ""} onChange={(e) => updateGroup("advanced", { elevenlabsApiKey: e.target.value })} placeholder="••••••••" disabled={!canEdit} />
+              </Field>
+              <Field label="ElevenLabs voice ID" hint="A voice from the ElevenLabs library, or a cloned voice. Blank = the built-in calm voice.">
+                <TextInput value={settings.advanced?.elevenlabsVoiceId ?? ""} onChange={(e) => updateGroup("advanced", { elevenlabsVoiceId: e.target.value })} placeholder="e.g. pqHfZKP75CvOlQylNhV4" disabled={!canEdit} />
+              </Field>
+            </div>
+            <Toggle
+              checked={!!settings.advanced?.elevenlabsVoiceIsSir}
+              onChange={(v) => updateGroup("advanced", { elevenlabsVoiceIsSir: v })}
+              label="This voice is Sir's own (cloned with his consent)"
+              description="Then only answers the team has approved are read in it; every other answer uses the built-in voice, and the card says the voice is generated."
+              disabled={!canEdit}
             />
             <Button as="button" size="sm" className="w-fit" onClick={() => save("advanced", "Advanced settings")} disabled={saving || !canEdit} title={canEdit ? undefined : "You don't have permission to edit settings"}>Save</Button>
             <Button

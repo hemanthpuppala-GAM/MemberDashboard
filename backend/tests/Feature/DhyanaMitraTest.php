@@ -5,12 +5,14 @@ namespace Tests\Feature;
 use App\Models\Auth\Role;
 use App\Models\Auth\User;
 use App\Models\Mitra\MitraAnswer;
+use App\Models\Mitra\MitraAudio;
 use App\Models\Mitra\MitraChunk;
 use App\Models\Mitra\MitraShare;
 use App\Models\Mitra\MitraVideo;
 use App\Models\People\Member;
 use App\Models\Settings\Setting;
 use App\Models\Support\Ticket;
+use App\Services\Mitra\Speech;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
@@ -282,8 +284,52 @@ class DhyanaMitraTest extends TestCase
 
         $audio = $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
         $this->assertStringStartsWith('audio/mpeg', $audio->headers->get('content-type'));
-        Storage::disk('public')->assertExists("mitra/audio/{$code}-te.mp3");
+        Storage::disk('public')->assertExists("mitra/audio/{$code}-te-g.mp3");
         $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
         Http::assertSentCount(2); // the second play came from the saved file
+    }
+
+    public function test_elevenlabs_voice_is_preferred_and_sirs_voice_reads_only_approved_answers(): void
+    {
+        $this->ingest();
+        $code = $this->ask('dhyanam lo nidra enduku vastundi')->json('code');
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertJsonPath('voice', null);
+
+        $admin = $this->admin();
+        Sanctum::actingAs($admin, [], 'sanctum');
+        $this->putJson('/api/v1/admin/settings', ['settings' => ['advanced' => ['elevenlabsApiKey' => 'el-secret', 'elevenlabsVoiceId' => 'sirvoice01', 'elevenlabsVoiceIsSir' => true]]])->assertOk()
+            ->assertJsonMissingPath('advanced.elevenlabsApiKey'); // write-only
+        $this->putJson('/api/v1/admin/settings', ['settings' => ['advanced' => ['elevenlabsApiKey' => '']]])->assertOk(); // blank keeps it
+        $this->assertSame('el-secret', Setting::elevenLabsKey());
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders();
+
+        Storage::fake('public');
+        Http::fake([
+            'https://api.elevenlabs.io/v1/speech-to-text' => Http::response(['language_code' => 'tel', 'text' => 'ధ్యానంలో నిద్ర ఎందుకు వస్తుంది', 'words' => []]),
+            'https://api.elevenlabs.io/v1/text-to-speech/*' => Http::response(str_repeat('mp3', 100), 200, ['Content-Type' => 'audio/mpeg']),
+        ]);
+        $this->getJson('/api/v1/mitra/config')->assertJsonPath('speech', true);
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertJsonPath('voice', 'generic'); // not approved yet
+
+        $wav = 'RIFF'.pack('V', 36).'WAVEfmt '.pack('VvvVVvv', 16, 1, 1, 16000, 32000, 2, 16).'data'.pack('V', 0);
+        $this->post('/api/v1/mitra/transcribe', ['audio' => UploadedFile::fake()->createWithContent('q.wav', $wav), 'lang' => 'auto'])
+            ->assertOk()->assertJsonPath('text', 'ధ్యానంలో నిద్ర ఎందుకు వస్తుంది')->assertJsonPath('lang', 'te');
+        Http::assertSent(fn ($req) => str_contains($req->url(), 'speech-to-text') && $req->hasHeader('xi-api-key', 'el-secret'));
+
+        // Not approved: the built-in voice reads it, not Sir's.
+        $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
+        Http::assertSent(fn ($req) => str_contains($req->url(), 'text-to-speech/'.Speech::DEFAULT_VOICE) && $req['language_code'] === 'te' && $req['model_id'] === 'eleven_v3');
+
+        // Approved: Sir's voice, and a new file (the old one is replaced).
+        Sanctum::actingAs($admin, [], 'sanctum');
+        $id = MitraAnswer::where('code', $code)->value('id');
+        $this->patchJson("/api/v1/admin/mitra/answers/{$id}", ['status' => 'approved'])->assertOk();
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders();
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertJsonPath('voice', 'sir');
+        $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
+        Http::assertSent(fn ($req) => str_contains($req->url(), 'text-to-speech/sirvoice01'));
+        $this->assertSame(1, MitraAudio::where('answer_id', $id)->count());
     }
 }
