@@ -29,13 +29,14 @@ class ClaudeLlm implements MitraLlm
 
     public function understand(string $question, ?string $langHint): array
     {
+        // Schemas carry no minimum/maximum/maxItems: structured outputs reject those, so limits are applied in code.
         $schema = [
             'type' => 'object',
             'properties' => [
                 'lang' => ['type' => 'string', 'enum' => ['en', 'te', 'ta', 'kn', 'hi', 'other']],
                 'script' => ['type' => 'string', 'enum' => ['native', 'latin']],
                 'question_en' => ['type' => 'string'],
-                'keywords' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 16],
+                'keywords' => ['type' => 'array', 'items' => ['type' => 'string']],
                 'intent' => ['type' => 'string', 'enum' => ['teaching', 'health', 'personal', 'crisis', 'offtopic', 'chitchat']],
                 'region' => ['type' => 'string', 'enum' => ['in', 'us', 'unknown']],
             ],
@@ -63,7 +64,7 @@ class ClaudeLlm implements MitraLlm
             'lang' => in_array($lang, Language::LANGS, true) ? $lang : 'en',
             'script' => $out['script'] === 'latin' ? 'latin' : 'native',
             'question_en' => trim((string) $out['question_en']),
-            'keywords' => array_values(array_filter(array_map('strval', $out['keywords'] ?? []))),
+            'keywords' => array_slice(array_values(array_filter(array_map('strval', $out['keywords'] ?? []))), 0, 16),
             'intent' => $out['intent'],
             'region' => $out['region'],
             'usage' => $json['usage'],
@@ -78,14 +79,14 @@ class ClaudeLlm implements MitraLlm
                 'found' => ['type' => 'boolean'],
                 'reason' => ['type' => 'string', 'enum' => ['answered', 'not_in_talks', 'offtopic', 'unclear']],
                 'category' => ['type' => 'string', 'enum' => ['wisdom', 'practice', 'experience', 'health', 'personal']],
-                'confidence' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 100],
+                'confidence' => ['type' => 'integer'],
                 'flags' => ['type' => 'object', 'properties' => ['health' => ['type' => 'boolean'], 'personal' => ['type' => 'boolean'], 'crisis' => ['type' => 'boolean']], 'required' => ['health', 'personal', 'crisis'], 'additionalProperties' => false],
                 'question_native' => ['type' => 'string'],
                 'summary_native' => ['type' => 'string'],
                 'summary_latin' => ['type' => 'string'],
                 'summary_en' => ['type' => 'string'],
-                'captions' => ['type' => 'array', 'maxItems' => 6, 'items' => ['type' => 'object', 'properties' => ['t' => ['type' => 'integer', 'minimum' => 0], 'text' => ['type' => 'string']], 'required' => ['t', 'text'], 'additionalProperties' => false]],
-                'clip' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer', 'minimum' => 0], 'start' => ['type' => 'integer', 'minimum' => 0], 'end' => ['type' => 'integer', 'minimum' => 0]], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
+                'captions' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['t' => ['type' => 'integer'], 'text' => ['type' => 'string']], 'required' => ['t', 'text'], 'additionalProperties' => false]],
+                'clip' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer'], 'start' => ['type' => 'integer'], 'end' => ['type' => 'integer']], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
             ],
             'required' => ['found', 'reason', 'category', 'confidence', 'flags', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip'],
             'additionalProperties' => false,
@@ -138,8 +139,8 @@ class ClaudeLlm implements MitraLlm
             'summary_native' => trim((string) ($out['summary_native'] ?? '')) ?: null,
             'summary_latin' => trim((string) ($out['summary_latin'] ?? '')) ?: null,
             'summary_en' => trim((string) ($out['summary_en'] ?? '')) ?: null,
-            'captions' => array_values(array_filter(array_map(fn ($c) => ['t' => max(0, (int) ($c['t'] ?? 0)), 'text' => trim((string) ($c['text'] ?? ''))], $out['captions'] ?? []), fn ($c) => $c['text'] !== '')),
-            'clip' => $found && is_array($clip) ? ['passage' => (int) $clip['passage'], 'start' => (int) $clip['start'], 'end' => (int) $clip['end']] : null,
+            'captions' => array_slice(array_values(array_filter(array_map(fn ($c) => ['t' => max(0, (int) ($c['t'] ?? 0)), 'text' => trim((string) ($c['text'] ?? ''))], $out['captions'] ?? []), fn ($c) => $c['text'] !== '')), 0, 6),
+            'clip' => $found && is_array($clip) ? ['passage' => max(0, (int) $clip['passage']), 'start' => max(0, (int) $clip['start']), 'end' => max(0, (int) $clip['end'])] : null,
             'usage' => $json['usage'],
         ];
     }

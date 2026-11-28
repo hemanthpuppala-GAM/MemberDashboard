@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BarChart3, CheckCircle2, EyeOff, Film, HelpCircle, MessageSquareText, Share2, Sparkles, ThumbsUp } from "lucide-react";
+import { BarChart3, CheckCircle2, EyeOff, Film, FlaskConical, HelpCircle, MessageSquareText, Share2, Sparkles, ThumbsUp } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import toast from "react-hot-toast";
 import Card from "../../ui/Card";
@@ -74,6 +74,7 @@ function Overview({ stats, onOpen }) {
         <StatCard icon={Film} label={`Talks searched · ${stats.library.passages} passages, ${stats.library.qa_rows} Q&A rows`} value={`${stats.library.included}/${stats.library.videos}`} />
         <StatCard icon={BarChart3} label="Model tokens (in + out)" value={`${Math.round((t.tokens_in + t.tokens_out) / 1000)}k`} />
       </div>
+      <ModelTest />
       <Card title="Last 14 days" description="Questions asked each day, and how many were answered from the talks.">
         <div className="h-56">
           <ResponsiveContainer width="100%" height="100%">
@@ -109,6 +110,43 @@ function Overview({ stats, onOpen }) {
         </Card>
       </div>
     </div>
+  );
+}
+
+/** One short call to the model, with the real error text when it fails (the public page only says "busy"). */
+function ModelTest() {
+  const [state, setState] = useState(null); // null | running | result object
+  const run = async () => {
+    setState("running");
+    try {
+      setState(await api.mitraTest());
+    } catch (e) {
+      setState({ ok: false, error: e.message });
+    }
+  };
+  return (
+    <Card
+      title="Test the model"
+      description="Sends one Telugu question through the understanding step and shows what came back, or the exact error."
+      actions={
+        <Button variant="secondary" onClick={run} disabled={state === "running"}>
+          <FlaskConical size={15} /> {state === "running" ? "Testing…" : "Run a test"}
+        </Button>
+      }
+    >
+      {state && state !== "running" && (
+        <div className={`rounded-lg px-3 py-2 text-[13px] ${state.ok ? "bg-[var(--a-success-muted)] text-[var(--a-success)]" : "bg-[var(--a-danger-muted)] text-[var(--a-danger)]"}`}>
+          {state.ok ? (
+            <>
+              OK in {state.ms} ms on {state.model}: {state.lang} ({state.script}) · {state.intent} · "{state.question_en}" · keywords: {(state.keywords || []).join(", ")} · tokens {state.tokens?.in}/{state.tokens?.out}
+            </>
+          ) : (
+            <>Failed: {state.error}</>
+          )}
+        </div>
+      )}
+      {!state && <p className="text-[13px] text-[var(--a-text-muted)]">Nothing run yet.</p>}
+    </Card>
   );
 }
 
