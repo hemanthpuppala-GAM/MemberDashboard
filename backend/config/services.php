@@ -92,6 +92,15 @@ return [
         'workspace_id' => env('ANTHROPIC_WORKSPACE_ID'), // or Admin → Settings → Advanced
     ],
 
+    // ElevenLabs: Dhyana Mitra's voice in (speech-to-text) and voice out (read-aloud in Telugu, Kannada, Tamil, Hindi).
+    // Key and voice can also be set in Admin → Settings → Advanced.
+    'elevenlabs' => [
+        'key' => env('ELEVENLABS_API_KEY'),
+        'voice_id' => env('ELEVENLABS_VOICE_ID'),
+        'model' => env('ELEVENLABS_TTS_MODEL', 'eleven_v3'),
+        'stt_model' => env('ELEVENLABS_STT_MODEL', 'scribe_v1'),
+    ],
+
     // The YouTube channel whose Shorts can be picked as video testimonials (Admin → Testimonials →
     // Import from YouTube). Public RSS feeds only — no API key. Set the id to skip looking it up.
     'youtube' => [

@@ -192,6 +192,7 @@ class Mitra
                 'url' => "https://www.youtube.com/watch?v={$a->clip_video}&t={$a->clip_start}s",
             ] : null,
             'reviewed' => $a->status === 'approved',
+            'voice' => Speech::voiceKind($a), // sir | generic | null (read-aloud off)
             'votes' => ['up' => (int) $a->up, 'down' => (int) $a->down],
             'asks' => (int) $a->asks,
             'teacher' => config('mitra.teacher'),

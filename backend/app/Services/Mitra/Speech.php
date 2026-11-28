@@ -4,21 +4,60 @@ namespace App\Services\Mitra;
 
 use App\Models\Mitra\MitraAnswer;
 use App\Models\Mitra\MitraAudio;
+use App\Models\Settings\Setting;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
- * Google Cloud speech, behind one optional key (GOOGLE_SPEECH_KEY). Voice in: the phone records plain WAV
- * (works on every browser, iPhone included) and the server transcribes it. Voice out: each answer is spoken
- * once per language and the MP3 kept, so it plays on phones that have no Telugu/Tamil/Kannada voice of their own.
+ * Voice in and voice out. Voice in: the phone records plain WAV (works on every browser, iPhone included) and the
+ * server transcribes it. Voice out: each answer is spoken once per language and voice and the MP3 kept, so it plays
+ * on phones that have no Telugu/Tamil/Kannada voice of their own.
+ * Providers: ElevenLabs (key in Admin → Settings → Advanced or ELEVENLABS_API_KEY; Telugu, Kannada, Tamil, Hindi,
+ * English; preferred when present) and Google Cloud Speech (GOOGLE_SPEECH_KEY).
  */
 class Speech
 {
+    /** The built-in read-aloud voice (ElevenLabs "Bill": mature, calm) until the team picks one. */
+    public const DEFAULT_VOICE = 'pqHfZKP75CvOlQylNhV4';
+
+    private const ISO3 = ['tel' => 'te', 'kan' => 'kn', 'tam' => 'ta', 'hin' => 'hi', 'eng' => 'en'];
+
     public static function enabled(): bool
     {
-        return filled(config('mitra.speech.key'));
+        return self::elevenLabs() || filled(config('mitra.speech.key'));
+    }
+
+    public static function elevenLabs(): bool
+    {
+        return Setting::elevenLabsKey() !== null;
+    }
+
+    /** Which voice an answer is read in: "sir" (his cloned voice, approved answers only), "generic", or null when off. */
+    public static function voiceKind(MitraAnswer $answer): ?string
+    {
+        if (! self::enabled() || ! $answer->found) {
+            return null;
+        }
+        if (! self::elevenLabs()) {
+            return 'generic';
+        }
+        $voice = Setting::elevenLabsVoice();
+
+        return $voice['id'] && $voice['is_sir'] && $answer->status === 'approved' ? 'sir' : 'generic';
+    }
+
+    /** @return array{0: string, 1: string} voice id and a short tag for the cache file name */
+    private static function voiceFor(MitraAnswer $answer): array
+    {
+        $voice = Setting::elevenLabsVoice();
+        $id = $voice['id'];
+        if (! $id || ($voice['is_sir'] && $answer->status !== 'approved')) {
+            $id = self::DEFAULT_VOICE; // Sir's voice only reads what the team has approved
+        }
+
+        return [$id, substr(md5('el'.$id.config('services.elevenlabs.model')), 0, 8)];
     }
 
     /** @return array{text: string, lang: string} */
@@ -26,6 +65,9 @@ class Speech
     {
         if (! self::enabled()) {
             throw new RuntimeException('Speech is not configured.');
+        }
+        if (self::elevenLabs()) {
+            return self::transcribeElevenLabs($wav, $lang);
         }
         [$rate, $channels] = self::wavInfo($wav);
         $primary = Language::bcp($lang);
@@ -57,6 +99,22 @@ class Speech
         return ['text' => trim(preg_replace('/\s+/u', ' ', $text) ?? $text), 'lang' => in_array($code, Language::LANGS, true) ? $code : $lang];
     }
 
+    /** Voice in through ElevenLabs Scribe: the language is detected (Telugu, Kannada, Tamil, Hindi, English…). */
+    private static function transcribeElevenLabs(string $wav, string $lang): array
+    {
+        $res = Http::timeout(40)->withHeaders(['xi-api-key' => Setting::elevenLabsKey()])
+            ->attach('file', $wav, 'question.wav')
+            ->post('https://api.elevenlabs.io/v1/speech-to-text', ['model_id' => (string) config('services.elevenlabs.stt_model', 'scribe_v1'), 'diarize' => 'false']);
+        if (! $res->successful()) {
+            Log::warning('Dhyana Mitra: ElevenLabs speech-to-text failed: '.$res->status().' '.mb_substr($res->body(), 0, 300));
+            throw new RuntimeException('Could not hear that.');
+        }
+        $code = strtolower(substr((string) $res->json('language_code'), 0, 3));
+        $heard = self::ISO3[$code] ?? substr($code, 0, 2);
+
+        return ['text' => trim(preg_replace('/\s+/u', ' ', (string) $res->json('text')) ?? ''), 'lang' => in_array($heard, Language::LANGS, true) ? $heard : $lang];
+    }
+
     /** Path (public disk) of the spoken answer in this language, made now if needed; null when nothing to say. */
     public static function audioFor(MitraAnswer $answer, string $lang): ?string
     {
@@ -69,24 +127,44 @@ class Speech
         if ($text === '') {
             return null;
         }
+        $eleven = self::elevenLabs();
+        [$voiceId, $tag] = $eleven ? self::voiceFor($answer) : [null, 'g'];
+        $path = "mitra/audio/{$answer->code}-{$lang}-{$tag}.mp3"; // a new voice makes a new file
         $existing = MitraAudio::where('answer_id', $answer->id)->where('lang', $lang)->first();
-        if ($existing && Storage::disk('public')->exists($existing->path)) {
-            return $existing->path;
+        if ($existing && $existing->path === $path && Storage::disk('public')->exists($path)) {
+            return $path;
         }
 
-        $res = Http::timeout(25)->post('https://texttospeech.googleapis.com/v1/text:synthesize?key='.config('mitra.speech.key'), [
-            'input' => ['text' => $text],
-            'voice' => ['languageCode' => Language::bcp($lang), 'name' => config("mitra.speech.voices.{$lang}")],
-            'audioConfig' => ['audioEncoding' => 'MP3', 'speakingRate' => 0.95],
-        ]);
-        if (! $res->successful() || ! $res->json('audioContent')) {
-            Log::warning('Dhyana Mitra: text-to-speech failed: '.$res->status().' '.mb_substr($res->body(), 0, 300));
+        if ($eleven) {
+            $res = Http::timeout(60)->withHeaders(['xi-api-key' => Setting::elevenLabsKey(), 'Accept' => 'audio/mpeg'])
+                ->post("https://api.elevenlabs.io/v1/text-to-speech/{$voiceId}?output_format=mp3_44100_64", [
+                    'text' => $text,
+                    'model_id' => (string) config('services.elevenlabs.model', 'eleven_v3'),
+                    'language_code' => $lang,
+                ]);
+            if (! $res->successful() || strlen($res->body()) < 200) {
+                Log::warning('Dhyana Mitra: ElevenLabs text-to-speech failed: '.$res->status().' '.mb_substr($res->body(), 0, 300));
 
-            return null;
+                return null;
+            }
+            $bytes = $res->body();
+        } else {
+            $res = Http::timeout(25)->post('https://texttospeech.googleapis.com/v1/text:synthesize?key='.config('mitra.speech.key'), [
+                'input' => ['text' => $text],
+                'voice' => ['languageCode' => Language::bcp($lang), 'name' => config("mitra.speech.voices.{$lang}")],
+                'audioConfig' => ['audioEncoding' => 'MP3', 'speakingRate' => 0.95],
+            ]);
+            if (! $res->successful() || ! $res->json('audioContent')) {
+                Log::warning('Dhyana Mitra: text-to-speech failed: '.$res->status().' '.mb_substr($res->body(), 0, 300));
+
+                return null;
+            }
+            $bytes = base64_decode((string) $res->json('audioContent'), true) ?: '';
         }
-        $bytes = base64_decode((string) $res->json('audioContent'), true) ?: '';
-        $path = "mitra/audio/{$answer->code}-{$lang}.mp3";
         Storage::disk('public')->put($path, $bytes);
+        if ($existing && $existing->path !== $path) {
+            Storage::disk('public')->delete($existing->path);
+        }
         MitraAudio::updateOrCreate(['answer_id' => $answer->id, 'lang' => $lang], ['path' => $path, 'bytes' => strlen($bytes)]);
 
         return $path;

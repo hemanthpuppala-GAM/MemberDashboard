@@ -351,7 +351,7 @@ export default function MitraPage() {
       const el = new Audio(mitraApi.audioUrl(a.code, apiLang));
       audioRef.current = el;
       setReading(a.code);
-      note(t("reading"));
+      note(a.voice === "sir" ? t("sirVoice") : t("reading"));
       el.onended = () => {
         setReading(null);
         note("");

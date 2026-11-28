@@ -29,6 +29,9 @@ class SettingController extends Controller
             if (str_starts_with($key, GoLive::PREFIX)) {
                 continue; // go-live state changes only through Admin → Go live
             }
+            if (in_array($key, Setting::WRITE_ONLY_KEYS, true) && trim((string) $value) === '') {
+                continue; // a password or API key left blank keeps the stored one
+            }
             Setting::updateOrCreate(['key' => $key], ['value' => $value]);
         }
 

@@ -53,10 +53,30 @@ class Setting extends Model
 
         // Anthropic API: needed when the key is an organization-wide key (Console → Settings → Workspaces, e.g. wrkspc_01…).
         'advanced.anthropic_workspace_id' => '',
+        // ElevenLabs (Dhyana Mitra voice). The key is write-only. Voice: a voice ID from the ElevenLabs library, or
+        // Sir's own cloned voice (only with his consent; then approved answers are read in it, others in the default voice).
+        'advanced.elevenlabs_api_key' => '',
+        'advanced.elevenlabs_voice_id' => '',
+        'advanced.elevenlabs_voice_is_sir' => 'false',
     ];
 
     /** Never returned by GET /admin/settings — write-only. */
-    public const WRITE_ONLY_KEYS = ['email.smtp_password'];
+    public const WRITE_ONLY_KEYS = ['email.smtp_password', 'advanced.elevenlabs_api_key'];
+
+    public static function elevenLabsKey(): ?string
+    {
+        $k = trim(static::value('advanced.elevenlabs_api_key')) ?: trim((string) config('services.elevenlabs.key'));
+
+        return $k !== '' ? $k : null;
+    }
+
+    /** @return array{id: ?string, is_sir: bool} the chosen ElevenLabs voice (null id = the built-in default voice) */
+    public static function elevenLabsVoice(): array
+    {
+        $id = trim(static::value('advanced.elevenlabs_voice_id')) ?: trim((string) config('services.elevenlabs.voice_id'));
+
+        return ['id' => $id !== '' ? $id : null, 'is_sir' => static::value('advanced.elevenlabs_voice_is_sir') === 'true'];
+    }
 
     /** Workspace the Anthropic API bills and rate-limits (Dhyana Mitra, the photo reader). Setting first, then .env. */
     public static function anthropicWorkspaceId(): ?string
