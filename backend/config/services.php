@@ -89,6 +89,7 @@ return [
         'key' => env('ANTHROPIC_API_KEY'),
         'model' => env('ANTHROPIC_MODEL', 'claude-opus-5-5'),
         'base_url' => env('ANTHROPIC_BASE_URL'),
+        'workspace_id' => env('ANTHROPIC_WORKSPACE_ID'), // or Admin → Settings → Advanced
     ],
 
     // The YouTube channel whose Shorts can be picked as video testimonials (Admin → Testimonials →

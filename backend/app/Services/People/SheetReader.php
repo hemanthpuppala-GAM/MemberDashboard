@@ -6,6 +6,7 @@ use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\RateLimitException;
+use App\Models\Settings\Setting;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -124,6 +125,7 @@ class SheetReader
                 // If a safety classifier declines, the server retries on a suitable model.
                 betas: ['server-side-fallback-2026-07-01'],
                 fallbacks: 'default',
+                workspaceID: Setting::anthropicWorkspaceId(),
                 outputConfig: [
                     'effort' => 'medium',
                     'format' => [

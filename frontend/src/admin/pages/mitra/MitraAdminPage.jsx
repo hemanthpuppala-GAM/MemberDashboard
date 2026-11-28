@@ -141,7 +141,19 @@ function ModelTest() {
               OK in {state.ms} ms on {state.model}: {state.lang} ({state.script}) · {state.intent} · "{state.question_en}" · keywords: {(state.keywords || []).join(", ")} · tokens {state.tokens?.in}/{state.tokens?.out}
             </>
           ) : (
-            <>Failed: {state.error}</>
+            <>
+              Failed: {state.error}
+              {/workspace/i.test(state.error || "") && (
+                <>
+                  {" "}
+                  — enter the Anthropic workspace ID under{" "}
+                  <a href={`${import.meta.env.BASE_URL}admin/settings`} className="underline">
+                    Settings → Advanced
+                  </a>
+                  .
+                </>
+              )}
+            </>
           )}
         </div>
       )}
