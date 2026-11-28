@@ -52,8 +52,8 @@ class MitraController extends Controller
             $answer = Mitra::ask($data['question'], $data['lang'] ?? null, $this->member(), $request->ip(), $data['region'] ?? null);
         } catch (CapReached) {
             return response()->json(['message' => 'Dhyana Mitra has answered a lot today and is resting. Please try tomorrow, or send your question to our team.', 'code' => 'cap'], 429);
-        } catch (LlmUnavailable) {
-            return response()->json(['message' => 'Dhyana Mitra could not think just now. Please try again in a minute, or send your question to our team.', 'code' => 'busy'], 503);
+        } catch (LlmUnavailable $e) {
+            return response()->json(['message' => 'Dhyana Mitra could not think just now. Please try again in a minute, or send your question to our team.', 'code' => 'busy', 'why' => Mitra::whyUnavailable($e)], 503);
         }
 
         return response()->json(Mitra::present($answer) + ['related' => Mitra::related($answer)], 201);

@@ -2,11 +2,14 @@
 
 namespace App\Services\Mitra;
 
+use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Exceptions\APIStatusException;
 use App\Models\Mitra\MitraAnswer;
 use App\Models\Mitra\MitraShare;
 use App\Models\People\Member;
 use App\Services\Mitra\Llm\ClaudeLlm;
 use App\Services\Mitra\Llm\FakeLlm;
+use App\Services\Mitra\Llm\LlmUnavailable;
 use App\Services\Mitra\Llm\MitraLlm;
 use Illuminate\Support\Carbon;
 use RuntimeException;
@@ -129,6 +132,20 @@ class Mitra
         }
 
         return MitraAnswer::create($row);
+    }
+
+    /** A short, safe category for a failed model call (no message text): api_400_invalid_request_error, connection, refusal… */
+    public static function whyUnavailable(LlmUnavailable $e): string
+    {
+        $p = $e->getPrevious();
+        if ($p instanceof APIStatusException) {
+            return 'api_'.($p->status ?? 'x').'_'.($p->type?->value ?? 'unknown');
+        }
+        if ($p instanceof APIConnectionException) {
+            return 'connection';
+        }
+
+        return $e->getMessage() ?: 'unknown';
     }
 
     public static function capReached(): bool
