@@ -114,7 +114,7 @@ Zip everything in `backend/` **except** `.env`, `node_modules/`, `storage/logs/*
 - Push to `main` → deploys to **staging** (frontend to the folder in `vite.config.js` `base`, backend to `staging/backend/`).
 - *Run workflow* → **production** → deploys to the live root and `backend/`. Production is never automatic.
 - The server's `.env`, `storage/logs`, sessions/cache and `storage/app` are never overwritten. Uploads are incremental (only changed files).
-- Still manual after a backend deploy: `php artisan migrate --force` and the cache commands from §3 in cPanel Terminal.
+- After a backend deploy the server applies it by itself within a minute (`deploy:apply`, run by the cron below): database backup, `migrate --force`, `config:cache` / `route:cache` / `view:cache`, and Dhyana Mitra's library the first time. The result is in Admin → Reports → Activity log ("applied deploy") and `storage/logs/laravel.log`. `DEPLOY_AUTO_APPLY=false` in `.env` returns to running those commands by hand (§3). A changed `vendor.zip` still needs `bash unpack-vendor.sh` once.
 - **Cron (once per server):** cPanel → Cron Jobs → every minute:
   `php /home/<cpanel-user>/public_html/goldenagewisdom.org/staging/backend/artisan schedule:run >> /dev/null 2>&1`
   This runs the 2:45 AM IST database backup and the 3:00 AM IST Supabase → staging sync (until go-live; set
