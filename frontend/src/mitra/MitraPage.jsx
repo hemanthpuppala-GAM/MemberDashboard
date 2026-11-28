@@ -582,7 +582,7 @@ export default function MitraPage() {
                   first={i === 0}
                   via={via}
                   swipeHint={swipeHint && cards.length > 1}
-                  speech={config?.speech}
+                  channel={config?.channel}
                   onClose={closeFeed}
                   onShare={() => openShare(a)}
                   onVote={(v) => vote(a, v)}
@@ -598,6 +598,12 @@ export default function MitraPage() {
                 <button className="gold-btn" type="button" onClick={closeFeed}>
                   {t("askAgain")}
                 </button>
+                {config?.channel && (
+                  <a className="ghost-btn sub-btn" href={`${config.channel.replace(/\/+$/, "")}?sub_confirmation=1`} target="_blank" rel="noopener noreferrer">
+                    ▶ {t("subscribe")}
+                    <small>{t("subscribeSub")}</small>
+                  </a>
+                )}
               </article>
             </div>
           </section>
