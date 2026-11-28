@@ -1,0 +1,190 @@
+<?php
+
+namespace App\Http\Controllers\Api\Public\Mitra;
+
+use App\Http\Controllers\Controller;
+use App\Models\Mitra\MitraAnswer;
+use App\Models\People\Member;
+use App\Models\Support\Ticket;
+use App\Services\Mitra\CapReached;
+use App\Services\Mitra\Language;
+use App\Services\Mitra\Llm\LlmUnavailable;
+use App\Services\Mitra\Mitra;
+use App\Services\Mitra\Sharer;
+use App\Services\Mitra\Speech;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
+use RuntimeException;
+
+/** /mitra — Dhyana Mitra for the public: ask, open a shared teaching, pass it on, send to the team, speak and listen. */
+class MitraController extends Controller
+{
+    private const LANG_CHOICES = ['auto', 'en', 'te', 'te_latn', 'ta', 'kn', 'hi'];
+
+    public function config(Request $request)
+    {
+        $lang = in_array($request->query('lang'), Language::LANGS, true) ? $request->query('lang') : 'en';
+
+        return response()->json([
+            'enabled' => Mitra::enabled(),
+            'languages' => config('mitra.languages'),
+            'speech' => Speech::enabled(),
+            'teacher' => config('mitra.teacher'),
+            'channel' => config('mitra.channel'),
+            'samples' => Mitra::samples($lang),
+            'helplines' => array_values(config('mitra.helplines')),
+        ]);
+    }
+
+    public function ask(Request $request)
+    {
+        $data = $request->validate([
+            'question' => ['required', 'string', 'min:2', 'max:'.Mitra::MAX_QUESTION],
+            'lang' => ['nullable', Rule::in(self::LANG_CHOICES)],
+            'region' => ['nullable', Rule::in(['in', 'us'])],
+        ]);
+        if (! Mitra::enabled()) {
+            return response()->json(['message' => 'Dhyana Mitra is not switched on yet.', 'code' => 'disabled'], 503);
+        }
+
+        try {
+            $answer = Mitra::ask($data['question'], $data['lang'] ?? null, $this->member(), $request->ip(), $data['region'] ?? null);
+        } catch (CapReached) {
+            return response()->json(['message' => 'Dhyana Mitra has answered a lot today and is resting. Please try tomorrow, or send your question to our team.', 'code' => 'cap'], 429);
+        } catch (LlmUnavailable) {
+            return response()->json(['message' => 'Dhyana Mitra could not think just now. Please try again in a minute, or send your question to our team.', 'code' => 'busy'], 503);
+        }
+
+        return response()->json(Mitra::present($answer) + ['related' => Mitra::related($answer)], 201);
+    }
+
+    public function show(string $code)
+    {
+        $answer = $this->answer($code);
+
+        return response()->json(Mitra::present($answer) + ['related' => Mitra::related($answer)]);
+    }
+
+    /** A pass-it-on link was opened. */
+    public function shared(string $token)
+    {
+        $share = Sharer::open($token);
+        abort_unless($share, 404, 'This link has expired or does not exist.');
+
+        return response()->json(Mitra::present($share->answer, $share) + ['related' => Mitra::related($share->answer)]);
+    }
+
+    public function feedback(Request $request, string $code)
+    {
+        $data = $request->validate(['vote' => ['required', Rule::in(['up', 'down'])]]);
+        $answer = $this->answer($code);
+        $answer->increment($data['vote']);
+
+        return response()->json(['up' => (int) $answer->up, 'down' => (int) $answer->down]);
+    }
+
+    public function share(Request $request, string $code)
+    {
+        $data = $request->validate([
+            'name' => ['nullable', 'string', 'max:40'],
+            'parent' => ['nullable', 'string', 'max:12'],
+            'channel' => ['nullable', 'string', 'max:12'],
+            'lang' => ['nullable', Rule::in(Language::LANGS)],
+        ]);
+        $answer = $this->answer($code);
+        $share = Sharer::create($answer, $data['parent'] ?? null, $data['name'] ?? null, $this->member(), $data['channel'] ?? 'link', $data['lang'] ?? $answer->lang);
+
+        return response()->json(['token' => $share->token, 'hops' => $share->hops, 'name' => $share->sharer_name], 201);
+    }
+
+    /** "Send to our team": the question becomes a desk ticket (source: Dhyana Mitra). */
+    public function team(Request $request)
+    {
+        $data = $request->validate([
+            'question' => ['required', 'string', 'min:2', 'max:'.Mitra::MAX_QUESTION],
+            'answer' => ['nullable', 'string', 'max:12'],
+            'name' => ['nullable', 'string', 'max:120'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'lang' => ['nullable', Rule::in(self::LANG_CHOICES)],
+        ]);
+        $member = $this->member();
+        $answer = isset($data['answer']) ? MitraAnswer::where('code', $data['answer'])->first() : null;
+        $lang = Language::fromChoice($data['lang'] ?? null)['lang'] ?? Language::detect($data['question'])['lang'];
+
+        $why = match ($answer?->reason) {
+            'crisis' => 'The asker may be in distress: please call them back soon.',
+            'offtopic' => 'Dhyana Mitra judged it outside Sir\'s talks.',
+            'cap' => 'Dhyana Mitra had reached its daily limit.',
+            default => 'Dhyana Mitra could not find this in Sir\'s talks.',
+        };
+        $body = $data['question']."\n\n— Asked on Dhyana Mitra (/mitra) in ".Language::name($lang).'. '.$why
+            .($answer?->question_en && $answer->question_en !== $data['question'] ? "\nIn English: {$answer->question_en}" : '');
+
+        $ticket = new Ticket([
+            'source' => 'mitra',
+            'source_id' => $answer?->id,
+            'member_id' => $member?->id,
+            'requester_name' => $member?->name ?? ($data['name'] ?? null),
+            'requester_email' => $member?->email,
+            'requester_phone' => $data['phone'] ?? $member?->phone,
+            'subject' => Ticket::subjectFrom($data['question']),
+            'body' => $body,
+            'category' => $answer?->reason === 'crisis' ? 'personal' : 'general',
+            'lang' => $lang,
+            'priority' => $answer?->reason === 'crisis' ? 'urgent' : 'normal',
+        ]);
+        $ticket->status = 'open';
+        $ticket->save();
+        if ($answer && ! $answer->ticket_id) {
+            $answer->forceFill(['ticket_id' => $ticket->id])->save();
+        }
+
+        return response()->json(['ref' => $ticket->ref], 201);
+    }
+
+    /** Voice in: a short WAV recording → text (needs GOOGLE_SPEECH_KEY). */
+    public function transcribe(Request $request)
+    {
+        abort_unless(Speech::enabled(), 404);
+        $data = $request->validate([
+            'audio' => ['required', 'file', 'max:3072'],
+            'lang' => ['nullable', Rule::in(self::LANG_CHOICES)],
+        ]);
+        $lang = Language::fromChoice($data['lang'] ?? null)['lang'] ?? 'te';
+        try {
+            $heard = Speech::transcribe((string) file_get_contents($data['audio']->getRealPath()), $lang);
+        } catch (RuntimeException) {
+            return response()->json(['message' => 'Could not hear that. Please try again, or type your question.'], 422);
+        }
+        if ($heard['text'] === '') {
+            return response()->json(['message' => 'We did not hear any words. Please try again, or type your question.'], 422);
+        }
+
+        return response()->json($heard);
+    }
+
+    /** Voice out: the answer read aloud in `lang` (MP3, made once). */
+    public function audio(Request $request, string $code)
+    {
+        abort_unless(Speech::enabled(), 404);
+        $answer = $this->answer($code);
+        $lang = in_array($request->query('lang'), Language::LANGS, true) ? $request->query('lang') : $answer->lang;
+        $path = Speech::audioFor($answer, $lang);
+        abort_unless($path, 404, 'No audio for this answer.');
+
+        return response()->file(Storage::disk('public')->path($path), ['Content-Type' => 'audio/mpeg', 'Cache-Control' => 'public, max-age=86400']);
+    }
+
+    private function answer(string $code): MitraAnswer
+    {
+        return MitraAnswer::where('code', $code)->where('status', '!=', 'hidden')->firstOrFail();
+    }
+
+    private function member(): ?Member
+    {
+        $user = auth('sanctum')->user();
+
+        return $user instanceof Member ? $user : null;
+    }
+}

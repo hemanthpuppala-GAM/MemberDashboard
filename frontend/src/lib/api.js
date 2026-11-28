@@ -267,6 +267,13 @@ export const api = {
   registrationResults: (formId, filter = {}) =>
     apiFetch(`/admin/registration-forms/${formId}/results?${new URLSearchParams(Object.fromEntries(Object.entries(filter).filter(([, v]) => v)))}`),
 
+  // Dhyana Mitra (cms.view / cms.edit)
+  mitraStats: () => apiFetch("/admin/mitra/stats"),
+  mitraAnswers: (params = {}) => apiFetch(`/admin/mitra/answers?${new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([, v]) => v)))}`),
+  updateMitraAnswer: (id, payload) => apiFetch(`/admin/mitra/answers/${id}`, { method: "PATCH", body: payload }),
+  mitraVideos: () => apiFetch("/admin/mitra/videos"),
+  updateMitraVideo: (id, payload) => apiFetch(`/admin/mitra/videos/${id}`, { method: "PATCH", body: payload }),
+
   broadcasts: () => apiFetch("/admin/broadcasts"),
   createBroadcast: (payload) => apiFetch("/admin/broadcasts", { method: "POST", body: payload }),
   updateBroadcast: (id, payload) => apiFetch(`/admin/broadcasts/${id}`, { method: "PUT", body: payload }),

@@ -1,0 +1,134 @@
+/**
+ * Dhyana Mitra copy — six variants: en, te (Telugu script), te_latn (Telugu in English letters), ta, kn, hi.
+ * From design_handoff_dhyana_mitra (dhyana-mitra-demo.html). `{name}` / `{n}` / `{lang}` / `{ref}` are filled in.
+ */
+export const LANG_KEYS = ["auto", "te", "te_latn", "ta", "kn", "hi", "en"];
+
+export const LANG_NAME = { en: "English", te: "తెలుగు", te_latn: "Telugu (ABC)", ta: "தமிழ்", kn: "ಕನ್ನಡ", hi: "हिंदी" };
+
+/** Language names, each in the UI language it's shown in (for "Sir speaks in …"). */
+export const SPOKEN = {
+  te: { en: "Telugu", te: "తెలుగు", ta: "தெலுங்கு", kn: "ತೆಲುಗು", hi: "तेलुगु" },
+  kn: { en: "Kannada", te: "కన్నడ", ta: "கன்னடம்", kn: "ಕನ್ನಡ", hi: "कन्नड़" },
+  ta: { en: "Tamil", te: "తమిళం", ta: "தமிழ்", kn: "ತಮಿಳು", hi: "तमिल" },
+  hi: { en: "Hindi", te: "హిందీ", ta: "இந்தி", kn: "ಹಿಂದಿ", hi: "हिंदी" },
+  en: { en: "English", te: "ఇంగ్లీష్", ta: "ஆங்கிலம்", kn: "ಇಂಗ್ಲಿಷ್", hi: "अंग्रेज़ी" },
+};
+
+export const BCP = { te: "te-IN", te_latn: "te-IN", ta: "ta-IN", kn: "kn-IN", hi: "hi-IN", en: "en-IN" };
+
+/** UI language key → the API's lang + script. */
+export const toApiLang = (key) => (key === "te_latn" ? { lang: "te", script: "latin" } : { lang: key, script: "native" });
+/** API lang + script → UI language key. */
+export const fromApiLang = (lang, script) => (lang === "te" && script === "latin" ? "te_latn" : lang || "en");
+
+export const CATEGORIES = {
+  wisdom: { c: "var(--c-wisdom)", name: { en: "Wisdom", te: "జ్ఞానం", te_latn: "Jnanam", ta: "ஞானம்", kn: "ಜ್ಞಾನ", hi: "ज्ञान" } },
+  practice: { c: "var(--c-practice)", name: { en: "Practice", te: "సాధన", te_latn: "Sadhana", ta: "பயிற்சி", kn: "ಸಾಧನೆ", hi: "साधना" } },
+  experience: { c: "var(--c-exp)", name: { en: "Experiences", te: "అనుభవాలు", te_latn: "Anubhavalu", ta: "அனுபவங்கள்", kn: "ಅನುಭವಗಳು", hi: "अनुभव" } },
+  health: { c: "var(--c-health)", name: { en: "Health", te: "ఆరోగ్యం", te_latn: "Arogyam", ta: "ஆரோக்கியம்", kn: "ಆರೋಗ್ಯ", hi: "स्वास्थ्य" } },
+  personal: { c: "var(--c-wisdom)", name: { en: "Personal", te: "వ్యక్తిగతం", te_latn: "Vyaktigatam", ta: "தனிப்பட்டது", kn: "ವೈಯಕ್ತಿಕ", hi: "व्यक्तिगत" } },
+};
+
+export const UI = {
+  replyIn: { en: "Reply in", te: "సమాధాన భాష", ta: "பதில் மொழி", kn: "ಉತ್ತರದ ಭಾಷೆ", hi: "उत्तर की भाषा" },
+  auto: { en: "Auto", te: "ఆటో", ta: "தானாக", kn: "ಸ್ವಯಂ", hi: "स्वतः" },
+  tagline: { en: "Ask about meditation. Any language.", te: "ధ్యానం గురించి అడగండి. ఏ భాషలోనైనా.", te_latn: "Dhyanam gurinchi adagandi. Ye bhashalonaina.", ta: "தியானம் பற்றிக் கேளுங்கள். எந்த மொழியிலும்.", kn: "ಧ್ಯಾನದ ಬಗ್ಗೆ ಕೇಳಿ. ಯಾವ ಭಾಷೆಯಲ್ಲಾದರೂ.", hi: "ध्यान के बारे में पूछिए। किसी भी भाषा में।" },
+  sub: { en: "Answers come only from Sir's own talks.", te: "సమాధానాలు సర్ ప్రసంగాల నుంచే వస్తాయి.", te_latn: "Samadhanalu Sir prasangala nunche vastayi.", ta: "பதில்கள் சார் உரைகளிலிருந்தே வருகின்றன.", kn: "ಉತ್ತರಗಳು ಸರ್ ಪ್ರವಚನಗಳಿಂದಲೇ ಬರುತ್ತವೆ.", hi: "उत्तर केवल सर के प्रवचनों से आते हैं।" },
+  tap: { en: "Tap and ask", te: "నొక్కి అడగండి", te_latn: "Nokki adagandi", ta: "தொட்டுக் கேளுங்கள்", kn: "ಒತ್ತಿ ಕೇಳಿ", hi: "दबाएँ और पूछें" },
+  tapStop: { en: "Tap when done", te: "పూర్తయ్యాక నొక్కండి", te_latn: "Purtayyaka nokkandi", ta: "முடிந்ததும் தொடுங்கள்", kn: "ಮುಗಿದ ಮೇಲೆ ಒತ್ತಿ", hi: "हो जाए तो दबाएँ" },
+  type: { en: "or type here", te: "లేదా ఇక్కడ టైప్ చేయండి", te_latn: "leda ikkada type cheyandi", ta: "அல்லது இங்கே தட்டச்சு செய்யுங்கள்", kn: "ಅಥವಾ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ", hi: "या यहाँ लिखें" },
+  ask: { en: "Ask", te: "అడగండి", te_latn: "Adagandi", ta: "கேள்", kn: "ಕೇಳಿ", hi: "पूछें" },
+  try: { en: "Try one:", te: "ఒకటి ప్రయత్నించండి:", te_latn: "Okati prayatninchandi:", ta: "ஒன்றை முயற்சிக்கவும்:", kn: "ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ:", hi: "एक आज़माएँ:" },
+  listening: { en: "Listening…", te: "వింటున్నాను…", te_latn: "Vintunnanu…", ta: "கேட்கிறேன்…", kn: "ಕೇಳುತ್ತಿದ್ದೇನೆ…", hi: "सुन रहा हूँ…" },
+  speakNow: { en: "Speak now. Tap Done when you finish.", te: "ఇప్పుడు మాట్లాడండి. అయ్యాక 'అయింది' నొక్కండి.", te_latn: "Ippudu matladandi. Ayyaka 'Ayindi' nokkandi.", ta: "இப்போது பேசுங்கள். முடிந்ததும் 'முடிந்தது' தொடுங்கள்.", kn: "ಈಗ ಮಾತನಾಡಿ. ಮುಗಿದ ಮೇಲೆ 'ಆಯಿತು' ಒತ್ತಿ.", hi: "अब बोलिए। हो जाए तो 'हो गया' दबाएँ।" },
+  done: { en: "Done", te: "అయింది", te_latn: "Ayindi", ta: "முடிந்தது", kn: "ಆಯಿತು", hi: "हो गया" },
+  cancel: { en: "Cancel", te: "రద్దు", te_latn: "Raddu", ta: "ரத்து", kn: "ರದ್ದು", hi: "रद्द" },
+  youAsked: { en: "You asked", te: "మీరు అడిగింది", te_latn: "Meeru adigindi", ta: "நீங்கள் கேட்டது", kn: "ನೀವು ಕೇಳಿದ್ದು", hi: "आपने पूछा" },
+  breathe: { en: "Breathe with me while I find Sir's answer…", te: "సర్ సమాధానం వెతుకుతున్నాను… నాతో పాటు శ్వాస తీసుకోండి", te_latn: "Sir samadhanam vetukutunnanu… nato patu shvasa teesukondi", ta: "சார் பதிலைத் தேடுகிறேன்… என்னுடன் மூச்சு விடுங்கள்", kn: "ಸರ್ ಉತ್ತರ ಹುಡುಕುತ್ತಿದ್ದೇನೆ… ನನ್ನೊಂದಿಗೆ ಉಸಿರಾಡಿ", hi: "सर का उत्तर ढूँढ रहा हूँ… मेरे साथ साँस लीजिए" },
+  sirExplains: { en: "In his talk, Sir explains", te: "తన ప్రసంగంలో సర్ చెప్పినది", te_latn: "Tana prasanganlo Sir cheppinadi", ta: "தன் உரையில் சார் விளக்குவது", kn: "ತಮ್ಮ ಪ್ರವಚನದಲ್ಲಿ ಸರ್ ವಿವರಿಸಿದ್ದು", hi: "अपने प्रवचन में सर बताते हैं" },
+  watch: { en: "Watch Sir explain", te: "సర్ వివరణ చూడండి", te_latn: "Sir vivarana chudandi", ta: "சார் விளக்கத்தைப் பாருங்கள்", kn: "ಸರ್ ವಿವರಣೆ ನೋಡಿ", hi: "सर की व्याख्या देखें" },
+  startsAt: { en: "starts at", te: "ప్రారంభం", te_latn: "prarambham", ta: "தொடக்கம்", kn: "ಆರಂಭ", hi: "शुरू" },
+  openYt: { en: "Open on YouTube ↗", te: "యూట్యూబ్‌లో తెరవండి ↗", te_latn: "YouTube lo teravandi ↗", ta: "யூடியூபில் திற ↗", kn: "ಯೂಟ್ಯೂಬ್‌ನಲ್ಲಿ ತೆರೆಯಿರಿ ↗", hi: "यूट्यूब पर खोलें ↗" },
+  spokenIn: { en: "Sir speaks in", te: "సర్ భాష", te_latn: "Sir bhasha", ta: "சார் பேசும் மொழி", kn: "ಸರ್ ಮಾತನಾಡುವ ಭಾಷೆ", hi: "सर की भाषा" },
+  captions: { en: "What Sir says (translated)", te: "సర్ మాటలు (అనువాదం)", te_latn: "Sir matalu (anuvadam)", ta: "சார் சொல்வது (மொழிபெயர்ப்பு)", kn: "ಸರ್ ಮಾತುಗಳು (ಅನುವಾದ)", hi: "सर के शब्द (अनुवाद)" },
+  inShort: { en: "In short", te: "సారాంశం", te_latn: "Saramsham", ta: "சுருக்கமாக", kn: "ಸಾರಾಂಶ", hi: "सार" },
+  listen: { en: "Listen", te: "వినండి", te_latn: "Vinandi", ta: "கேளுங்கள்", kn: "ಕೇಳಿ", hi: "सुनें" },
+  stop: { en: "Stop", te: "ఆపండి", te_latn: "Apandi", ta: "நிறுத்து", kn: "ನಿಲ್ಲಿಸಿ", hi: "रोकें" },
+  forward: { en: "Forward", te: "ఫార్వర్డ్", te_latn: "Forward", ta: "பகிர்", kn: "ಫಾರ್ವರ್ಡ್", hi: "फ़ॉरवर्ड" },
+  askAgain: { en: "Ask again", te: "మళ్ళీ అడగండి", te_latn: "Malli adagandi", ta: "மீண்டும் கேளுங்கள்", kn: "ಮತ್ತೆ ಕೇಳಿ", hi: "फिर पूछें" },
+  swipe: { en: "Swipe up for a related teaching", te: "సంబంధిత బోధన కోసం పైకి స్వైప్ చేయండి", te_latn: "Sambandhita bodhana kosam paiki swipe cheyandi", ta: "தொடர்புடைய போதனைக்கு மேலே ஸ்வைப் செய்யுங்கள்", kn: "ಸಂಬಂಧಿತ ಬೋಧನೆಗೆ ಮೇಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ", hi: "संबंधित शिक्षा के लिए ऊपर स्वाइप करें" },
+  endTitle: { en: "That's all on this 🙏", te: "ఈ విషయంపై ఇంతే 🙏", te_latn: "Ee vishayampai inthe 🙏", ta: "இதைப் பற்றி இவ்வளவே 🙏", kn: "ಈ ವಿಷಯದ ಬಗ್ಗೆ ಇಷ್ಟೇ 🙏", hi: "इस विषय पर बस इतना ही 🙏" },
+  endSub: { en: "Ask another question?", te: "ఇంకో ప్రశ్న అడగాలా?", te_latn: "Inko prashna adagala?", ta: "இன்னொரு கேள்வி கேட்கலாமா?", kn: "ಇನ್ನೊಂದು ಪ್ರಶ್ನೆ ಕೇಳುತ್ತೀರಾ?", hi: "एक और प्रश्न पूछें?" },
+  noMatchTitle: { en: "This one deserves a real person 🙏", te: "దీనికి మనిషి సమాధానం కావాలి 🙏", te_latn: "Deeniki manishi samadhanam kavali 🙏", ta: "இதற்கு ஒரு மனிதரின் பதில் தேவை 🙏", kn: "ಇದಕ್ಕೆ ಒಬ್ಬ ವ್ಯಕ್ತಿಯ ಉತ್ತರ ಬೇಕು 🙏", hi: "इसके लिए किसी व्यक्ति का उत्तर चाहिए 🙏" },
+  noMatchSub: { en: "I couldn't find this in Sir's talks yet. Shall I send it to our team?", te: "ఇది సర్ ప్రసంగాల్లో ఇంకా దొరకలేదు. మన టీమ్‌కు పంపనా?", te_latn: "Idi Sir prasangallo inka dorakaledu. Mana team ku pampana?", ta: "இது சார் உரைகளில் இன்னும் கிடைக்கவில்லை. நம் குழுவிற்கு அனுப்பட்டுமா?", kn: "ಇದು ಸರ್ ಪ್ರವಚನಗಳಲ್ಲಿ ಇನ್ನೂ ಸಿಗಲಿಲ್ಲ. ನಮ್ಮ ತಂಡಕ್ಕೆ ಕಳುಹಿಸಲೇ?", hi: "यह अभी सर के प्रवचनों में नहीं मिला। क्या हमारी टीम को भेज दूँ?" },
+  offTitle: { en: "That's outside Sir's talks 🙏", te: "ఇది సర్ ప్రసంగాల పరిధిలో లేదు 🙏", te_latn: "Idi Sir prasangala paridhilo ledu 🙏", ta: "இது சார் உரைகளுக்கு வெளியே 🙏", kn: "ಇದು ಸರ್ ಪ್ರವಚನಗಳ ಹೊರಗಿದೆ 🙏", hi: "यह सर के प्रवचनों से बाहर है 🙏" },
+  offSub: { en: "Dhyana Mitra answers only about meditation, wisdom and the life questions Sir has spoken on. Ask another question, or send this one to our team.", te: "ధ్యాన మిత్ర ధ్యానం, జ్ఞానం, సర్ మాట్లాడిన జీవిత ప్రశ్నల గురించే సమాధానం ఇస్తుంది. ఇంకో ప్రశ్న అడగండి, లేదా దీన్ని మన టీమ్‌కు పంపండి.", te_latn: "Dhyana Mitra dhyanam, jnanam, Sir matladina jeevita prashnala gurinche samadhanam istundi. Inko prashna adagandi, leda deenni mana team ku pampandi.", ta: "தியான மித்ரா தியானம், ஞானம், சார் பேசிய வாழ்க்கைக் கேள்விகள் பற்றியே பதிலளிக்கும். வேறு கேள்வி கேளுங்கள், அல்லது இதை நம் குழுவிற்கு அனுப்புங்கள்.", kn: "ಧ್ಯಾನ ಮಿತ್ರ ಧ್ಯಾನ, ಜ್ಞಾನ ಮತ್ತು ಸರ್ ಮಾತನಾಡಿದ ಜೀವನ ಪ್ರಶ್ನೆಗಳ ಬಗ್ಗೆ ಮಾತ್ರ ಉತ್ತರಿಸುತ್ತದೆ. ಬೇರೆ ಪ್ರಶ್ನೆ ಕೇಳಿ, ಅಥವಾ ಇದನ್ನು ನಮ್ಮ ತಂಡಕ್ಕೆ ಕಳುಹಿಸಿ.", hi: "ध्यान मित्र केवल ध्यान, ज्ञान और जीवन के उन प्रश्नों पर उत्तर देता है जिन पर सर बोले हैं। दूसरा प्रश्न पूछें, या इसे हमारी टीम को भेजें।" },
+  crisisTitle: { en: "You matter. Please talk to someone now 🙏", te: "మీరు ముఖ్యం. దయచేసి ఇప్పుడే ఎవరితోనైనా మాట్లాడండి 🙏", te_latn: "Meeru mukhyam. Dayachesi ippude evaritonaina matladandi 🙏", ta: "நீங்கள் முக்கியம். தயவுசெய்து இப்போதே யாரிடமாவது பேசுங்கள் 🙏", kn: "ನೀವು ಮುಖ್ಯ. ದಯವಿಟ್ಟು ಈಗಲೇ ಯಾರೊಂದಿಗಾದರೂ ಮಾತನಾಡಿ 🙏", hi: "आप महत्वपूर्ण हैं। कृपया अभी किसी से बात करें 🙏" },
+  crisisSub: { en: "A talk can't hold this. These helplines are free and open now, and our team will also call you back if you send this.", te: "ఇది ఒక ప్రసంగంతో తీరేది కాదు. ఈ హెల్ప్‌లైన్లు ఉచితం, ఇప్పుడు అందుబాటులో ఉన్నాయి. మీరు పంపితే మన టీమ్ కూడా మీకు కాల్ చేస్తుంది.", te_latn: "Idi oka prasanganto teeredi kadu. Ee helplines uchitam, ippudu andubatulo unnayi. Meeru pampite mana team kuda meeku call chestundi.", ta: "ஒரு உரை இதைத் தீர்க்காது. இந்த உதவி எண்கள் இலவசம், இப்போது திறந்திருக்கின்றன. நீங்கள் அனுப்பினால் நம் குழுவும் உங்களை அழைக்கும்.", kn: "ಒಂದು ಪ್ರವಚನ ಇದನ್ನು ಬಗೆಹರಿಸದು. ಈ ಸಹಾಯವಾಣಿಗಳು ಉಚಿತ, ಈಗ ತೆರೆದಿವೆ. ನೀವು ಕಳುಹಿಸಿದರೆ ನಮ್ಮ ತಂಡವೂ ನಿಮಗೆ ಕರೆ ಮಾಡುತ್ತದೆ.", hi: "कोई प्रवचन इसे नहीं संभाल सकता। ये हेल्पलाइन मुफ़्त हैं और अभी खुली हैं। भेजेंगे तो हमारी टीम भी आपको फ़ोन करेगी।" },
+  capTitle: { en: "Dhyana Mitra is resting today 🙏", te: "ధ్యాన మిత్ర ఈరోజు విశ్రాంతి తీసుకుంటోంది 🙏", te_latn: "Dhyana Mitra eeroju vishranti teesukuntondi 🙏", ta: "தியான மித்ரா இன்று ஓய்வில் 🙏", kn: "ಧ್ಯಾನ ಮಿತ್ರ ಇಂದು ವಿಶ್ರಾಂತಿಯಲ್ಲಿದೆ 🙏", hi: "ध्यान मित्र आज विश्राम में है 🙏" },
+  capSub: { en: "It answered a lot today. Please try tomorrow, or send your question to our team now.", te: "ఈరోజు చాలా సమాధానాలు ఇచ్చింది. రేపు ప్రయత్నించండి, లేదా ఇప్పుడే మీ ప్రశ్నను మన టీమ్‌కు పంపండి.", te_latn: "Eeroju chala samadhanalu ichchindi. Repu prayatninchandi, leda ippude mee prashnanu mana team ku pampandi.", ta: "இன்று நிறைய பதில்கள் சொல்லிவிட்டது. நாளை முயற்சிக்கவும், அல்லது இப்போதே கேள்வியை நம் குழுவிற்கு அனுப்புங்கள்.", kn: "ಇಂದು ಬಹಳ ಉತ್ತರಿಸಿದೆ. ನಾಳೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಈಗಲೇ ಪ್ರಶ್ನೆಯನ್ನು ನಮ್ಮ ತಂಡಕ್ಕೆ ಕಳುಹಿಸಿ.", hi: "आज बहुत उत्तर दे दिए। कल कोशिश करें, या अभी अपना प्रश्न हमारी टीम को भेजें।" },
+  busyTitle: { en: "Give me a moment 🙏", te: "ఒక్క క్షణం 🙏", te_latn: "Okka kshanam 🙏", ta: "ஒரு நிமிடம் 🙏", kn: "ಒಂದು ಕ್ಷಣ 🙏", hi: "एक क्षण 🙏" },
+  busySub: { en: "I couldn't think just now. Please try again in a minute, or send your question to our team.", te: "ఇప్పుడు ఆలోచించలేకపోయాను. ఒక నిమిషంలో మళ్ళీ ప్రయత్నించండి, లేదా మీ ప్రశ్నను మన టీమ్‌కు పంపండి.", te_latn: "Ippudu alochinchalekapoyanu. Oka nimishamlo malli prayatninchandi, leda mee prashnanu mana team ku pampandi.", ta: "இப்போது யோசிக்க முடியவில்லை. ஒரு நிமிடத்தில் மீண்டும் முயற்சிக்கவும், அல்லது கேள்வியை நம் குழுவிற்கு அனுப்புங்கள்.", kn: "ಈಗ ಯೋಚಿಸಲಾಗಲಿಲ್ಲ. ಒಂದು ನಿಮಿಷದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಪ್ರಶ್ನೆಯನ್ನು ನಮ್ಮ ತಂಡಕ್ಕೆ ಕಳುಹಿಸಿ.", hi: "अभी सोच नहीं पाया। एक मिनट में फिर कोशिश करें, या प्रश्न हमारी टीम को भेजें।" },
+  sendTeam: { en: "Send to our team", te: "టీమ్‌కు పంపండి", te_latn: "Team ku pampandi", ta: "குழுவிற்கு அனுப்பு", kn: "ತಂಡಕ್ಕೆ ಕಳುಹಿಸಿ", hi: "टीम को भेजें" },
+  yourPhone: { en: "Your WhatsApp number, so we can reply", te: "మీ వాట్సాప్ నంబర్, సమాధానం ఇవ్వడానికి", te_latn: "Mee WhatsApp number, samadhanam ivvadaniki", ta: "உங்கள் வாட்ஸ்அப் எண், பதில் சொல்ல", kn: "ನಿಮ್ಮ ವಾಟ್ಸಾಪ್ ನಂಬರ್, ಉತ್ತರಿಸಲು", hi: "आपका व्हाट्सऐप नंबर, ताकि हम उत्तर दे सकें" },
+  phoneMissing: { en: "Please add your WhatsApp number so our team can reply.", te: "మన టీమ్ సమాధానం ఇవ్వడానికి మీ వాట్సాప్ నంబర్ ఇవ్వండి.", te_latn: "Mana team samadhanam ivvadaniki mee WhatsApp number ivvandi.", ta: "நம் குழு பதில் சொல்ல உங்கள் வாட்ஸ்அப் எண்ணைக் கொடுங்கள்.", kn: "ನಮ್ಮ ತಂಡ ಉತ್ತರಿಸಲು ನಿಮ್ಮ ವಾಟ್ಸಾಪ್ ನಂಬರ್ ಕೊಡಿ.", hi: "हमारी टीम उत्तर दे सके, इसलिए अपना व्हाट्सऐप नंबर दें।" },
+  sent: { en: "Sent. Our team will reply 🙏 Ticket {ref}", te: "పంపాం. మన టీమ్ సమాధానం ఇస్తుంది 🙏 టికెట్ {ref}", te_latn: "Pampam. Mana team samadhanam istundi 🙏 Ticket {ref}", ta: "அனுப்பப்பட்டது. நம் குழு பதிலளிக்கும் 🙏 டிக்கெட் {ref}", kn: "ಕಳುಹಿಸಲಾಗಿದೆ. ನಮ್ಮ ತಂಡ ಉತ್ತರಿಸುತ್ತದೆ 🙏 ಟಿಕೆಟ್ {ref}", hi: "भेज दिया। हमारी टीम उत्तर देगी 🙏 टिकट {ref}" },
+  sendFailed: { en: "Could not send. Please try again, or message us on WhatsApp.", te: "పంపలేకపోయాం. మళ్ళీ ప్రయత్నించండి, లేదా వాట్సాప్‌లో మెసేజ్ చేయండి.", te_latn: "Pampalekapoyam. Malli prayatninchandi, leda WhatsApp lo message cheyandi.", ta: "அனுப்ப முடியவில்லை. மீண்டும் முயற்சிக்கவும், அல்லது வாட்ஸ்அப்பில் எழுதுங்கள்.", kn: "ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಸಂದೇಶ ಕಳುಹಿಸಿ.", hi: "भेज नहीं पाए। फिर कोशिश करें, या व्हाट्सऐप पर संदेश भेजें।" },
+  thanks: { en: "Thank you 🙏 This helps Dhyana Mitra learn.", te: "ధన్యవాదాలు 🙏 ఇది ధ్యాన మిత్ర నేర్చుకోవడానికి సహాయపడుతుంది.", te_latn: "Dhanyavadalu 🙏 Idi Dhyana Mitra nerchukovadaniki sahayapadutundi.", ta: "நன்றி 🙏 இது தியான மித்ரா கற்க உதவும்.", kn: "ಧನ್ಯವಾದ 🙏 ಇದು ಧ್ಯಾನ ಮಿತ್ರ ಕಲಿಯಲು ಸಹಾಯ.", hi: "धन्यवाद 🙏 इससे ध्यान मित्र सीखता है।" },
+  reviewed: { en: "Reviewed by the Golden Age team", te: "గోల్డెన్ ఏజ్ టీమ్ సమీక్షించింది", te_latn: "Golden Age team sameekshinchindi", ta: "கோல்டன் ஏஜ் குழு சரிபார்த்தது", kn: "ಗೋಲ್ಡನ್ ಏಜ್ ತಂಡ ಪರಿಶೀಲಿಸಿದೆ", hi: "गोल्डन एज टीम द्वारा जाँचा गया" },
+  notReviewed: { en: "Not yet reviewed by the team", te: "టీమ్ ఇంకా సమీక్షించలేదు", te_latn: "Team inka sameekshinchaledu", ta: "குழு இன்னும் சரிபார்க்கவில்லை", kn: "ತಂಡ ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ", hi: "टीम ने अभी जाँचा नहीं" },
+  doc: { en: "Also consult your doctor 🙏", te: "డాక్టర్‌ను కూడా సంప్రదించండి 🙏", te_latn: "Doctor nu kuda sampradinchandi 🙏", ta: "மருத்துவரையும் அணுகுங்கள் 🙏", kn: "ವೈದ್ಯರನ್ನೂ ಸಂಪರ್ಕಿಸಿ 🙏", hi: "डॉक्टर से भी सलाह लें 🙏" },
+  personalNote: { en: "For your own situation, our team is happy to talk 🙏", te: "మీ స్వంత పరిస్థితి గురించి మన టీమ్ సంతోషంగా మాట్లాడుతుంది 🙏", te_latn: "Mee swanta paristhiti gurinchi mana team santoshanga matladutundi 🙏", ta: "உங்கள் சொந்த நிலைக்கு நம் குழு பேச மகிழும் 🙏", kn: "ನಿಮ್ಮದೇ ಪರಿಸ್ಥಿತಿಗೆ ನಮ್ಮ ತಂಡ ಮಾತನಾಡಲು ಸಿದ್ಧ 🙏", hi: "आपकी अपनी स्थिति के लिए हमारी टीम बात करने को तैयार है 🙏" },
+  shareTitle: { en: "Forward this teaching", te: "ఈ బోధనను పంపండి", te_latn: "Ee bodhananu pampandi", ta: "இந்தப் போதனையைப் பகிருங்கள்", kn: "ಈ ಬೋಧನೆಯನ್ನು ಹಂಚಿ", hi: "यह शिक्षा आगे भेजें" },
+  copyLink: { en: "Copy link", te: "లింక్ కాపీ", te_latn: "Link copy", ta: "இணைப்பை நகலெடு", kn: "ಲಿಂಕ್ ಕಾಪಿ", hi: "लिंक कॉपी करें" },
+  copied: { en: "Copied ✓", te: "కాపీ అయింది ✓", te_latn: "Copy ayindi ✓", ta: "நகலெடுக்கப்பட்டது ✓", kn: "ಕಾಪಿ ಆಯಿತು ✓", hi: "कॉपी हो गया ✓" },
+  shareMore: { en: "More…", te: "మరిన్ని…", te_latn: "Marinni…", ta: "மேலும்…", kn: "ಇನ್ನಷ್ಟು…", hi: "और…" },
+  shareMoreHint: { en: "Instagram, WhatsApp Status, SMS, email: your phone's own share menu.", te: "Instagram, WhatsApp Status, SMS, ఇమెయిల్: మీ ఫోన్ షేర్ మెనూ.", te_latn: "Instagram, WhatsApp Status, SMS, email: mee phone share menu.", ta: "Instagram, WhatsApp Status, SMS, மின்னஞ்சல்: உங்கள் ஃபோனின் பகிர்வு மெனு.", kn: "Instagram, WhatsApp Status, SMS, ಇಮೇಲ್: ನಿಮ್ಮ ಫೋನಿನ ಶೇರ್ ಮೆನು.", hi: "Instagram, WhatsApp Status, SMS, ईमेल: आपके फ़ोन का शेयर मेनू।" },
+  igNote: { en: "Link copied. Open Instagram, start a Story or a DM, and paste it.", te: "లింక్ కాపీ అయింది. Instagram తెరిచి, Story లేదా DM లో పేస్ట్ చేయండి.", te_latn: "Link copy ayindi. Instagram terichi, Story leda DM lo paste cheyandi.", ta: "இணைப்பு நகலெடுக்கப்பட்டது. Instagram திறந்து Story அல்லது DM-இல் ஒட்டுங்கள்.", kn: "ಲಿಂಕ್ ಕಾಪಿ ಆಯಿತು. Instagram ತೆರೆದು Story ಅಥವಾ DM ನಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ.", hi: "लिंक कॉपी हो गया। Instagram खोलकर Story या DM में पेस्ट करें।" },
+  modeLink: { en: "It goes as a link that opens this card with Sir's clip. If the team corrects the answer, every copy updates.", te: "ఇది లింక్‌గా వెళ్తుంది; సర్ క్లిప్‌తో ఈ కార్డు తెరుచుకుంటుంది. టీమ్ సరిదిద్దితే, ప్రతి కాపీ అప్‌డేట్ అవుతుంది.", te_latn: "Idi link ga veltundi; Sir clip to ee card teruchukuntundi. Team sarididdite, prati copy update avutundi.", ta: "இது இணைப்பாகச் செல்லும்; சார் கிளிப்புடன் இந்த அட்டை திறக்கும். குழு திருத்தினால், ஒவ்வொரு பிரதியும் புதுப்பிக்கப்படும்.", kn: "ಇದು ಲಿಂಕ್ ಆಗಿ ಹೋಗುತ್ತದೆ; ಸರ್ ಕ್ಲಿಪ್‌ನೊಂದಿಗೆ ಈ ಕಾರ್ಡ್ ತೆರೆಯುತ್ತದೆ. ತಂಡ ಸರಿಪಡಿಸಿದರೆ, ಪ್ರತಿ ಪ್ರತಿಯೂ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.", hi: "यह लिंक के रूप में जाता है; सर की क्लिप के साथ यह कार्ड खुलता है। टीम सुधारे तो हर कॉपी अपडेट हो जाती है।" },
+  close: { en: "Close", te: "మూసివేయండి", te_latn: "Musiveyandi", ta: "மூடு", kn: "ಮುಚ್ಚಿ", hi: "बंद करें" },
+  script: { en: "తెలుగు లిపి", te: "ABC", te_latn: "తెలుగు లిపి" },
+  yourName: { en: "Your name (shows on the card, optional)", te: "మీ పేరు (కార్డుపై కనిపిస్తుంది, ఐచ్ఛికం)", te_latn: "Mee peru (card pai kanipistundi, optional)", ta: "உங்கள் பெயர் (அட்டையில் தெரியும், விருப்பம்)", kn: "ನಿಮ್ಮ ಹೆಸರು (ಕಾರ್ಡ್‌ನಲ್ಲಿ ಕಾಣುತ್ತದೆ, ಐಚ್ಛಿಕ)", hi: "आपका नाम (कार्ड पर दिखेगा, वैकल्पिक)" },
+  sharedBy: { en: "Shared with love by {name} 🙏", te: "{name} ప్రేమతో పంపారు 🙏", te_latn: "{name} prematho pamparu 🙏", ta: "{name} அன்புடன் பகிர்ந்தார் 🙏", kn: "{name} ಪ್ರೀತಿಯಿಂದ ಹಂಚಿದರು 🙏", hi: "{name} ने प्रेम से भेजा 🙏" },
+  viaTitle: { en: "{name} sent you this teaching", te: "{name} మీకు ఈ బోధన పంపారు", te_latn: "{name} meeku ee bodhana pamparu", ta: "{name} இந்தப் போதனையை உங்களுக்கு அனுப்பினார்", kn: "{name} ಈ ಬೋಧನೆಯನ್ನು ನಿಮಗೆ ಕಳುಹಿಸಿದರು", hi: "{name} ने आपको यह शिक्षा भेजी" },
+  viaAnon: { en: "A friend sent you this teaching", te: "ఒక మిత్రుడు మీకు ఈ బోధన పంపారు", te_latn: "Oka mitrudu meeku ee bodhana pamparu", ta: "ஒரு நண்பர் இந்தப் போதனையை அனுப்பினார்", kn: "ಒಬ್ಬ ಸ್ನೇಹಿತರು ಈ ಬೋಧನೆಯನ್ನು ಕಳುಹಿಸಿದರು", hi: "एक मित्र ने आपको यह शिक्षा भेजी" },
+  viaHops: { en: "It reached you through {n} friends", te: "ఇది {n} మంది మిత్రుల ద్వారా మీకు చేరింది", te_latn: "Idi {n} mandi mitrula dwara meeku cherindi", ta: "இது {n} நண்பர்கள் வழியாக உங்களை அடைந்தது", kn: "ಇದು {n} ಸ್ನೇಹಿತರ ಮೂಲಕ ನಿಮಗೆ ತಲುಪಿತು", hi: "यह {n} दोस्तों से होकर आप तक पहुँची" },
+  passOn: { en: "Pass it on", te: "ముందుకు పంపండి", te_latn: "Munduku pampandi", ta: "மேலும் பகிருங்கள்", kn: "ಮುಂದಕ್ಕೆ ಹಂಚಿ", hi: "आगे भेजें" },
+  reading: { en: "Reading aloud…", te: "చదువుతున్నాను…", te_latn: "Chaduvutunnanu…", ta: "வாசிக்கிறேன்…", kn: "ಓದುತ್ತಿದ್ದೇನೆ…", hi: "पढ़ रहा हूँ…" },
+  noVoiceEn: { en: "This phone has no {lang} voice, so I'm reading the English summary.", te: "ఈ ఫోన్‌లో {lang} వాయిస్ లేదు, అందుకే ఇంగ్లీష్ సారాంశం చదువుతున్నాను.", te_latn: "Ee phone lo {lang} voice ledu, anduke English saramsham chaduvutunnanu.", ta: "இந்த ஃபோனில் {lang} குரல் இல்லை, எனவே ஆங்கிலச் சுருக்கத்தை வாசிக்கிறேன்.", kn: "ಈ ಫೋನ್‌ನಲ್ಲಿ {lang} ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಇಂಗ್ಲಿಷ್ ಸಾರಾಂಶ ಓದುತ್ತಿದ್ದೇನೆ.", hi: "इस फ़ोन में {lang} आवाज़ नहीं है, इसलिए अंग्रेज़ी सार पढ़ रहा हूँ।" },
+  noSpeech: { en: "Reading aloud isn't available in this browser. Please read the summary, or open the clip.", te: "ఈ బ్రౌజర్‌లో చదివి వినిపించడం లేదు. సారాంశం చదవండి, లేదా క్లిప్ తెరవండి.", te_latn: "Ee browser lo chadivi vinipinchadam ledu. Saramsham chadavandi, leda clip teravandi.", ta: "இந்த உலாவியில் வாசிப்பு இல்லை. சுருக்கத்தைப் படியுங்கள், அல்லது கிளிப்பைத் திறங்கள்.", kn: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಓದಿ ಕೇಳಿಸುವುದು ಇಲ್ಲ. ಸಾರಾಂಶ ಓದಿ, ಅಥವಾ ಕ್ಲಿಪ್ ತೆರೆಯಿರಿ.", hi: "इस ब्राउज़र में पढ़कर सुनाना उपलब्ध नहीं। सार पढ़ें, या क्लिप खोलें।" },
+  micHint: { en: "New here? Tap the leaf and speak. I'll type it for you.", te: "కొత్తవారా? ఆకును నొక్కి మాట్లాడండి. నేను టైప్ చేస్తాను.", te_latn: "Kottavara? Akunu nokki matladandi. Nenu type chestanu.", ta: "புதியவரா? இலையைத் தொட்டுப் பேசுங்கள். நான் தட்டச்சு செய்கிறேன்.", kn: "ಹೊಸವರೇ? ಎಲೆ ಒತ್ತಿ ಮಾತನಾಡಿ. ನಾನು ಟೈಪ್ ಮಾಡುತ್ತೇನೆ.", hi: "नए हैं? पत्ते को दबाकर बोलिए। मैं लिख दूँगा।" },
+  noMic: { en: "Voice isn't available here. Please type your question, or use the 🎤 on your keyboard.", te: "ఇక్కడ వాయిస్ లేదు. మీ ప్రశ్న టైప్ చేయండి, లేదా కీబోర్డ్‌లోని 🎤 వాడండి.", te_latn: "Ikkada voice ledu. Mee prashna type cheyandi, leda keyboard loni 🎤 vadandi.", ta: "இங்கே குரல் இல்லை. கேள்வியைத் தட்டச்சு செய்யுங்கள், அல்லது விசைப்பலகையின் 🎤 பயன்படுத்துங்கள்.", kn: "ಇಲ್ಲಿ ಧ್ವನಿ ಇಲ್ಲ. ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಕೀಬೋರ್ಡ್‌ನ 🎤 ಬಳಸಿ.", hi: "यहाँ आवाज़ उपलब्ध नहीं। अपना प्रश्न लिखें, या कीबोर्ड का 🎤 इस्तेमाल करें।" },
+  micDenied: { en: "The microphone is blocked. Allow it next to the web address, or type your question.", te: "మైక్రోఫోన్ బ్లాక్ అయింది. వెబ్ అడ్రస్ పక్కన అనుమతించండి, లేదా టైప్ చేయండి.", te_latn: "Microphone block ayindi. Web address pakkana anumatinchandi, leda type cheyandi.", ta: "மைக்ரோஃபோன் தடுக்கப்பட்டது. முகவரிப் பட்டையில் அனுமதிக்கவும், அல்லது தட்டச்சு செய்யுங்கள்.", kn: "ಮೈಕ್ರೊಫೋನ್ ಬ್ಲಾಕ್ ಆಗಿದೆ. ವೆಬ್ ವಿಳಾಸದ ಪಕ್ಕ ಅನುಮತಿಸಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.", hi: "माइक्रोफ़ोन ब्लॉक है। वेब पते के पास अनुमति दें, या लिखें।" },
+  heardNothing: { en: "I didn't hear any words. Tap the leaf and try again, or type.", te: "మాటలు వినలేదు. ఆకును నొక్కి మళ్ళీ ప్రయత్నించండి, లేదా టైప్ చేయండి.", te_latn: "Matalu vinaledu. Akunu nokki malli prayatninchandi, leda type cheyandi.", ta: "வார்த்தைகள் கேட்கவில்லை. இலையைத் தொட்டு மீண்டும் முயற்சிக்கவும், அல்லது தட்டச்சு செய்யுங்கள்.", kn: "ಪದಗಳು ಕೇಳಲಿಲ್ಲ. ಎಲೆ ಒತ್ತಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.", hi: "कोई शब्द नहीं सुना। पत्ता दबाकर फिर कोशिश करें, या लिखें।" },
+  footer: { en: "Dhyana Mitra answers only from Sir's talks. For anything urgent about your health, see a doctor first.", te: "ధ్యాన మిత్ర సర్ ప్రసంగాల నుంచే సమాధానం ఇస్తుంది. ఆరోగ్యం గురించి అత్యవసరమైతే ముందుగా డాక్టర్‌ను కలవండి.", te_latn: "Dhyana Mitra Sir prasangala nunche samadhanam istundi. Arogyam gurinchi atyavasaramaite munduga doctor nu kalavandi.", ta: "தியான மித்ரா சார் உரைகளிலிருந்தே பதிலளிக்கும். உடல்நலம் அவசரமானால் முதலில் மருத்துவரைப் பாருங்கள்.", kn: "ಧ್ಯಾನ ಮಿತ್ರ ಸರ್ ಪ್ರವಚನಗಳಿಂದಲೇ ಉತ್ತರಿಸುತ್ತದೆ. ಆರೋಗ್ಯದ ತುರ್ತು ಇದ್ದರೆ ಮೊದಲು ವೈದ್ಯರನ್ನು ಕಾಣಿರಿ.", hi: "ध्यान मित्र केवल सर के प्रवचनों से उत्तर देता है। स्वास्थ्य की कोई आपात स्थिति हो तो पहले डॉक्टर से मिलें।" },
+  loading: { en: "Opening the teaching…", te: "బోధనను తెరుస్తున్నాను…", te_latn: "Bodhananu terustunnanu…", ta: "போதனையைத் திறக்கிறேன்…", kn: "ಬೋಧನೆ ತೆರೆಯುತ್ತಿದ್ದೇನೆ…", hi: "शिक्षा खोल रहा हूँ…" },
+  gone: { en: "This link has expired or does not exist.", te: "ఈ లింక్ గడువు ముగిసింది లేదా లేదు.", te_latn: "Ee link gaduvu mugisindi leda ledu.", ta: "இந்த இணைப்பு காலாவதியானது அல்லது இல்லை.", kn: "ಈ ಲಿಂಕ್ ಅವಧಿ ಮುಗಿದಿದೆ ಅಥವಾ ಇಲ್ಲ.", hi: "यह लिंक समाप्त हो गया है या मौजूद नहीं।" },
+  samples: {
+    en: ["Why do I fall asleep during meditation?", "When does fear leave?", "Why does my body feel hot and sweaty in meditation?"],
+    te: ["ధ్యానంలో నిద్ర ఎందుకు వస్తుంది?", "భయం ఎప్పుడు పోతుంది?", "ధ్యానంలో శరీరం వేడెక్కడం, చెమట సాధారణమా?"],
+    te_latn: ["Dhyanam lo nidra enduku vastundi?", "Bhayam eppudu potundi?", "Dhyanam lo chemata pattadam sadharanamena?"],
+    ta: ["தியானத்தில் தூக்கம் ஏன் வருகிறது?", "பயம் எப்போது போகும்?", "தியானத்தில் உடல் சூடாவது சாதாரணமா?"],
+    kn: ["ಧ್ಯಾನದಲ್ಲಿ ನಿದ್ರೆ ಯಾಕೆ ಬರುತ್ತದೆ?", "ಭಯ ಯಾವಾಗ ಹೋಗುತ್ತದೆ?", "ಧ್ಯಾನದಲ್ಲಿ ಬೆವರುವುದು ಸಾಮಾನ್ಯವೇ?"],
+    hi: ["ध्यान में नींद क्यों आती है?", "डर कब जाता है?", "ध्यान में पसीना आना सामान्य है?"],
+  },
+};
+
+/** One string in the UI language, falling back to English letters for te_latn, then English. */
+export function T(key, lang) {
+  const o = UI[key];
+  if (!o) return key;
+  if (Array.isArray(o[lang])) return o[lang];
+  return o[lang] ?? (lang === "te_latn" ? (o.en ?? o.te) : o.en);
+}
+
+export const fill = (s, values) => String(s).replace(/\{(\w+)\}/g, (_, k) => (values[k] ?? ""));
+
+export const isIndic = (lang) => ["te", "ta", "kn", "hi"].includes(lang);
+
+/** The visitor's phone language, when it is one of ours. */
+export function browserLang() {
+  const nav = (typeof navigator !== "undefined" ? navigator.language || "" : "").slice(0, 2);
+  return ["te", "ta", "kn", "hi"].includes(nav) ? nav : "en";
+}

@@ -17,7 +17,7 @@ class Ticket extends Model
 {
     public const STATUSES = ['open', 'in_progress', 'waiting', 'resolved', 'closed'];
     public const OPEN_STATUSES = ['open', 'in_progress', 'waiting'];
-    public const SOURCES = ['ask_web', 'member_portal', 'website', 'call', 'whatsapp', 'volunteer', 'volunteer_old', 'grievance', 'other'];
+    public const SOURCES = ['ask_web', 'member_portal', 'website', 'call', 'whatsapp', 'volunteer', 'volunteer_old', 'grievance', 'mitra', 'other'];
 
     /** What everyone but the grievance chief sees on a grievance ticket. */
     public const MASKED_SUBJECT = 'Grievance (confidential)';

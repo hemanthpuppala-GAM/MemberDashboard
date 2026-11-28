@@ -1,0 +1,47 @@
+<?php
+
+/*
+ * Dhyana Mitra — "ask Sir's talks" in your own language (/mitra).
+ * Answers come only from passages of Dr. HariKrishna's talks (YouTube transcripts + the team's Q&A sheet),
+ * never from the model's own knowledge. Phase 1: text/voice in, reel-style answer card out, pass-it-on sharing.
+ */
+return [
+    'enabled' => (bool) env('MITRA_ENABLED', true),
+
+    // Where the talks are stored for `php artisan mitra:ingest` (transcripts/*.json + qa.csv + videos.json overrides).
+    'library_path' => env('MITRA_LIBRARY_PATH', database_path('mitra')),
+
+    // claude = the Anthropic API (needs ANTHROPIC_API_KEY); fake = offline driver for tests and local previews.
+    'llm' => env('MITRA_LLM', 'claude'),
+    'model' => env('MITRA_MODEL', 'claude-opus-5-5'),            // composes the answer from the passages
+    'understand_model' => env('MITRA_UNDERSTAND_MODEL', 'claude-haiku-5-5'), // language + search words
+    'effort' => env('MITRA_EFFORT', 'medium'),
+
+    // Spend guard: at most this many model-answered questions per day (cached repeats are free).
+    'daily_cap' => (int) env('MITRA_DAILY_CAP', 400),
+    // Passages shown to the model per question.
+    'passages' => (int) env('MITRA_PASSAGES', 8),
+
+    'languages' => ['en', 'te', 'ta', 'kn', 'hi'],
+    'teacher' => env('MITRA_TEACHER', 'Dr. HariKrishna'),
+    'channel' => env('MITRA_CHANNEL', 'https://www.youtube.com/@GoldenAgeGurus'),
+
+    // Someone in distress is pointed to a real helpline, never answered from a talk.
+    'helplines' => [
+        'in' => ['name' => 'Tele-MANAS (India, 24×7, free)', 'number' => '14416'],
+        'us' => ['name' => '988 Suicide & Crisis Lifeline (USA)', 'number' => '988'],
+    ],
+
+    // Optional: Google Cloud Speech-to-Text + Text-to-Speech (one API key with both APIs enabled).
+    // Without the key, voice in uses the phone's own dictation and reading aloud uses the phone's voice.
+    'speech' => [
+        'key' => env('GOOGLE_SPEECH_KEY'),
+        'voices' => [
+            'te' => env('MITRA_VOICE_TE', 'te-IN-Standard-A'),
+            'ta' => env('MITRA_VOICE_TA', 'ta-IN-Standard-A'),
+            'kn' => env('MITRA_VOICE_KN', 'kn-IN-Standard-A'),
+            'hi' => env('MITRA_VOICE_HI', 'hi-IN-Standard-A'),
+            'en' => env('MITRA_VOICE_EN', 'en-IN-Standard-A'),
+        ],
+    ],
+];

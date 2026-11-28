@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Services\Mitra\Llm;
+
+use Anthropic\Client;
+use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Exceptions\APIStatusException;
+use Anthropic\Core\Exceptions\RateLimitException;
+use App\Services\Mitra\Language;
+use Illuminate\Support\Facades\Log;
+
+/**
+ * The Anthropic API driver. Structured (JSON schema) outputs, so every reply has exactly the fields the
+ * answer card needs; the model is told, in the system prompt, that it may use nothing but the passages.
+ */
+class ClaudeLlm implements MitraLlm
+{
+    private Client $client;
+
+    public function __construct()
+    {
+        $this->client = new Client(apiKey: (string) config('services.anthropic.key'), baseUrl: config('services.anthropic.base_url') ?: null);
+    }
+
+    public static function configured(): bool
+    {
+        return filled(config('services.anthropic.key'));
+    }
+
+    public function understand(string $question, ?string $langHint): array
+    {
+        $schema = [
+            'type' => 'object',
+            'properties' => [
+                'lang' => ['type' => 'string', 'enum' => ['en', 'te', 'ta', 'kn', 'hi', 'other']],
+                'script' => ['type' => 'string', 'enum' => ['native', 'latin']],
+                'question_en' => ['type' => 'string'],
+                'keywords' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 16],
+                'intent' => ['type' => 'string', 'enum' => ['teaching', 'health', 'personal', 'crisis', 'offtopic', 'chitchat']],
+                'region' => ['type' => 'string', 'enum' => ['in', 'us', 'unknown']],
+            ],
+            'required' => ['lang', 'script', 'question_en', 'keywords', 'intent', 'region'],
+            'additionalProperties' => false,
+        ];
+        $hint = $langHint ? "The asker chose to be answered in: {$langHint}." : 'The asker did not choose a language.';
+        $system = <<<'SYS'
+        You read one question sent to "Dhyana Mitra", the meditation companion of Golden Age Wisdom (a free meditation movement in India and the USA, teacher: Dr. HariKrishna, whom members call "Sir"). People ask in Telugu, Tamil, Kannada, Hindi or English, often typing their language in English letters (e.g. "dhyanam lo nidra vastundi" is Telugu in Latin script).
+
+        Return:
+        - lang: the asker's language ("other" only if none of the five).
+        - script: "latin" when an Indian language was typed in English letters, else "native".
+        - question_en: the question in clear, simple English (one sentence).
+        - keywords: 8–16 search words to find the passage in transcripts of Sir's talks. The talks are spoken in Telugu and Kannada (auto-captions, often phonetic spellings) with a few in English. Give the core concepts as: English words (singular, base form), the same words in Telugu script, and in Kannada script; include common synonyms and the words the asker used. No stop words, no "meditation" alone.
+        - intent: teaching (meditation, spirituality, experiences, mind, life questions), health (body symptoms, illness, medicines, pregnancy, sleep disorders), personal (asks about a specific person, the organisation's logistics, or wants a human), crisis (self-harm, suicide, abuse, danger), offtopic (astrology predictions, politics, cricket, exams, anything not about meditation/wisdom/health/life), chitchat (greetings, thanks, testing).
+        - region: "in" or "us" only if the question clearly says where the asker lives, else "unknown".
+        SYS;
+
+        $json = $this->call((string) config('mitra.understand_model'), 'low', 1200, $system, "{$hint}\n\nQuestion:\n{$question}", $schema);
+        $out = $json['data'];
+        $lang = $out['lang'] === 'other' ? 'en' : $out['lang'];
+
+        return [
+            'lang' => in_array($lang, Language::LANGS, true) ? $lang : 'en',
+            'script' => $out['script'] === 'latin' ? 'latin' : 'native',
+            'question_en' => trim((string) $out['question_en']),
+            'keywords' => array_values(array_filter(array_map('strval', $out['keywords'] ?? []))),
+            'intent' => $out['intent'],
+            'region' => $out['region'],
+            'usage' => $json['usage'],
+        ];
+    }
+
+    public function answer(array $u, array $passages): array
+    {
+        $schema = [
+            'type' => 'object',
+            'properties' => [
+                'found' => ['type' => 'boolean'],
+                'reason' => ['type' => 'string', 'enum' => ['answered', 'not_in_talks', 'offtopic', 'unclear']],
+                'category' => ['type' => 'string', 'enum' => ['wisdom', 'practice', 'experience', 'health', 'personal']],
+                'confidence' => ['type' => 'integer', 'minimum' => 0, 'maximum' => 100],
+                'flags' => ['type' => 'object', 'properties' => ['health' => ['type' => 'boolean'], 'personal' => ['type' => 'boolean'], 'crisis' => ['type' => 'boolean']], 'required' => ['health', 'personal', 'crisis'], 'additionalProperties' => false],
+                'question_native' => ['type' => 'string'],
+                'summary_native' => ['type' => 'string'],
+                'summary_latin' => ['type' => 'string'],
+                'summary_en' => ['type' => 'string'],
+                'captions' => ['type' => 'array', 'maxItems' => 6, 'items' => ['type' => 'object', 'properties' => ['t' => ['type' => 'integer', 'minimum' => 0], 'text' => ['type' => 'string']], 'required' => ['t', 'text'], 'additionalProperties' => false]],
+                'clip' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer', 'minimum' => 0], 'start' => ['type' => 'integer', 'minimum' => 0], 'end' => ['type' => 'integer', 'minimum' => 0]], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
+            ],
+            'required' => ['found', 'reason', 'category', 'confidence', 'flags', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip'],
+            'additionalProperties' => false,
+        ];
+
+        $langName = Language::name($u['lang']);
+        $script = $u['script'] === 'latin' ? "{$langName} typed in English letters (give summary_native in {$langName} script AND summary_latin as the same words written in English letters)" : "{$langName} in its own script (summary_latin: empty string)";
+        if ($u['lang'] === 'en') {
+            $script = 'English (summary_native = the English summary; summary_latin: empty string)';
+        }
+        $teacher = config('mitra.teacher');
+
+        $system = <<<SYS
+        You are Dhyana Mitra, the warm, simple-spoken meditation companion of Golden Age Wisdom. You answer ONLY from the numbered passages below, which are transcripts of talks by {$teacher} ("Sir"). The passages are auto-captions in Telugu or Kannada (phonetic spellings, some English words written in Indian script) or the team's English Q&A notes.
+
+        Rules
+        1. Use nothing but the passages. If they do not answer the question, set found=false with reason not_in_talks. Never add your own teaching, facts or advice. Never guess what Sir "would" say.
+        2. found=true only when a passage addresses the question itself (not merely the same topic). Confidence: how directly it answers.
+        3. Write for a non-technical person: 2–4 short, kind sentences in the asker's language; everyday words, no jargon. Start with the answer. Say "Sir says…" where natural. No markdown.
+        4. Health: if the question or passage concerns body symptoms, illness, medicines, pregnancy or mental health, set flags.health=true, report only what Sir says, and never advise stopping or changing medicines or treatment.
+        5. Personal: set flags.personal=true if the asker is asking about their own specific situation that needs a person (then still answer from the passages if they help). crisis=true if the question suggests self-harm or danger (and set found=false).
+        6. question_native: the question restated clearly in the asker's language and script (one line, ≤ 90 characters).
+        7. captions: 3–6 short lines, in the asker's language (native script), following what Sir says in the chosen clip in order; t = seconds from the clip start (ascending, first 0–5).
+        8. clip: the passage number (0-based) and the tight start/end in whole seconds, inside that passage's time range, where Sir addresses the question — 20 to 150 seconds long. When found=false, give passage 0 and start=end=0.
+        9. category: wisdom (understanding, life, spirituality), practice (how to meditate, posture, sleep in meditation, time, place), experience (sensations, visions, energy, kundalini), health (body or mind symptoms), personal.
+        10. summary_en: the same answer in simple English.
+
+        Reply language: {$script}.
+        SYS;
+
+        $lines = ["Question (as asked): {$u['question']}", "Question in English: {$u['question_en']}", '', 'Passages:'];
+        foreach ($passages as $i => $p) {
+            $lines[] = sprintf('[%d] "%s" · spoken in %s · %s–%s%s', $i, $p['title'], Language::name($p['lang']), self::hms($p['start']), self::hms($p['end']), ($p['kind'] ?? '') === 'qa' ? ' · the team\'s English notes on this part of the talk' : ' · auto-captions');
+            $lines[] = $p['text'];
+            $lines[] = '';
+        }
+
+        $json = $this->call((string) config('mitra.model'), (string) config('mitra.effort', 'medium'), 2500, $system, implode("\n", $lines), $schema);
+        $out = $json['data'];
+        $found = (bool) $out['found'] && $out['reason'] === 'answered';
+        $clip = $out['clip'] ?? null;
+
+        return [
+            'found' => $found,
+            'reason' => $found ? 'answered' : (in_array($out['reason'], ['not_in_talks', 'offtopic', 'unclear'], true) && $out['reason'] !== 'answered' ? $out['reason'] : 'not_in_talks'),
+            'category' => $out['category'] ?? null,
+            'confidence' => (int) ($out['confidence'] ?? 0),
+            'flags' => ['health' => (bool) ($out['flags']['health'] ?? false), 'personal' => (bool) ($out['flags']['personal'] ?? false), 'crisis' => (bool) ($out['flags']['crisis'] ?? false)],
+            'question_native' => trim((string) ($out['question_native'] ?? '')) ?: null,
+            'summary_native' => trim((string) ($out['summary_native'] ?? '')) ?: null,
+            'summary_latin' => trim((string) ($out['summary_latin'] ?? '')) ?: null,
+            'summary_en' => trim((string) ($out['summary_en'] ?? '')) ?: null,
+            'captions' => array_values(array_filter(array_map(fn ($c) => ['t' => max(0, (int) ($c['t'] ?? 0)), 'text' => trim((string) ($c['text'] ?? ''))], $out['captions'] ?? []), fn ($c) => $c['text'] !== '')),
+            'clip' => $found && is_array($clip) ? ['passage' => (int) $clip['passage'], 'start' => (int) $clip['start'], 'end' => (int) $clip['end']] : null,
+            'usage' => $json['usage'],
+        ];
+    }
+
+    /** @return array{data: array, usage: array{model: string, in: int, out: int}} */
+    private function call(string $model, string $effort, int $maxTokens, string $system, string $user, array $schema): array
+    {
+        try {
+            $message = $this->client->beta->messages->create(
+                model: $model,
+                maxTokens: $maxTokens,
+                betas: ['server-side-fallback-2026-07-01'],
+                fallbacks: 'default',
+                system: [['type' => 'text', 'text' => $system, 'cacheControl' => ['type' => 'ephemeral']]],
+                outputConfig: ['effort' => $effort, 'format' => ['type' => 'json_schema', 'schema' => $schema]],
+                messages: [['role' => 'user', 'content' => $user]],
+            );
+        } catch (RateLimitException|APIConnectionException $e) {
+            Log::warning('Dhyana Mitra: model busy: '.$e->getMessage());
+            throw new LlmUnavailable('busy', 0, $e);
+        } catch (APIStatusException $e) {
+            Log::error('Dhyana Mitra: model error: '.$e->getMessage());
+            throw new LlmUnavailable('error', 0, $e);
+        }
+
+        if ($message->stopReason === 'refusal') {
+            throw new LlmUnavailable('refusal');
+        }
+        $json = null;
+        foreach ($message->content as $block) {
+            if ($block->type === 'text') {
+                $json = json_decode($block->text, true);
+                break;
+            }
+        }
+        if (! is_array($json)) {
+            Log::error('Dhyana Mitra: model returned no JSON', ['stop' => $message->stopReason]);
+            throw new LlmUnavailable('format');
+        }
+
+        return [
+            'data' => $json,
+            'usage' => ['model' => $model, 'in' => (int) ($message->usage->inputTokens ?? 0), 'out' => (int) ($message->usage->outputTokens ?? 0)],
+        ];
+    }
+
+    private static function hms(int $s): string
+    {
+        return sprintf('%d:%02d:%02d', intdiv($s, 3600), intdiv($s % 3600, 60), $s % 60);
+    }
+}

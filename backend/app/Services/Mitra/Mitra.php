@@ -1,0 +1,203 @@
+<?php
+
+namespace App\Services\Mitra;
+
+use App\Models\Mitra\MitraAnswer;
+use App\Models\Mitra\MitraShare;
+use App\Models\People\Member;
+use App\Services\Mitra\Llm\ClaudeLlm;
+use App\Services\Mitra\Llm\FakeLlm;
+use App\Services\Mitra\Llm\MitraLlm;
+use Illuminate\Support\Carbon;
+use RuntimeException;
+
+/**
+ * Dhyana Mitra: one question in → one answer card out.
+ * understand (language, search words) → retrieve (passages of Sir's talks) → answer (only from those passages).
+ * The same question in the same language is served from the stored answer, so repeats cost nothing.
+ */
+class Mitra
+{
+    public const MAX_QUESTION = 500;
+
+    public static function enabled(): bool
+    {
+        return (bool) config('mitra.enabled') && (config('mitra.llm') === 'fake' || ClaudeLlm::configured());
+    }
+
+    public static function llm(): MitraLlm
+    {
+        return config('mitra.llm') === 'fake' ? new FakeLlm : new ClaudeLlm;
+    }
+
+    /** @throws CapReached when today's model budget is spent */
+    public static function ask(string $text, ?string $langChoice, ?Member $member, ?string $ip, ?string $region = null): MitraAnswer
+    {
+        $text = mb_substr(trim(preg_replace('/\s+/u', ' ', $text) ?? $text), 0, self::MAX_QUESTION);
+        if ($text === '') {
+            throw new RuntimeException('empty');
+        }
+        $choice = Language::fromChoice($langChoice);
+        $local = Language::detect($text);
+        $lang = $choice['lang'] ?? $local['lang'];
+        $script = $choice['script'] ?? $local['script'];
+        $norm = MitraAnswer::normalize($text);
+
+        $cached = MitraAnswer::where('question_norm', $norm)->where('lang', $lang)->where('script', $script)
+            ->where('status', '!=', 'hidden')->orderByDesc('found')->orderByDesc('id')->first();
+        if ($cached) {
+            $cached->increment('asks');
+
+            return $cached->refresh();
+        }
+
+        if (self::capReached()) {
+            throw new CapReached;
+        }
+
+        $llm = self::llm();
+        $u = $llm->understand($text, $choice ? Language::name($lang).($script === 'latin' ? ' (English letters)' : '') : null);
+        // The asker's own choice wins; otherwise trust the model, then the script we saw.
+        if (! $choice) {
+            $lang = in_array($u['lang'], Language::LANGS, true) ? $u['lang'] : $lang;
+            $script = $lang === 'en' ? 'native' : ($u['script'] ?: $script);
+        }
+        $u['lang'] = $lang;
+        $u['script'] = $script;
+        $u['question'] = $text;
+        $u['question_en'] = $u['question_en'] ?: $text;
+        $usageIn = $u['usage']['in'];
+        $usageOut = $u['usage']['out'];
+        $calls = 1;
+
+        $base = [
+            'question' => $text, 'question_norm' => $norm, 'question_en' => $u['question_en'], 'lang' => $lang, 'script' => $script,
+            'member_id' => $member?->id, 'ip_hash' => $ip ? substr(hash('sha256', $ip.config('app.key')), 0, 32) : null,
+            'model' => $u['usage']['model'],
+        ];
+
+        if ($u['intent'] === 'crisis') {
+            return MitraAnswer::create($base + ['found' => false, 'reason' => 'crisis', 'category' => 'personal', 'flags' => ['health' => false, 'personal' => true, 'crisis' => true], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut]);
+        }
+        if (in_array($u['intent'], ['offtopic', 'chitchat'], true)) {
+            return MitraAnswer::create($base + ['found' => false, 'reason' => 'offtopic', 'flags' => ['health' => false, 'personal' => false, 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut]);
+        }
+
+        $keywords = array_merge($u['keywords'], preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: []);
+        $passages = Retriever::search($keywords, (int) config('mitra.passages', 8));
+        if ($passages === []) {
+            return MitraAnswer::create($base + ['found' => false, 'reason' => 'not_in_talks', 'category' => $u['intent'] === 'health' ? 'health' : null, 'flags' => ['health' => $u['intent'] === 'health', 'personal' => $u['intent'] === 'personal', 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut]);
+        }
+
+        $forModel = array_map(fn ($p) => ['start' => $p['start'], 'end' => $p['end'], 'text' => $p['text'], 'title' => $p['chunk']->video->title, 'lang' => $p['chunk']->video->language, 'kind' => $p['chunk']->source, 'code' => $p['chunk']->code], $passages);
+        $a = $llm->answer($u, $forModel);
+        $calls++;
+        $usageIn += $a['usage']['in'];
+        $usageOut += $a['usage']['out'];
+
+        $row = $base + [
+            'found' => $a['found'],
+            'reason' => $a['reason'],
+            'category' => $a['category'],
+            'confidence' => max(0, min(100, $a['confidence'])),
+            'flags' => $a['flags'] + ['health' => $u['intent'] === 'health'],
+            'question_native' => $a['question_native'],
+            'summary_native' => $a['summary_native'],
+            'summary_latin' => $script === 'latin' ? $a['summary_latin'] : null,
+            'summary_en' => $a['summary_en'],
+            'captions' => $a['captions'],
+            'sources' => array_map(fn ($p) => $p['chunk']->id, $passages),
+            'llm_calls' => $calls,
+            'model' => $a['usage']['model'],
+            'tokens_in' => $usageIn,
+            'tokens_out' => $usageOut,
+        ];
+        if ($u['intent'] === 'health') {
+            $row['flags']['health'] = true;
+        }
+        if ($a['found'] && $a['clip']) {
+            $p = $passages[$a['clip']['passage']] ?? $passages[0];
+            // The clip must stay inside the passage Sir was quoted from, and be 20–180 s long.
+            $start = max($p['start'], min($a['clip']['start'], $p['end'] - 20));
+            $end = min($p['end'] + 15, max($a['clip']['end'], $start + 20));
+            $end = min($end, $start + 180);
+            $row += ['clip_video' => $p['chunk']->code, 'clip_start' => $start, 'clip_end' => $end, 'clip_title' => $p['chunk']->video->title, 'clip_lang' => $p['chunk']->video->language];
+        }
+        if ($a['found'] && ! $a['summary_native']) {
+            $row['found'] = false;
+            $row['reason'] = 'unclear';
+        }
+
+        return MitraAnswer::create($row);
+    }
+
+    public static function capReached(): bool
+    {
+        $cap = (int) config('mitra.daily_cap');
+
+        return $cap > 0 && MitraAnswer::where('created_at', '>=', Carbon::today())->where('llm_calls', '>', 0)->count() >= $cap;
+    }
+
+    /** API shape of one answer card. `$via` = the share link it was opened through. */
+    public static function present(MitraAnswer $a, ?MitraShare $via = null): array
+    {
+        $crisis = $a->flag('crisis');
+
+        return [
+            'code' => $a->code,
+            'found' => $a->found,
+            'reason' => $a->reason,
+            'lang' => $a->lang,
+            'script' => $a->script,
+            'question' => $a->question_native ?: $a->question,
+            'question_raw' => $a->question,
+            'question_en' => $a->question_en,
+            'category' => $a->category,
+            'confidence' => $a->confidence,
+            'flags' => ['health' => $a->flag('health'), 'personal' => $a->flag('personal'), 'crisis' => $crisis],
+            'summary' => $a->summary_native,
+            'summary_latin' => $a->summary_latin,
+            'summary_en' => $a->summary_en,
+            'captions' => $a->captions ?? [],
+            'clip' => $a->found && $a->clip_video ? [
+                'video' => $a->clip_video,
+                'start' => (int) $a->clip_start,
+                'end' => (int) $a->clip_end,
+                'title' => $a->clip_title,
+                'lang' => $a->clip_lang,
+                'url' => "https://www.youtube.com/watch?v={$a->clip_video}&t={$a->clip_start}s",
+            ] : null,
+            'reviewed' => $a->status === 'approved',
+            'votes' => ['up' => (int) $a->up, 'down' => (int) $a->down],
+            'asks' => (int) $a->asks,
+            'teacher' => config('mitra.teacher'),
+            'via' => $via ? ['name' => $via->sharer_name, 'hops' => (int) $via->hops, 'token' => $via->token] : null,
+            'helplines' => $crisis ? array_values(config('mitra.helplines')) : null,
+            'ticket' => $a->ticket_id ? $a->ticket?->ref : null,
+            'created_at' => $a->created_at?->toIso8601String(),
+        ];
+    }
+
+    /** Other answered questions to swipe to after this one: same language, the team's approved ones first. */
+    public static function related(MitraAnswer $a, int $n = 4): array
+    {
+        return MitraAnswer::where('found', true)->where('status', '!=', 'hidden')->where('lang', $a->lang)->where('script', $a->script)
+            ->where('id', '!=', $a->id)
+            ->orderByRaw("case when status = 'approved' then 0 else 1 end")
+            ->orderByRaw('case when category = ? then 0 else 1 end', [$a->category])
+            ->orderByDesc('asks')->orderByDesc('id')
+            ->limit($n)->get()->map(fn (MitraAnswer $r) => self::present($r))->values()->all();
+    }
+
+    /** The approved questions people ask most: the "Try one" chips, in the visitor's language when there are any. */
+    public static function samples(string $lang, int $n = 6): array
+    {
+        $q = fn (string $l) => MitraAnswer::where('found', true)->where('status', 'approved')->where('lang', $l)->orderByDesc('asks')->limit($n)->get();
+        $rows = $q($lang);
+        if ($rows->isEmpty() && $lang !== 'en') {
+            $rows = $q('en');
+        }
+
+        return $rows->map(fn (MitraAnswer $a) => ['code' => $a->code, 'lang' => $a->lang, 'question' => $a->question_native ?: $a->question])->values()->all();
+    }
+}

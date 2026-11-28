@@ -2,7 +2,7 @@ import {
   LayoutDashboard, FileText, Image, Inbox, UsersRound, UserCog, ShieldCheck,
   Megaphone, Radio, QrCode, BarChart3, Globe, Settings, Files, Phone, Landmark,
   Music2, MessageSquareQuote, HeartHandshake, ListChecks, CalendarClock, Timer,
-  ClipboardList, Headset, LifeBuoy, UserPlus, RefreshCw, Quote, Rocket, Baby,
+  ClipboardList, Headset, LifeBuoy, UserPlus, RefreshCw, Quote, Rocket, Baby, Sparkles,
 } from "lucide-react";
 
 /**
@@ -25,6 +25,7 @@ export const NAV = [
       { to: "/admin/cms/quotes", label: "Quote of the day", icon: Quote, permission: "cms.view" },
       { to: "/admin/cms/events", label: "Live Sessions", icon: CalendarClock, permission: "cms.view" },
       { to: "/admin/cms/testimonials", label: "Testimonials", icon: MessageSquareQuote, permission: "testimonials.view" },
+      { to: "/admin/cms/mitra", label: "Dhyana Mitra", icon: Sparkles, permission: "cms.view" },
       { to: "/admin/cms/contact", label: "Contact Info", icon: Phone, permission: "contact_channels.view" },
       { to: "/admin/cms/donations", label: "Donations", icon: Landmark, permission: "donations.view" },
     ],
@@ -77,6 +78,7 @@ export const BREADCRUMB_RULES = [
   { pattern: /^\/admin\/cms\/pages\/([^/]+)\/?$/, crumbs: (m) => ["CMS", "Pages", m[1]] },
   { pattern: /^\/admin\/cms\/pages\/?$/, crumbs: () => ["CMS", "Pages"] },
   { pattern: /^\/admin\/cms\/media\/?$/, crumbs: () => ["CMS", "Media"] },
+  { pattern: /^\/admin\/cms\/mitra\/?$/, crumbs: () => ["CMS", "Dhyana Mitra"] },
   { pattern: /^\/admin\/cms\/music\/?$/, crumbs: () => ["CMS", "Music"] },
   { pattern: /^\/admin\/cms\/sit-presets\/?$/, crumbs: () => ["CMS", "Sit & Scribe sessions"] },
   { pattern: /^\/admin\/cms\/quotes\/?$/, crumbs: () => ["CMS", "Quote of the day"] },
