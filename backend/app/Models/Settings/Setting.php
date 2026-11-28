@@ -50,10 +50,21 @@ class Setting extends Model
         'email.smtp_user' => '',
         'email.smtp_password' => '',
         'email.notify_on_submission' => 'true',
+
+        // Anthropic API: needed when the key is an organization-wide key (Console → Settings → Workspaces, e.g. wrkspc_01…).
+        'advanced.anthropic_workspace_id' => '',
     ];
 
     /** Never returned by GET /admin/settings — write-only. */
     public const WRITE_ONLY_KEYS = ['email.smtp_password'];
+
+    /** Workspace the Anthropic API bills and rate-limits (Dhyana Mitra, the photo reader). Setting first, then .env. */
+    public static function anthropicWorkspaceId(): ?string
+    {
+        $id = trim(static::value('advanced.anthropic_workspace_id')) ?: trim((string) config('services.anthropic.workspace_id'));
+
+        return $id !== '' ? $id : null;
+    }
 
     private static function value(string $key): string
     {

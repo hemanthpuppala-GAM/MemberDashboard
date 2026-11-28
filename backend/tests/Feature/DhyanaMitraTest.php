@@ -9,6 +9,7 @@ use App\Models\Mitra\MitraChunk;
 use App\Models\Mitra\MitraShare;
 use App\Models\Mitra\MitraVideo;
 use App\Models\People\Member;
+use App\Models\Settings\Setting;
 use App\Models\Support\Ticket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -233,6 +234,19 @@ class DhyanaMitraTest extends TestCase
         $this->patchJson("/api/v1/admin/mitra/videos/{$talk->id}", ['included' => false, 'notes' => 'Not Sir'])->assertOk()->assertJsonPath('included', false);
         $this->app['auth']->forgetGuards();
         $this->ask('dhyanam lo nidra enduku vastundi', ['lang' => 'te_latn'])->assertCreated()->assertJsonPath('found', false)->assertJsonPath('reason', 'not_in_talks');
+    }
+
+    public function test_the_anthropic_workspace_id_comes_from_settings_then_env(): void
+    {
+        config(['services.anthropic.workspace_id' => null]);
+        $this->assertNull(Setting::anthropicWorkspaceId());
+        config(['services.anthropic.workspace_id' => ' wrkspc_env ']);
+        $this->assertSame('wrkspc_env', Setting::anthropicWorkspaceId());
+
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $this->putJson('/api/v1/admin/settings', ['settings' => ['advanced' => ['anthropicWorkspaceId' => ' wrkspc_01setting ']]])->assertOk();
+        $this->assertSame('wrkspc_01setting', Setting::anthropicWorkspaceId());
+        $this->getJson('/api/v1/admin/settings')->assertOk()->assertJsonPath('advanced.anthropicWorkspaceId', ' wrkspc_01setting ');
     }
 
     public function test_the_daily_cap_stops_new_model_answers_but_stored_ones_still_serve(): void

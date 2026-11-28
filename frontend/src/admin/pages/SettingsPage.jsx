@@ -354,6 +354,16 @@ export default function SettingsPage() {
       {tab === "advanced" && (
         <Card title="Advanced">
           <div className="flex flex-col gap-5">
+            <GroupForm
+              group="advanced"
+              values={settings.advanced}
+              onChange={updateGroup}
+              disabled={!canEdit}
+              fields={[
+                ["anthropicWorkspaceId", "Anthropic workspace ID", "Needed when the API key is an organization-wide key: Dhyana Mitra and the photo reader send it with every request. Find it in the Anthropic Console → Settings → Workspaces (starts with wrkspc_).", "wrkspc_…"],
+              ]}
+            />
+            <Button as="button" size="sm" className="w-fit" onClick={() => save("advanced", "Advanced settings")} disabled={saving || !canEdit} title={canEdit ? undefined : "You don't have permission to edit settings"}>Save</Button>
             <Button
               as="button"
               size="sm"

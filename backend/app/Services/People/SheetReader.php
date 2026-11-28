@@ -124,6 +124,7 @@ class SheetReader
                 // If a safety classifier declines, the server retries on a suitable model.
                 betas: ['server-side-fallback-2026-07-01'],
                 fallbacks: 'default',
+                workspaceID: \App\Models\Settings\Setting::anthropicWorkspaceId(),
                 outputConfig: [
                     'effort' => 'medium',
                     'format' => [

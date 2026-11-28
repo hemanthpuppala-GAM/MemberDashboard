@@ -6,6 +6,7 @@ use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\RateLimitException;
+use App\Models\Settings\Setting;
 use App\Services\Mitra\Language;
 use Illuminate\Support\Facades\Log;
 
@@ -158,6 +159,7 @@ class ClaudeLlm implements MitraLlm
                 betas: $fallback ? ['server-side-fallback-2026-07-01'] : null,
                 fallbacks: $fallback ? 'default' : null,
                 system: $system, // plain string: the prompts are shorter than the cache minimum anyway
+                workspaceID: Setting::anthropicWorkspaceId(), // required for an organization-wide key
                 outputConfig: ['effort' => $effort, 'format' => ['type' => 'json_schema', 'schema' => $schema]],
                 messages: [['role' => 'user', 'content' => $user]],
             );
