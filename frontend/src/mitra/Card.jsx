@@ -8,12 +8,14 @@ const LEAF = "M60 8C34 30 20 48 20 70c0 22 18 40 40 40s40-18 40-40C100 48 86 30 
  * One reel card: the question, Sir's clip (YouTube, starts and ends at the passage), the captions that follow
  * the clip, the short answer, Listen / 👍 👎 / Forward, and, when it arrived through a friend, who sent it.
  */
-export default function Card({ a, lang, first, via, swipeHint, speech, onClose, onShare, onVote, onListen, listening, note }) {
+const YT_ORIGIN = "https://www.youtube-nocookie.com";
+
+export default function Card({ a, lang, first, via, swipeHint, channel, onClose, onShare, onVote, onListen, listening, note }) {
   const cat = CATEGORIES[a.category] || CATEGORIES.wisdom;
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(false); // the YouTube player is on the card
   const [cur, setCur] = useState(-1);
   const [script, setScript] = useState("native");
-  const startedAt = useRef(0);
+  const iframeRef = useRef(null);
   const clip = a.clip;
   const dur = clip ? clip.end - clip.start : 0;
   const caps = useMemo(() => a.captions || [], [a.captions]);
@@ -21,25 +23,48 @@ export default function Card({ a, lang, first, via, swipeHint, speech, onClose, 
   const summary = script === "latin" && a.summary_latin ? a.summary_latin : a.summary;
   const canToggle = !!a.summary_latin && a.lang === "te";
 
-  // Captions follow the clip: the player starts at clip.start when the poster is tapped.
+  // The player is YouTube's own, without autoplay, so every play counts as a view for Sir's channel.
+  // Captions follow real playback: the embed reports its time once asked (the IFrame API handshake,
+  // done by hand here because the page's security policy allows no script from youtube.com).
   useEffect(() => {
-    if (!playing || !caps.length) return undefined;
-    const id = setInterval(() => {
-      const t = (Date.now() - startedAt.current) / 1000 - 1.2; // the player needs a moment to load
+    if (!playing || !clip) return undefined;
+    let heard = false;
+    const onMessage = (e) => {
+      if (e.origin !== YT_ORIGIN || e.source !== iframeRef.current?.contentWindow) return;
+      let data;
+      try {
+        data = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+      } catch {
+        return;
+      }
+      if (data?.event !== "infoDelivery" || typeof data.info?.currentTime !== "number") return;
+      heard = true;
+      const t = data.info.currentTime - clip.start;
       let i = -1;
       caps.forEach((c, k) => {
         if (t >= c.t) i = k;
       });
       setCur(i);
-      if (t > dur + 2) clearInterval(id);
-    }, 250);
-    return () => clearInterval(id);
-  }, [playing, caps, dur]);
+    };
+    const hello = () => {
+      if (heard) return;
+      try {
+        iframeRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: `dm-${a.code}`, channel: "widget" }), YT_ORIGIN);
+      } catch {
+        /* the player is not there yet */
+      }
+    };
+    window.addEventListener("message", onMessage);
+    const id = setInterval(hello, 1000);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("message", onMessage);
+    };
+  }, [playing, caps, clip, a.code]);
 
-  const play = () => {
-    startedAt.current = Date.now();
-    setPlaying(true);
-  };
+  const play = () => setPlaying(true);
+  const pageOrigin = typeof window !== "undefined" ? window.location.origin : "";
+  const subscribeUrl = channel ? `${channel.replace(/\/+$/, "")}?sub_confirmation=1` : null;
 
   const viaName = via?.name;
   const spoken = SPOKEN[clip?.lang]?.[lang === "te_latn" ? "en" : lang] || SPOKEN[clip?.lang]?.en || clip?.lang;
@@ -64,9 +89,10 @@ export default function Card({ a, lang, first, via, swipeHint, speech, onClose, 
           {playing ? (
             <div className="clip">
               <iframe
+                ref={iframeRef}
                 title={clip.title || "Clip"}
-                src={`https://www.youtube-nocookie.com/embed/${clip.video}?start=${clip.start}&end=${clip.end}&autoplay=1&playsinline=1&rel=0&modestbranding=1`}
-                allow="autoplay; encrypted-media; picture-in-picture"
+                src={`${YT_ORIGIN}/embed/${clip.video}?start=${clip.start}&end=${clip.end}&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&origin=${encodeURIComponent(pageOrigin)}`}
+                allow="encrypted-media; picture-in-picture"
                 allowFullScreen
               />
             </div>
@@ -95,11 +121,16 @@ export default function Card({ a, lang, first, via, swipeHint, speech, onClose, 
               </span>
             </button>
           )}
+          {playing && <p className="press-play">{T("pressPlay", lang)}</p>}
           <div className="clip-links">
-            <span>{playing ? `${fmt(clip.start)} → ${fmt(clip.end)}` : ""}</span>
             <a href={clip.url} target="_blank" rel="noopener noreferrer">
-              {T("openYt", lang)}
+              {T("fullTalk", lang)}
             </a>
+            {subscribeUrl && (
+              <a className="sub" href={subscribeUrl} target="_blank" rel="noopener noreferrer">
+                ▶ {T("subscribeShort", lang)}
+              </a>
+            )}
           </div>
         </>
       )}
@@ -157,7 +188,7 @@ export default function Card({ a, lang, first, via, swipeHint, speech, onClose, 
         </button>
       </div>
       <div className="note" aria-live="polite">
-        {note || (speech === false ? "" : "")}
+        {note || ""}
       </div>
 
       {first && via && (
