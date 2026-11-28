@@ -1,0 +1,616 @@
+<title>Dhyana Mitra Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Devanagari:wght@400;600&display=swap">
+<style>
+/* Layout: one phone-tall column. Ask screen (cream) → breathing leaf → a vertical reel feed (deep green),
+   each card one screen high, swipe up for the next teaching. On wide screens the column sits in a phone frame. */
+:root {
+  --bg: #f3ead3;          /* cream ground */
+  --bg-2: #fffdf8;        /* card on cream */
+  --ink: #14241c;         /* deep green ink */
+  --ink-soft: #2e3a33;
+  --muted: #5a5546;
+  --gold: #c9a24a;
+  --gold-light: #e8cf83;
+  --gold-deep: #a8853a;
+  --gold-text: #7a5e22;
+  --reel: #14241c;        /* reel ground */
+  --reel-2: #1b3328;      /* reel card surface */
+  --reel-3: #0e1a14;
+  --reel-fg: #f6f1e6;
+  --reel-muted: rgba(246,241,230,.72);
+  --line: rgba(138,111,52,.28);
+  --frame: #0b1510;       /* backdrop around the phone on wide screens */
+  --c-wisdom: #c9a24a; --c-practice: #7fb77e; --c-exp: #b79ad8; --c-health: #8fc9a3;
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-ui: "Manrope", "Noto Sans Telugu", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #10201a; --bg-2: #172a22; --ink: #f6f1e6; --ink-soft: #e4ddcc; --muted: #b9b1a0; --line: rgba(232,207,131,.28); --frame: #06100b; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #10201a; --bg-2: #172a22; --ink: #f6f1e6; --ink-soft: #e4ddcc; --muted: #b9b1a0; --line: rgba(232,207,131,.28); --frame: #06100b; color-scheme: dark }
+
+html, body { height: 100%; }
+body { margin: 0; background: var(--frame); color: var(--ink); font-family: var(--font-ui); font-size: 16px; line-height: 1.5; -webkit-text-size-adjust: 100%; }
+* { box-sizing: border-box; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+#app { position: relative; height: 100%; max-width: 430px; margin: 0 auto; background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
+@media (min-width: 560px) { #app { border-radius: 36px; box-shadow: 0 30px 80px rgba(0,0,0,.5); max-height: 900px; margin-block: max(0px, calc((100vh - 900px) / 2)); } }
+
+.screen { position: absolute; inset: 0; display: flex; flex-direction: column; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+.screen[hidden] { display: none !important; }
+
+/* ── top bar ── */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: 14px 6px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand .mark { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; flex: none; }
+.brand .name { font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1; }
+.brand small { display: block; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-text); margin-top: 3px; }
+.chip { border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.chip select { border: 0; background: transparent; font: inherit; color: inherit; padding: 0; max-width: 110px; }
+.demo-tag { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold-text); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; }
+
+/* ── ask screen ── */
+.ask-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; min-height: 0; }
+.tagline { font-family: var(--font-display); font-size: clamp(24px, 6.5vw, 30px); line-height: 1.15; margin: 0; max-width: 20ch; text-wrap: balance; }
+.leaf-btn { border: 0; background: none; padding: 0; width: 168px; height: 168px; border-radius: 50%; position: relative; display: grid; place-items: center; }
+.leaf-btn::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(201,162,74,.35), rgba(201,162,74,0) 70%); animation: glow 4s ease-in-out infinite; }
+.leaf-btn svg { width: 128px; height: 128px; position: relative; filter: drop-shadow(0 12px 24px rgba(20,36,28,.25)); animation: breathe 5s ease-in-out infinite; }
+.leaf-btn .lbl { position: absolute; bottom: -34px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: 700; font-size: 15px; letter-spacing: .04em; }
+@keyframes breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.07) } }
+@keyframes glow { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
+.ask-form { width: 100%; display: flex; gap: 8px; margin-top: 34px; }
+.ask-form input { flex: 1; min-width: 0; min-height: 52px; border-radius: 16px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); padding: 12px 16px; font-size: 16px; font-family: var(--font-ui); }
+.ask-form button { min-height: 52px; padding: 0 20px; border-radius: 16px; border: 0; background: linear-gradient(90deg, var(--gold-light), var(--gold)); color: #14241c; font-weight: 700; }
+.try { width: 100%; text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.try .lbl { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-text); font-weight: 700; }
+.try .row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+.try .row::-webkit-scrollbar { display: none; }
+.try button { flex: none; max-width: 240px; text-align: left; border: 1px solid var(--line); background: var(--bg-2); border-radius: 14px; padding: 9px 12px; font-size: 13.5px; line-height: 1.35; white-space: normal; }
+.foot { font-size: 11.5px; color: var(--muted); text-align: center; padding-block: 8px 12px; }
+
+/* ── listening / breathing ── */
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
+.bars { display: flex; gap: 5px; align-items: center; height: 48px; }
+.bars i { width: 6px; border-radius: 3px; background: var(--gold); height: 12px; animation: bar 1s ease-in-out infinite; }
+.bars i:nth-child(2) { animation-delay: .1s } .bars i:nth-child(3) { animation-delay: .2s } .bars i:nth-child(4) { animation-delay: .3s } .bars i:nth-child(5) { animation-delay: .4s } .bars i:nth-child(6) { animation-delay: .5s } .bars i:nth-child(7) { animation-delay: .6s }
+@keyframes bar { 0%,100% { height: 10px } 50% { height: 44px } }
+.heard { font-family: var(--font-display); font-size: 24px; line-height: 1.2; max-width: 26ch; margin: 0; text-wrap: balance; }
+.heard small { display: block; font-family: var(--font-ui); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-text); margin-bottom: 8px; }
+.breathe-leaf { width: 150px; height: 150px; animation: breathe 4s ease-in-out infinite; filter: drop-shadow(0 12px 24px rgba(20,36,28,.25)); }
+.breathe-txt { font-family: var(--font-display); font-size: 24px; line-height: 1.25; max-width: 22ch; margin: 0; text-wrap: balance; }
+
+/* ── reel feed ── */
+.feed-screen { padding: 0; background: var(--reel); color: var(--reel-fg); }
+.feed { flex: 1; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.feed::-webkit-scrollbar { display: none; }
+.card { height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); padding-block: 12px 14px; overflow-y: auto; position: relative; }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ribbon { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 12px 6px 8px; font-size: 11.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); }
+.ribbon i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
+.card-top .x { border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: var(--reel-fg); border-radius: 999px; width: 38px; height: 38px; display: grid; place-items: center; font-size: 18px; }
+.eyebrow { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-light); font-weight: 700; margin: 14px 0 4px; }
+.q { font-family: var(--font-display); font-size: clamp(22px, 6vw, 27px); line-height: 1.18; margin: 0; text-wrap: balance; }
+.q.indic { font-family: var(--font-ui); font-weight: 600; font-size: clamp(18px, 5vw, 21px); line-height: 1.35; }
+.clip { margin-top: 14px; display: block; text-decoration: none; color: var(--reel-fg); border-radius: 18px; overflow: hidden; border: 1px solid rgba(232,207,131,.35); background: radial-gradient(120% 90% at 80% 10%, #2b4a3b 0%, #15271f 55%, #0e1a14 100%); position: relative; aspect-ratio: 16 / 9; max-width: 100%; }
+.clip .leafbg { position: absolute; right: -10px; bottom: -14px; width: 46%; opacity: .14; }
+.clip .play { position: absolute; left: 14px; bottom: 12px; right: 14px; display: flex; align-items: center; gap: 12px; }
+.clip .btn { width: 46px; height: 46px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #14241c; display: grid; place-items: center; flex: none; font-size: 18px; padding-left: 3px; }
+.clip .meta { min-width: 0; }
+.clip .meta b { display: block; font-size: 15px; line-height: 1.2; }
+.clip .meta span { display: block; font-size: 12px; color: var(--reel-muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.clip .src { position: absolute; left: 14px; top: 12px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-light); opacity: .9; }
+.clip .lang { position: absolute; right: 12px; top: 10px; font-size: 11px; border: 1px solid rgba(232,207,131,.4); border-radius: 999px; padding: 3px 9px; color: var(--gold-light); }
+.caps { margin-top: 12px; border-left: 2px solid var(--gold); padding-left: 12px; }
+.caps .h { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--reel-muted); font-weight: 700; }
+.caps .h button { border: 1px solid rgba(232,207,131,.4); background: transparent; color: var(--gold-light); border-radius: 999px; padding: 4px 10px; font-size: 11px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+.caps ol { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.caps li { font-size: 14px; line-height: 1.45; color: var(--reel-muted); transition: color .3s, transform .3s; display: flex; gap: 8px; }
+.caps li time { flex: none; font-size: 11px; color: var(--gold-light); opacity: .8; padding-top: 3px; font-variant-numeric: tabular-nums; }
+.caps li.on { color: var(--reel-fg); font-weight: 600; }
+.caps li.done { opacity: .6; }
+.short { margin-top: 14px; background: var(--reel-2); border-radius: 16px; padding: 12px 14px; }
+.short .lbl { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-light); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+.short .lbl button { border: 1px solid rgba(232,207,131,.4); background: transparent; color: var(--gold-light); border-radius: 999px; padding: 2px 9px; font-size: 11px; letter-spacing: 0; text-transform: none; }
+.short p { margin: 6px 0 0; font-size: 15.5px; line-height: 1.55; }
+.doc { margin-top: 8px; font-size: 13px; color: var(--gold-light); display: flex; gap: 6px; align-items: flex-start; }
+.actions { margin-top: 12px; display: flex; gap: 8px; }
+.actions button { flex: 1; min-height: 46px; border-radius: 14px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); color: var(--reel-fg); font-weight: 600; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px; }
+.actions button.primary { background: linear-gradient(90deg, var(--gold-light), var(--gold)); color: #14241c; border: 0; }
+.actions button.on { background: rgba(201,162,74,.25); border-color: var(--gold); }
+.note { margin-top: 8px; font-size: 12.5px; color: var(--gold-light); min-height: 1.2em; }
+.via { margin-top: 10px; display: flex; align-items: center; gap: 10px; background: rgba(201,162,74,.14); border: 1px solid rgba(232,207,131,.35); border-radius: 14px; padding: 10px 12px; font-size: 13.5px; line-height: 1.4; }
+.via .av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: #14241c; display: grid; place-items: center; font-weight: 700; font-size: 16px; }
+.via small { display: block; color: var(--reel-muted); font-size: 12px; }
+.sheet .name { display: flex; flex-direction: column; gap: 6px; margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.sheet .name input { min-height: 46px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 10px 14px; font-size: 16px; font-family: var(--font-ui); }
+.sheet .btns a.ig { background: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7); color: #fff; border: 0; }
+.sheet .igNote { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
+.share-card .by { margin-top: 8px; font-size: 12.5px; color: var(--gold-light); font-style: italic; }
+.badge { margin-top: 10px; font-size: 12px; color: var(--reel-muted); display: flex; align-items: center; gap: 6px; }
+.badge b { color: #9fd3a9; font-weight: 700; }
+.swipe { margin-top: auto; padding-top: 10px; text-align: center; font-size: 12.5px; color: var(--reel-muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.swipe .hand { font-size: 22px; animation: up 1.6s ease-in-out infinite; }
+@keyframes up { 0%,100% { transform: translateY(4px); opacity: .6 } 50% { transform: translateY(-6px); opacity: 1 } }
+.endcard { align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.endcard h2 { font-family: var(--font-display); font-size: 30px; margin: 0; font-weight: 500; }
+.endcard p { margin: 0; color: var(--reel-muted); }
+.gold-btn { min-height: 50px; padding: 0 26px; border-radius: 999px; border: 0; background: linear-gradient(90deg, var(--gold-light), var(--gold)); color: #14241c; font-weight: 700; font-size: 14px; letter-spacing: .04em; }
+.ghost-btn { min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid rgba(232,207,131,.45); background: transparent; color: var(--reel-fg); font-weight: 600; font-size: 14px; }
+
+/* ── no match ── */
+.nomatch { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.nomatch h2 { font-family: var(--font-display); font-size: 28px; margin: 0; font-weight: 500; text-wrap: balance; }
+.nomatch p { margin: 0; color: var(--muted); max-width: 32ch; }
+.nomatch .asked { font-style: italic; color: var(--ink-soft); }
+.ok-btn { min-height: 50px; padding: 0 26px; border-radius: 999px; border: 0; background: linear-gradient(90deg, var(--gold-light), var(--gold)); color: #14241c; font-weight: 700; font-size: 14px; }
+.lite-btn { min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); font-weight: 600; font-size: 14px; }
+
+/* ── share sheet ── */
+.sheet-wrap { position: absolute; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; z-index: 20; }
+.sheet-wrap[hidden] { display: none !important; }
+.sheet { width: 100%; background: var(--bg-2); color: var(--ink); border-radius: 24px 24px 0 0; padding: 14px max(16px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px)); max-height: 92%; overflow-y: auto; }
+.sheet .grab { width: 44px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; }
+.sheet h3 { font-family: var(--font-display); font-size: 24px; margin: 0 0 10px; font-weight: 600; }
+.share-card { border-radius: 18px; background: linear-gradient(160deg, #1b3328, #14241c); color: #f6f1e6; padding: 16px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.share-card .k { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-light); font-weight: 700; }
+.share-card .qq { font-family: var(--font-display); font-size: 19px; line-height: 1.2; margin: 4px 0 6px; }
+.share-card .qq.indic { font-family: var(--font-ui); font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+.share-card .ss { font-size: 13px; line-height: 1.45; color: rgba(246,241,230,.85); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.share-card .url { font-size: 11px; color: var(--gold-light); margin-top: 8px; }
+.share-card .qr { width: 86px; height: 86px; background: #fff; border-radius: 10px; padding: 5px; display: grid; place-items: center; }
+.share-card .qr img, .share-card .qr canvas { width: 76px !important; height: 76px !important; }
+.sheet .mode { font-size: 13px; color: var(--muted); margin: 10px 0 12px; display: flex; gap: 8px; align-items: flex-start; }
+.sheet .btns { display: flex; gap: 8px; }
+.sheet .btns a, .sheet .btns button { flex: 1; min-height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 700; font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.sheet .btns a.wa { background: #25D366; color: #06230f; border: 0; }
+.sheet .close { margin-top: 10px; width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--muted); font-weight: 600; }
+
+.indic .tagline, .indic .heard, .indic .breathe-txt, .indic .endcard h2, .indic .nomatch h2, .indic .sheet h3, .indic .brand .name { font-family: var(--font-ui); font-weight: 600; }
+.indic .tagline { font-size: clamp(20px, 5.6vw, 25px); line-height: 1.3; }
+.indic .heard, .indic .breathe-txt { font-size: 20px; line-height: 1.35; }
+.indic .endcard h2, .indic .nomatch h2 { font-size: 23px; line-height: 1.3; }
+.indic .sheet h3 { font-size: 20px; }
+.brand small, .chip > span { white-space: nowrap; }
+.chip { font-size: 12.5px; padding: 6px 10px; }
+@media (prefers-reduced-motion: reduce) { .leaf-btn svg, .breathe-leaf, .leaf-btn::before, .bars i, .swipe .hand { animation: none !important; } }
+</style>
+
+<div id="app">
+  <!-- ASK -->
+  <section class="screen" id="s-ask">
+    <div class="top">
+      <div class="brand"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C7 7 4 11 4 15a8 8 0 0 0 16 0c0-4-3-8-8-13Z" fill="#c9a24a"/><path d="M12 6v14" stroke="#14241c" stroke-width="1.4"/></svg></span><span><span class="name" id="brandName">Dhyana Mitra</span><small>Golden Age Wisdom</small></span></div>
+      <label class="chip"><span id="t-replyIn">Reply in</span><select id="langSel" aria-label="Reply language"><option value="auto">Auto</option><option value="te">తెలుగు</option><option value="te_latn">Telugu (ABC)</option><option value="ta">தமிழ்</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिंदी</option><option value="en">English</option></select></label>
+    </div>
+    <div class="ask-body">
+      <h1 class="tagline" id="t-tagline">Ask about meditation. Any language.</h1>
+      <button class="leaf-btn" id="leafBtn" type="button" aria-label="Tap and ask">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#e8cf83"/><stop offset="1" stop-color="#a8853a"/></linearGradient></defs><path d="M60 8C34 30 20 48 20 70c0 22 18 40 40 40s40-18 40-40C100 48 86 30 60 8Z" fill="url(#lg)"/><path d="M60 24v80M60 52c-10-6-18-6-26-2M60 66c10-6 18-6 26-2M60 82c-9-5-16-5-23-1" stroke="#14241c" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/></svg>
+        <span class="lbl" id="t-tap">Tap and ask</span>
+      </button>
+      <form class="ask-form" id="askForm" autocomplete="off">
+        <input id="askInput" type="text" placeholder="or type here" aria-label="Type your question">
+        <button type="submit" id="t-ask">Ask</button>
+      </form>
+      <div class="try"><span class="lbl" id="t-try">Try one:</span><div class="row" id="tryRow"></div></div>
+    </div>
+    <div class="foot" id="t-demoNote">Demo with sample answers. Voice is simulated; the clip opens on YouTube (in the real version it plays here).</div>
+  </section>
+
+  <!-- LISTENING -->
+  <section class="screen" id="s-listen" hidden>
+    <div class="center">
+      <div class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="heard" id="heard"><small id="t-listening">Listening…</small><span id="heardTxt"></span></p>
+    </div>
+  </section>
+
+  <!-- BREATHE -->
+  <section class="screen" id="s-breathe" hidden>
+    <div class="center">
+      <svg class="breathe-leaf" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8C34 30 20 48 20 70c0 22 18 40 40 40s40-18 40-40C100 48 86 30 60 8Z" fill="url(#lg)"/><path d="M60 24v80M60 52c-10-6-18-6-26-2M60 66c10-6 18-6 26-2" stroke="#14241c" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/></svg>
+      <p class="breathe-txt" id="t-breathe">Breathe with me while I find Sir's answer…</p>
+    </div>
+  </section>
+
+  <!-- FEED -->
+  <section class="screen feed-screen" id="s-feed" hidden>
+    <div class="feed" id="feed"></div>
+  </section>
+
+  <!-- NO MATCH -->
+  <section class="screen" id="s-nomatch" hidden>
+    <div class="top"><div class="brand"><span class="mark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C7 7 4 11 4 15a8 8 0 0 0 16 0c0-4-3-8-8-13Z" fill="#c9a24a"/></svg></span><span><span class="name">Dhyana Mitra</span><small>Golden Age Wisdom</small></span></div></div>
+    <div class="nomatch">
+      <p class="asked" id="nmAsked"></p>
+      <h2 id="t-noMatchTitle">This one deserves a real person 🙏</h2>
+      <p id="t-noMatchSub">I couldn't find this in Sir's talks yet. Shall I send it to our team?</p>
+      <button class="ok-btn" id="sendTeam" type="button">Send to our team</button>
+      <p id="sentMsg" hidden></p>
+      <button class="lite-btn" id="nmBack" type="button">Ask again</button>
+    </div>
+  </section>
+
+  <!-- SHARE SHEET -->
+  <div class="sheet-wrap" id="sheet" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+      <div class="grab"></div>
+      <h3 id="shTitle">Forward this teaching</h3>
+      <div class="share-card">
+        <div><div class="k">Dhyana Mitra · Golden Age Wisdom</div><div class="qq" id="shQ"></div><p class="ss" id="shS"></p><div class="by" id="shBy" hidden></div><div class="url" id="shUrl"></div></div>
+        <div class="qr" id="shQr" aria-hidden="true"></div>
+      </div>
+      <label class="name"><span id="t-yourName">Your name (shows on the reel, optional)</span><input id="shName" type="text" maxlength="20" autocomplete="given-name" placeholder="Raman"></label>
+      <p class="mode" id="shMode"></p>
+      <div class="btns"><a class="wa" id="shWa" href="#" target="_blank" rel="noopener">💬 WhatsApp</a><a class="ig" id="shIg" href="#" rel="noopener">📸 Instagram</a><button type="button" id="shCopy">🔗 <span id="t-copyLink">Copy link</span></button></div>
+      <p class="igNote" id="igNote" hidden></p>
+      <button class="close" id="shClose" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const LANGS = ['en', 'te', 'te_latn', 'ta', 'kn', 'hi'];
+  const LANG_NAME = { en: 'English', te: 'తెలుగు', te_latn: 'Telugu (ABC)', ta: 'தமிழ்', kn: 'ಕನ್ನಡ', hi: 'हिंदी' };
+  const SPOKEN = { te: { en: 'Telugu', te: 'తెలుగు', ta: 'தெலுங்கு', kn: 'ತೆಲುಗು', hi: 'तेलुगु' }, kn: { en: 'Kannada', te: 'కన్నడ', ta: 'கன்னடம்', kn: 'ಕನ್ನಡ', hi: 'कन्नड़' } };
+  const BCP = { te: 'te-IN', te_latn: 'te-IN', ta: 'ta-IN', kn: 'kn-IN', hi: 'hi-IN', en: 'en-IN' };
+
+  // ---------- UI strings ----------
+  const UI = {
+    replyIn: { en: 'Reply in', te: 'సమాధాన భాష', ta: 'பதில் மொழி', kn: 'ಉತ್ತರದ ಭಾಷೆ', hi: 'उत्तर की भाषा' },
+    tagline: { en: 'Ask about meditation. Any language.', te: 'ధ్యానం గురించి అడగండి. ఏ భాషలోనైనా.', te_latn: 'Dhyanam gurinchi adagandi. Ye bhashalonaina.', ta: 'தியானம் பற்றிக் கேளுங்கள். எந்த மொழியிலும்.', kn: 'ಧ್ಯಾನದ ಬಗ್ಗೆ ಕೇಳಿ. ಯಾವ ಭಾಷೆಯಲ್ಲಾದರೂ.', hi: 'ध्यान के बारे में पूछिए। किसी भी भाषा में।' },
+    tap: { en: 'Tap and ask', te: 'నొక్కి అడగండి', te_latn: 'Nokki adagandi', ta: 'தொட்டுக் கேளுங்கள்', kn: 'ಒತ್ತಿ ಕೇಳಿ', hi: 'दबाएँ और पूछें' },
+    type: { en: 'or type here', te: 'లేదా ఇక్కడ టైప్ చేయండి', te_latn: 'leda ikkada type cheyandi', ta: 'அல்லது இங்கே தட்டச்சு செய்யுங்கள்', kn: 'ಅಥವಾ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ', hi: 'या यहाँ लिखें' },
+    ask: { en: 'Ask', te: 'అడగండి', te_latn: 'Adagandi', ta: 'கேள்', kn: 'ಕೇಳಿ', hi: 'पूछें' },
+    try: { en: 'Try one:', te: 'ఒకటి ప్రయత్నించండి:', te_latn: 'Okati prayatninchandi:', ta: 'ஒன்றை முயற்சிக்கவும்:', kn: 'ಒಂದನ್ನು ಪ್ರಯತ್ನಿಸಿ:', hi: 'एक आज़माएँ:' },
+    listening: { en: 'Listening…', te: 'వింటున్నాను…', te_latn: 'Vintunnanu…', ta: 'கேட்கிறேன்…', kn: 'ಕೇಳುತ್ತಿದ್ದೇನೆ…', hi: 'सुन रहा हूँ…' },
+    youAsked: { en: 'You asked', te: 'మీరు అడిగింది', te_latn: 'Meeru adigindi', ta: 'நீங்கள் கேட்டது', kn: 'ನೀವು ಕೇಳಿದ್ದು', hi: 'आपने पूछा' },
+    breathe: { en: "Breathe with me while I find Sir's answer…", te: 'సర్ సమాధానం వెతుకుతున్నాను… నాతో పాటు శ్వాస తీసుకోండి', te_latn: 'Sir samadhanam vetukutunnanu… nato patu shvasa teesukondi', ta: 'சார் பதிலைத் தேடுகிறேன்… என்னுடன் மூச்சு விடுங்கள்', kn: 'ಸರ್ ಉತ್ತರ ಹುಡುಕುತ್ತಿದ್ದೇನೆ… ನನ್ನೊಂದಿಗೆ ಉಸಿರಾಡಿ', hi: 'सर का उत्तर ढूँढ रहा हूँ… मेरे साथ साँस लीजिए' },
+    sirExplains: { en: 'In his talk, Sir explains', te: 'తన ప్రసంగంలో సర్ చెప్పినది', te_latn: 'Tana prasanganlo Sir cheppinadi', ta: 'தன் உரையில் சார் விளக்குவது', kn: 'ತಮ್ಮ ಪ್ರವಚನದಲ್ಲಿ ಸರ್ ವಿವರಿಸಿದ್ದು', hi: 'अपने प्रवचन में सर बताते हैं' },
+    watch: { en: 'Watch Sir explain', te: 'సర్ వివరణ చూడండి', te_latn: 'Sir vivarana chudandi', ta: 'சார் விளக்கத்தைப் பாருங்கள்', kn: 'ಸರ್ ವಿವರಣೆ ನೋಡಿ', hi: 'सर की व्याख्या देखें' },
+    startsAt: { en: 'starts at', te: 'ప్రారంభం', te_latn: 'prarambham', ta: 'தொடக்கம்', kn: 'ಆರಂಭ', hi: 'शुरू' },
+    spokenIn: { en: 'Sir speaks in', te: 'సర్ భాష', te_latn: 'Sir bhasha', ta: 'சார் பேசும் மொழி', kn: 'ಸರ್ ಮಾತನಾಡುವ ಭಾಷೆ', hi: 'सर की भाषा' },
+    captions: { en: 'What Sir says (translated)', te: 'సర్ మాటలు (అనువాదం)', te_latn: 'Sir matalu (anuvadam)', ta: 'சார் சொல்வது (மொழிபெயர்ப்பு)', kn: 'ಸರ್ ಮಾತುಗಳು (ಅನುವಾದ)', hi: 'सर के शब्द (अनुवाद)' },
+    preview: { en: '▶ Preview synced captions', te: '▶ క్యాప్షన్ ప్రివ్యూ', te_latn: '▶ Caption preview', ta: '▶ கேப்ஷன் முன்னோட்டம்', kn: '▶ ಕ್ಯಾಪ್ಷನ್ ಪೂರ್ವವೀಕ್ಷಣೆ', hi: '▶ कैप्शन पूर्वावलोकन' },
+    inShort: { en: 'In short', te: 'సారాంశం', te_latn: 'Saramsham', ta: 'சுருக்கமாக', kn: 'ಸಾರಾಂಶ', hi: 'सार' },
+    listen: { en: 'Listen', te: 'వినండి', te_latn: 'Vinandi', ta: 'கேளுங்கள்', kn: 'ಕೇಳಿ', hi: 'सुनें' },
+    forward: { en: 'Forward', te: 'ఫార్వర్డ్', te_latn: 'Forward', ta: 'பகிர்', kn: 'ಫಾರ್ವರ್ಡ್', hi: 'फ़ॉरवर्ड' },
+    askAgain: { en: 'Ask again', te: 'మళ్ళీ అడగండి', te_latn: 'Malli adagandi', ta: 'மீண்டும் கேளுங்கள்', kn: 'ಮತ್ತೆ ಕೇಳಿ', hi: 'फिर पूछें' },
+    swipe: { en: 'Swipe up for a related teaching', te: 'సంబంధిత బోధన కోసం పైకి స్వైప్ చేయండి', te_latn: 'Sambandhita bodhana kosam paiki swipe cheyandi', ta: 'தொடர்புடைய போதனைக்கு மேலே ஸ்வைப் செய்யுங்கள்', kn: 'ಸಂಬಂಧಿತ ಬೋಧನೆಗೆ ಮೇಲಕ್ಕೆ ಸ್ವೈಪ್ ಮಾಡಿ', hi: 'संबंधित शिक्षा के लिए ऊपर स्वाइप करें' },
+    endTitle: { en: "That's all on this 🙏", te: 'ఈ విషయంపై ఇంతే 🙏', te_latn: 'Ee vishayampai inthe 🙏', ta: 'இதைப் பற்றி இவ்வளவே 🙏', kn: 'ಈ ವಿಷಯದ ಬಗ್ಗೆ ಇಷ್ಟೇ 🙏', hi: 'इस विषय पर बस इतना ही 🙏' },
+    endSub: { en: 'Ask another question?', te: 'ఇంకో ప్రశ్న అడగాలా?', te_latn: 'Inko prashna adagala?', ta: 'இன்னொரு கேள்வி கேட்கலாமா?', kn: 'ಇನ್ನೊಂದು ಪ್ರಶ್ನೆ ಕೇಳುತ್ತೀರಾ?', hi: 'एक और प्रश्न पूछें?' },
+    noMatchTitle: { en: 'This one deserves a real person 🙏', te: 'దీనికి మనిషి సమాధానం కావాలి 🙏', te_latn: 'Deeniki manishi samadhanam kavali 🙏', ta: 'இதற்கு ஒரு மனிதரின் பதில் தேவை 🙏', kn: 'ಇದಕ್ಕೆ ಒಬ್ಬ ವ್ಯಕ್ತಿಯ ಉತ್ತರ ಬೇಕು 🙏', hi: 'इसके लिए किसी व्यक्ति का उत्तर चाहिए 🙏' },
+    noMatchSub: { en: "I couldn't find this in Sir's talks yet. Shall I send it to our team?", te: 'ఇది సర్ ప్రసంగాల్లో ఇంకా దొరకలేదు. మన టీమ్‌కు పంపనా?', te_latn: 'Idi Sir prasangallo inka dorakaledu. Mana team ku pampana?', ta: 'இது சார் உரைகளில் இன்னும் கிடைக்கவில்லை. நம் குழுவிற்கு அனுப்பட்டுமா?', kn: 'ಇದು ಸರ್ ಪ್ರವಚನಗಳಲ್ಲಿ ಇನ್ನೂ ಸಿಗಲಿಲ್ಲ. ನಮ್ಮ ತಂಡಕ್ಕೆ ಕಳುಹಿಸಲೇ?', hi: 'यह अभी सर के प्रवचनों में नहीं मिला। क्या हमारी टीम को भेज दूँ?' },
+    sendTeam: { en: 'Send to our team', te: 'టీమ్‌కు పంపండి', te_latn: 'Team ku pampandi', ta: 'குழுவிற்கு அனுப்பு', kn: 'ತಂಡಕ್ಕೆ ಕಳುಹಿಸಿ', hi: 'टीम को भेजें' },
+    sent: { en: 'Sent. Our team will reply 🙏 (demo: ticket T-0123)', te: 'పంపాం. మన టీమ్ సమాధానం ఇస్తుంది 🙏 (డెమో: టికెట్ T-0123)', te_latn: 'Pampam. Mana team samadhanam istundi 🙏 (demo: ticket T-0123)', ta: 'அனுப்பப்பட்டது. நம் குழு பதிலளிக்கும் 🙏 (டெமோ: T-0123)', kn: 'ಕಳುಹಿಸಲಾಗಿದೆ. ನಮ್ಮ ತಂಡ ಉತ್ತರಿಸುತ್ತದೆ 🙏 (ಡೆಮೋ: T-0123)', hi: 'भेज दिया। हमारी टीम उत्तर देगी 🙏 (डेमो: टिकट T-0123)' },
+    thanks: { en: 'Thank you 🙏 This helps Dhyana Mitra learn.', te: 'ధన్యవాదాలు 🙏 ఇది ధ్యాన మిత్ర నేర్చుకోవడానికి సహాయపడుతుంది.', te_latn: 'Dhanyavadalu 🙏 Idi Dhyana Mitra nerchukovadaniki sahayapadutundi.', ta: 'நன்றி 🙏 இது தியான மித்ரா கற்க உதவும்.', kn: 'ಧನ್ಯವಾದ 🙏 ಇದು ಧ್ಯಾನ ಮಿತ್ರ ಕಲಿಯಲು ಸಹಾಯ.', hi: 'धन्यवाद 🙏 इससे ध्यान मित्र सीखता है।' },
+    reviewed: { en: 'Reviewed by the Golden Age team', te: 'గోల్డెన్ ఏజ్ టీమ్ సమీక్షించింది', te_latn: 'Golden Age team sameekshinchindi', ta: 'கோல்டன் ஏஜ் குழு சரிபார்த்தது', kn: 'ಗೋಲ್ಡನ್ ಏಜ್ ತಂಡ ಪರಿಶೀಲಿಸಿದೆ', hi: 'गोल्डन एज टीम द्वारा जाँचा गया' },
+    notReviewed: { en: 'Not yet reviewed by the team', te: 'టీమ్ ఇంకా సమీక్షించలేదు', te_latn: 'Team inka sameekshinchaledu', ta: 'குழு இன்னும் சரிபார்க்கவில்லை', kn: 'ತಂಡ ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ', hi: 'टीम ने अभी जाँचा नहीं' },
+    doc: { en: 'Also consult your doctor 🙏', te: 'డాక్టర్‌ను కూడా సంప్రదించండి 🙏', te_latn: 'Doctor nu kuda sampradinchandi 🙏', ta: 'மருத்துவரையும் அணுகுங்கள் 🙏', kn: 'ವೈದ್ಯರನ್ನೂ ಸಂಪರ್ಕಿಸಿ 🙏', hi: 'डॉक्टर से भी सलाह लें 🙏' },
+    noVoice: { en: 'This phone has no {lang} voice. In the real Dhyana Mitra the audio comes from our server, so it works on every phone.', te: 'ఈ ఫోన్‌లో {lang} వాయిస్ లేదు. అసలు ధ్యాన మిత్రలో ఆడియో మన సర్వర్ నుంచి వస్తుంది, కాబట్టి అన్ని ఫోన్లలో పనిచేస్తుంది.', te_latn: 'Ee phone lo {lang} voice ledu. Asalu Dhyana Mitra lo audio mana server nunchi vastundi, kabatti anni phones lo panichestundi.', ta: 'இந்த ஃபோனில் {lang} குரல் இல்லை. உண்மையான தியான மித்ராவில் ஆடியோ நம் சர்வரிலிருந்து வரும்; எல்லா ஃபோன்களிலும் வேலை செய்யும்.', kn: 'ಈ ಫೋನ್‌ನಲ್ಲಿ {lang} ಧ್ವನಿ ಇಲ್ಲ. ನಿಜವಾದ ಧ್ಯಾನ ಮಿತ್ರದಲ್ಲಿ ಆಡಿಯೋ ನಮ್ಮ ಸರ್ವರ್‌ನಿಂದ ಬರುತ್ತದೆ; ಎಲ್ಲ ಫೋನ್‌ಗಳಲ್ಲಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ.', hi: 'इस फ़ोन में {lang} आवाज़ नहीं है। असली ध्यान मित्र में ऑडियो हमारे सर्वर से आता है, इसलिए हर फ़ोन पर चलता है।' },
+    shareTitle: { en: 'Forward this teaching', te: 'ఈ బోధనను పంపండి', te_latn: 'Ee bodhananu pampandi', ta: 'இந்தப் போதனையைப் பகிருங்கள்', kn: 'ಈ ಬೋಧನೆಯನ್ನು ಹಂಚಿ', hi: 'यह शिक्षा आगे भेजें' },
+    shareWA: { en: 'Share on WhatsApp', te: 'వాట్సాప్‌లో పంచుకోండి', te_latn: 'WhatsApp lo panchukondi', ta: 'வாட்ஸ்அப்பில் பகிர்', kn: 'ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಹಂಚಿ', hi: 'व्हाट्सऐप पर भेजें' },
+    copyLink: { en: 'Copy link', te: 'లింక్ కాపీ', te_latn: 'Link copy', ta: 'இணைப்பை நகலெடு', kn: 'ಲಿಂಕ್ ಕಾಪಿ', hi: 'लिंक कॉपी करें' },
+    copied: { en: 'Copied ✓', te: 'కాపీ అయింది ✓', te_latn: 'Copy ayindi ✓', ta: 'நகலெடுக்கப்பட்டது ✓', kn: 'ಕಾಪಿ ಆಯಿತು ✓', hi: 'कॉपी हो गया ✓' },
+    modeReel: { en: 'A reviewed answer: in the real version a 20-second reel video (your language, captions, Sir\'s clip link, QR) is attached.', te: 'సమీక్షించిన సమాధానం: అసలు వెర్షన్‌లో 20 సెకన్ల రీల్ వీడియో (మీ భాష, క్యాప్షన్లు, సర్ క్లిప్ లింక్, QR) జతచేయబడుతుంది.', te_latn: 'Sameekshinchina samadhanam: asalu version lo 20 seconds reel video (mee bhasha, captions, Sir clip link, QR) jatacheyabadutundi.', ta: 'சரிபார்க்கப்பட்ட பதில்: உண்மையான பதிப்பில் 20 வினாடி ரீல் வீடியோ (உங்கள் மொழி, கேப்ஷன், சார் கிளிப் இணைப்பு, QR) இணைக்கப்படும்.', kn: 'ಪರಿಶೀಲಿಸಿದ ಉತ್ತರ: ನಿಜವಾದ ಆವೃತ್ತಿಯಲ್ಲಿ 20 ಸೆಕೆಂಡಿನ ರೀಲ್ ವೀಡಿಯೊ (ನಿಮ್ಮ ಭಾಷೆ, ಕ್ಯಾಪ್ಷನ್, ಸರ್ ಕ್ಲಿಪ್ ಲಿಂಕ್, QR) ಜೋಡಿಸಲಾಗುತ್ತದೆ.', hi: 'जाँचा हुआ उत्तर: असली संस्करण में 20 सेकंड का रील वीडियो (आपकी भाषा, कैप्शन, सर की क्लिप लिंक, QR) जुड़ेगा।' },
+    modeLink: { en: 'Not yet reviewed, so it is shared as a link. If the team corrects it, every forwarded copy updates.', te: 'ఇంకా సమీక్షించలేదు, కాబట్టి లింక్‌గా పంపబడుతుంది. టీమ్ సరిదిద్దితే, పంపిన ప్రతి కాపీ అప్‌డేట్ అవుతుంది.', te_latn: 'Inka sameekshinchaledu, kabatti link ga pampabadutundi. Team sarididdite, pampina prati copy update avutundi.', ta: 'இன்னும் சரிபார்க்கவில்லை, எனவே இணைப்பாகப் பகிரப்படுகிறது. குழு திருத்தினால், அனுப்பிய ஒவ்வொரு பிரதியும் புதுப்பிக்கப்படும்.', kn: 'ಇನ್ನೂ ಪರಿಶೀಲಿಸಿಲ್ಲ, ಹಾಗಾಗಿ ಲಿಂಕ್ ಆಗಿ ಹಂಚಲಾಗುತ್ತದೆ. ತಂಡ ಸರಿಪಡಿಸಿದರೆ, ಕಳುಹಿಸಿದ ಪ್ರತಿ ಪ್ರತಿಯೂ ಅಪ್‌ಡೇಟ್ ಆಗುತ್ತದೆ.', hi: 'अभी जाँचा नहीं गया, इसलिए लिंक के रूप में भेजा जाता है। टीम सुधारे तो हर भेजी गई कॉपी अपडेट हो जाती है।' },
+    close: { en: 'Close', te: 'మూసివేయండి', te_latn: 'Musiveyandi', ta: 'மூடு', kn: 'ಮುಚ್ಚಿ', hi: 'बंद करें' },
+    demoNote: { en: 'Demo with sample answers. Voice is simulated; the clip opens on YouTube (in the real version it plays here).', te: 'నమూనా సమాధానాలతో డెమో. వాయిస్ అనుకరణ; క్లిప్ యూట్యూబ్‌లో తెరుచుకుంటుంది (అసలు వెర్షన్‌లో ఇక్కడే ప్లే అవుతుంది).', te_latn: 'Namuna samadhanalato demo. Voice anukarana; clip YouTube lo teruchukuntundi (asalu version lo ikkade play avutundi).', ta: 'மாதிரி பதில்களுடன் டெமோ. குரல் போலி; கிளிப் யூடியூபில் திறக்கும் (உண்மையான பதிப்பில் இங்கேயே ஓடும்).', kn: 'ಮಾದರಿ ಉತ್ತರಗಳ ಡೆಮೋ. ಧ್ವನಿ ಅನುಕರಣೆ; ಕ್ಲಿಪ್ ಯೂಟ್ಯೂಬ್‌ನಲ್ಲಿ ತೆರೆಯುತ್ತದೆ (ನಿಜವಾದ ಆವೃತ್ತಿಯಲ್ಲಿ ಇಲ್ಲೇ ಪ್ಲೇ ಆಗುತ್ತದೆ).', hi: 'नमूना उत्तरों वाला डेमो। आवाज़ नकली है; क्लिप यूट्यूब पर खुलती है (असली संस्करण में यहीं चलेगी)।' },
+    sampleCaps: { en: 'sample', te: 'నమూనా', te_latn: 'sample', ta: 'மாதிரி', kn: 'ಮಾದರಿ', hi: 'नमूना' },
+    fromTranscript: { en: 'from the transcript', te: 'ట్రాన్స్‌క్రిప్ట్ నుంచి', te_latn: 'transcript nunchi', ta: 'உரைப்பதிவிலிருந்து', kn: 'ಪ್ರತಿಲೇಖನದಿಂದ', hi: 'ट्रांसक्रिप्ट से' },
+    script: { en: 'తెలుగు లిపి', te: 'ABC', te_latn: 'తెలుగు లిపి' },
+    yourName: { en: 'Your name (shows on the reel, optional)', te: 'మీ పేరు (రీల్‌పై కనిపిస్తుంది, ఐచ్ఛికం)', te_latn: 'Mee peru (reel pai kanipistundi, optional)', ta: 'உங்கள் பெயர் (ரீலில் தெரியும், விருப்பம்)', kn: 'ನಿಮ್ಮ ಹೆಸರು (ರೀಲ್‌ನಲ್ಲಿ ಕಾಣುತ್ತದೆ, ಐಚ್ಛಿಕ)', hi: 'आपका नाम (रील पर दिखेगा, वैकल्पिक)' },
+    sharedBy: { en: 'Shared with love by {name} 🙏', te: '{name} ప్రేమతో పంపారు 🙏', te_latn: '{name} prematho pamparu 🙏', ta: '{name} அன்புடன் பகிர்ந்தார் 🙏', kn: '{name} ಪ್ರೀತಿಯಿಂದ ಹಂಚಿದರು 🙏', hi: '{name} ने प्रेम से भेजा 🙏' },
+    viaTitle: { en: '{name} sent you this teaching', te: '{name} మీకు ఈ బోధన పంపారు', te_latn: '{name} meeku ee bodhana pamparu', ta: '{name} இந்தப் போதனையை உங்களுக்கு அனுப்பினார்', kn: '{name} ಈ ಬೋಧನೆಯನ್ನು ನಿಮಗೆ ಕಳುಹಿಸಿದರು', hi: '{name} ने आपको यह शिक्षा भेजी' },
+    viaHops: { en: 'It reached you through {n} friends', te: 'ఇది {n} మంది మిత్రుల ద్వారా మీకు చేరింది', te_latn: 'Idi {n} mandi mitrula dwara meeku cherindi', ta: 'இது {n} நண்பர்கள் வழியாக உங்களை அடைந்தது', kn: 'ಇದು {n} ಸ್ನೇಹಿತರ ಮೂಲಕ ನಿಮಗೆ ತಲುಪಿತು', hi: 'यह {n} दोस्तों से होकर आप तक पहुँची' },
+    passOn: { en: 'Pass it on', te: 'ముందుకు పంపండి', te_latn: 'Munduku pampandi', ta: 'மேலும் பகிருங்கள்', kn: 'ಮುಂದಕ್ಕೆ ಹಂಚಿ', hi: 'आगे भेजें' },
+    igNote: { en: 'On the real site this opens your phone’s share sheet with the reel video. Choose Instagram → Reels, Story or a DM. Same for WhatsApp Status. The demo page can’t open the share sheet.', te: 'అసలు సైట్‌లో ఇది మీ ఫోన్ షేర్ షీట్‌ను రీల్ వీడియోతో తెరుస్తుంది. Instagram → Reels, Story లేదా DM ఎంచుకోండి. WhatsApp Status కూడా అలాగే. డెమో పేజీ షేర్ షీట్ తెరవలేదు.', te_latn: 'Asalu site lo idi mee phone share sheet nu reel video to terustundi. Instagram → Reels, Story leda DM enchukondi. WhatsApp Status kuda alage. Demo page share sheet teravaledu.', ta: 'உண்மையான தளத்தில் இது உங்கள் ஃபோனின் பகிர்வுத் தாளை ரீல் வீடியோவுடன் திறக்கும். Instagram → Reels, Story அல்லது DM தேர்வு செய்யுங்கள். WhatsApp Status-க்கும் அப்படியே. டெமோ பக்கம் பகிர்வுத் தாளைத் திறக்காது.', kn: 'ನಿಜವಾದ ಸೈಟ್‌ನಲ್ಲಿ ಇದು ನಿಮ್ಮ ಫೋನ್ ಶೇರ್ ಶೀಟ್ ಅನ್ನು ರೀಲ್ ವೀಡಿಯೊದೊಂದಿಗೆ ತೆರೆಯುತ್ತದೆ. Instagram → Reels, Story ಅಥವಾ DM ಆರಿಸಿ. WhatsApp Status ಗೂ ಅದೇ. ಡೆಮೋ ಪುಟ ಶೇರ್ ಶೀಟ್ ತೆರೆಯಲಾರದು.', hi: 'असली साइट पर यह आपके फ़ोन की शेयर शीट को रील वीडियो के साथ खोलता है। Instagram → Reels, Story या DM चुनें। WhatsApp Status के लिए भी वही। डेमो पेज शेयर शीट नहीं खोल सकता।' },
+    reading: { en: 'Reading aloud…', te: 'చదువుతున్నాను…', te_latn: 'Chaduvutunnanu…', ta: 'வாசிக்கிறேன்…', kn: 'ಓದುತ್ತಿದ್ದೇನೆ…', hi: 'पढ़ रहा हूँ…' },
+    noVoiceEn: { en: 'No {lang} voice on this phone, so reading the English summary. The real Dhyana Mitra sends its own {lang} audio.', te: 'ఈ ఫోన్‌లో {lang} వాయిస్ లేదు, అందుకే ఇంగ్లీష్ సారాంశం చదువుతున్నాను. అసలు ధ్యాన మిత్ర తన సొంత {lang} ఆడియో పంపుతుంది.', te_latn: 'Ee phone lo {lang} voice ledu, anduke English saramsham chaduvutunnanu. Asalu Dhyana Mitra tana sonta {lang} audio pamputundi.', ta: 'இந்த ஃபோனில் {lang} குரல் இல்லை, எனவே ஆங்கிலச் சுருக்கத்தை வாசிக்கிறேன். உண்மையான தியான மித்ரா தன் சொந்த {lang} ஆடியோ அனுப்பும்.', kn: 'ಈ ಫೋನ್‌ನಲ್ಲಿ {lang} ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಇಂಗ್ಲಿಷ್ ಸಾರಾಂಶ ಓದುತ್ತಿದ್ದೇನೆ. ನಿಜವಾದ ಧ್ಯಾನ ಮಿತ್ರ ತನ್ನದೇ {lang} ಆಡಿಯೋ ಕಳುಹಿಸುತ್ತದೆ.', hi: 'इस फ़ोन में {lang} आवाज़ नहीं है, इसलिए अंग्रेज़ी सार पढ़ रहा हूँ। असली ध्यान मित्र अपना {lang} ऑडियो भेजता है।' },
+    noSpeech: { en: 'This browser doesn’t allow reading aloud here. The real Dhyana Mitra plays its own audio file, which works everywhere.', te: 'ఈ బ్రౌజర్ ఇక్కడ చదివి వినిపించడాన్ని అనుమతించడం లేదు. అసలు ధ్యాన మిత్ర తన సొంత ఆడియో ఫైల్ ప్లే చేస్తుంది; అది అన్ని చోట్లా పనిచేస్తుంది.', te_latn: 'Ee browser ikkada chadivi vinipinchadanni anumatinchadam ledu. Asalu Dhyana Mitra tana sonta audio file play chestundi; adi anni chotla panichestundi.', ta: 'இந்த உலாவி இங்கே வாசிக்க அனுமதிக்கவில்லை. உண்மையான தியான மித்ரா தன் சொந்த ஆடியோ கோப்பை ஓட்டும்; அது எங்கும் வேலை செய்யும்.', kn: 'ಈ ಬ್ರೌಸರ್ ಇಲ್ಲಿ ಓದಿ ಕೇಳಿಸಲು ಅನುಮತಿಸುತ್ತಿಲ್ಲ. ನಿಜವಾದ ಧ್ಯಾನ ಮಿತ್ರ ತನ್ನದೇ ಆಡಿಯೋ ಫೈಲ್ ಪ್ಲೇ ಮಾಡುತ್ತದೆ; ಅದು ಎಲ್ಲೆಡೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ.', hi: 'यह ब्राउज़र यहाँ पढ़कर सुनाने नहीं देता। असली ध्यान मित्र अपनी ऑडियो फ़ाइल चलाता है, जो हर जगह चलती है।' }
+  };
+  const CAT = {
+    wisdom: { c: 'var(--c-wisdom)', name: { en: 'Wisdom', te: 'జ్ఞానం', te_latn: 'Jnanam', ta: 'ஞானம்', kn: 'ಜ್ಞಾನ', hi: 'ज्ञान' } },
+    practice: { c: 'var(--c-practice)', name: { en: 'Practice', te: 'సాధన', te_latn: 'Sadhana', ta: 'பயிற்சி', kn: 'ಸಾಧನೆ', hi: 'साधना' } },
+    experience: { c: 'var(--c-exp)', name: { en: 'Experiences', te: 'అనుభవాలు', te_latn: 'Anubhavalu', ta: 'அனுபவங்கள்', kn: 'ಅನುಭವಗಳು', hi: 'अनुभव' } },
+    health: { c: 'var(--c-health)', name: { en: 'Health', te: 'ఆరోగ్యం', te_latn: 'Arogyam', ta: 'ஆரோக்கியம்', kn: 'ಆರೋಗ್ಯ', hi: 'स्वास्थ्य' } }
+  };
+
+  // ---------- The four answers (real clips from Sir's Q&A sessions) ----------
+  const CARDS = [
+    {
+      id: 'fear', cat: 'wisdom', video: 'Jc8fAFD2Krg', start: 176, end: 260, spoken: 'te', reviewed: true, capsReal: true,
+      source: 'Spiritual Seekers’ Q&A · YouTube',
+      q: { en: 'When does fear leave? And how do we know real enlightenment from mere experiences?', te: 'భయం ఎప్పుడు పోతుంది? అనుభవాలకు, నిజమైన జ్ఞానోదయానికి తేడా ఎలా తెలుస్తుంది?', te_latn: 'Bhayam eppudu potundi? Anubhavalaku, nijamaina jnanodayaniki teda ela telustundi?', ta: 'பயம் எப்போது போகும்? வெறும் அனுபவங்களுக்கும் உண்மையான ஞானோதயத்திற்கும் வித்தியாசம் எப்படி தெரியும்?', kn: 'ಭಯ ಯಾವಾಗ ಹೋಗುತ್ತದೆ? ಬರೀ ಅನುಭವಗಳಿಗೂ ನಿಜವಾದ ಜ್ಞಾನೋದಯಕ್ಕೂ ವ್ಯತ್ಯಾಸ ಹೇಗೆ ತಿಳಿಯುತ್ತದೆ?', hi: 'डर कब जाता है? केवल अनुभवों और सच्चे ज्ञानोदय में फ़र्क कैसे पहचानें?' },
+      s: { en: 'Visions, voices or visiting other worlds are experiences, not enlightenment. Enlightenment is to die while alive and rise new, with knowledge. Its sign is simple: fear is gone.', te: 'దర్శనాలు, స్వరాలు, వేరే లోకాలు చూడటం – ఇవన్నీ అనుభవాలే, జ్ఞానోదయం కాదు. జ్ఞానోదయం అంటే బతికుండగానే చనిపోయి, జ్ఞానంతో కొత్తగా లేవడం. దాని గుర్తు ఒక్కటే: భయం పోతుంది.', te_latn: 'Darshanalu, swaralu, vere lokalu chudatam – ivanni anubhavale, jnanodayam kadu. Jnanodayam ante batikundagane chanipoyi, jnananto kottaga levadam. Dani gurtu okkate: bhayam potundi.', ta: 'தரிசனங்கள், குரல்கள், வேறு உலகங்களைப் பார்ப்பது – இவை அனுபவங்கள்தான், ஞானோதயம் அல்ல. ஞானோதயம் என்றால் உயிரோடு இருக்கும்போதே இறந்து, ஞானத்தோடு புதிதாக எழுவது. அதன் அடையாளம் ஒன்றே: பயம் போய்விடும்.', kn: 'ದರ್ಶನಗಳು, ಧ್ವನಿಗಳು, ಬೇರೆ ಲೋಕಗಳನ್ನು ನೋಡುವುದು – ಇವೆಲ್ಲ ಅನುಭವಗಳೇ, ಜ್ಞಾನೋದಯವಲ್ಲ. ಜ್ಞಾನೋದಯ ಎಂದರೆ ಬದುಕಿರುವಾಗಲೇ ಸತ್ತು, ಜ್ಞಾನದೊಂದಿಗೆ ಹೊಸದಾಗಿ ಏಳುವುದು. ಅದರ ಗುರುತು ಒಂದೇ: ಭಯ ಹೋಗುತ್ತದೆ.', hi: 'दर्शन, आवाज़ें या दूसरे लोक देखना – ये अनुभव हैं, ज्ञानोदय नहीं। ज्ञानोदय है जीते-जी मरकर ज्ञान के साथ नया उठना। उसकी पहचान एक ही है: डर चला जाता है।' },
+      caps: [
+        { t: 11, te: 'భయం ఎప్పుడు పోతుంది? జ్ఞానోదయం అయితే పోతుంది.', en: 'When does fear go? It goes when enlightenment happens.', ta: 'பயம் எப்போது போகும்? ஞானோதயம் ஆனால் போகும்.', kn: 'ಭಯ ಯಾವಾಗ ಹೋಗುತ್ತದೆ? ಜ್ಞಾನೋದಯವಾದರೆ ಹೋಗುತ್ತದೆ.', hi: 'डर कब जाता है? ज्ञानोदय होने पर जाता है।' },
+        { t: 18, te: 'బతికి ఉండగానే చావాలి. కొత్తగా లేస్తావు – జ్ఞానంతో లేస్తావు.', en: 'You must die while still alive. You rise new; you rise with knowledge.', ta: 'உயிரோடு இருக்கும்போதே இறக்க வேண்டும். புதிதாக எழுவாய் – ஞானத்தோடு எழுவாய்.', kn: 'ಬದುಕಿರುವಾಗಲೇ ಸಾಯಬೇಕು. ಹೊಸದಾಗಿ ಏಳುತ್ತೀಯ – ಜ್ಞಾನದೊಂದಿಗೆ ಏಳುತ್ತೀಯ.', hi: 'जीते-जी मरना होगा। नया उठोगे – ज्ञान के साथ उठोगे।' },
+        { t: 39, te: '“దేవుడు వచ్చాడు, మాట్లాడాడు” – ఇవన్నీ మాయే. ఆ అనుభవం వేరు, ఈ చావు–లేవడం వేరు.', en: '“God came, God spoke”: all of that is maya. That experience is one thing; this dying and rising is another.', ta: '“கடவுள் வந்தார், பேசினார்” – இவையெல்லாம் மாயை. அந்த அனுபவம் வேறு, இந்த இறந்து எழுவது வேறு.', kn: '“ದೇವರು ಬಂದರು, ಮಾತನಾಡಿದರು” – ಇವೆಲ್ಲ ಮಾಯೆ. ಆ ಅನುಭವ ಬೇರೆ, ಈ ಸಾಯುವುದು–ಏಳುವುದು ಬೇರೆ.', hi: '“भगवान आए, बोले” – यह सब माया है। वह अनुभव अलग है, यह मरना-उठना अलग।' },
+        { t: 71, te: 'ఇంకో లోకం చూసి రావడం జ్ఞానోదయం కాదు. జ్ఞానోదయం అంటే భయం పోవడమే.', en: 'Visiting another world and coming back is not enlightenment. Enlightenment is simply that fear is gone.', ta: 'வேறு உலகத்தைப் பார்த்து வருவது ஞானோதயம் அல்ல. ஞானோதயம் என்றால் பயம் போவதே.', kn: 'ಬೇರೆ ಲೋಕ ನೋಡಿ ಬರುವುದು ಜ್ಞಾನೋದಯವಲ್ಲ. ಜ್ಞಾನೋದಯ ಎಂದರೆ ಭಯ ಹೋಗುವುದೇ.', hi: 'दूसरा लोक देखकर आना ज्ञानोदय नहीं। ज्ञानोदय का मतलब ही है – डर का चला जाना।' }
+      ],
+      keys: ['fear', 'bhayam', 'bhaya', 'bhay', 'భయం', 'பயம்', 'ಭಯ', 'डर', 'dar ', 'enlighten', 'jnanoday', 'gnanoday', 'జ్ఞానోదయ', 'ஞானோதய', 'ಜ್ಞಾನೋದಯ', 'ज्ञानोदय', 'vision', 'darshan', 'దర్శన', 'moksh', 'experience vs', 'real enlight']
+    },
+    {
+      id: 'sleep', cat: 'practice', video: 'Jvc3j1PhRVs', start: 2877, end: 2985, spoken: 'kn', reviewed: false, capsReal: true,
+      source: 'Knowledge of the True Spirit (Kannada) · YouTube',
+      q: { en: 'I fall asleep within half an hour of sitting to meditate. Does it help, or is it bad?', te: 'ధ్యానానికి కూర్చున్న అరగంటలో నిద్రలోకి జారిపోతున్నాను. ఇది మంచిదా, చెడ్డదా?', te_latn: 'Dhyananiki kurchunna aragantalo nidraloki jaripotunnanu. Idi manchida, cheddada?', ta: 'தியானத்திற்கு அமர்ந்த அரை மணி நேரத்தில் தூங்கிவிடுகிறேன். இது நல்லதா, கெட்டதா?', kn: 'ಧ್ಯಾನಕ್ಕೆ ಕೂತ ಅರ್ಧ ಗಂಟೆಯಲ್ಲಿ ನಿದ್ರೆಗೆ ಜಾರಿಬಿಡುತ್ತೇನೆ. ಇದು ಸಹಾಯವಾಗುತ್ತದೆಯೋ, ಕೆಟ್ಟದ್ದೋ?', hi: 'ध्यान में बैठते ही आधे घंटे में नींद आ जाती है। यह अच्छा है या बुरा?' },
+      s: { en: 'It helps. Sleep comes because melatonin and serotonin shift as soon as you sit, and meditation strengthens this. That deep state is where the body heals and grows, like a baby’s sleep. Sleep after meditation reaches deep rest easily, and healing there is fast.', te: 'ఇది సహాయమే. కూర్చోగానే మెదడులో మెలటోనిన్, సెరటోనిన్ మారడం వల్ల నిద్ర వస్తుంది; ధ్యానంలో ఈ ప్రభావం ఎక్కువ. పసిపిల్లల నిద్రలా ఆ లోతైన స్థితిలోనే శరీరం బాగవుతుంది, పెరుగుతుంది. ధ్యానం తర్వాత నిద్ర సుషుప్తికి సులభంగా చేరుతుంది; అక్కడ హీలింగ్ చాలా వేగం.', te_latn: 'Idi sahayame. Kurchogane medadulo melatonin, serotonin maradam valla nidra vastundi; dhyananlo ee prabhavam ekkuva. Pasipillala nidrala aa lotaina sthitilone shariram bagavutundi, perugutundi. Dhyanam tarvata nidra sushuptiki sulabhanga cherutundi; akkada healing chala vegam.', ta: 'இது உதவும். அமர்ந்தவுடன் மெலடோனின், செரடோனின் மாறுவதால் தூக்கம் வருகிறது; தியானத்தில் இந்த விளைவு அதிகம். குழந்தையின் தூக்கம் போல அந்த ஆழ்நிலையில்தான் உடல் குணமாகி வளர்கிறது. தியானத்திற்குப் பின் தூக்கம் எளிதாக ஆழ்ந்த நிலையை அடைகிறது; அங்கு குணமாதல் வேகம்.', kn: 'ಇದು ಸಹಾಯವೇ. ಕೂತ ತಕ್ಷಣ ಮೆಲಟೋನಿನ್, ಸೆರಟೋನಿನ್ ಬದಲಾಗುವುದರಿಂದ ನಿದ್ರೆ ಬರುತ್ತದೆ; ಧ್ಯಾನದಲ್ಲಿ ಈ ಪರಿಣಾಮ ಹೆಚ್ಚು. ಮಗುವಿನ ನಿದ್ರೆಯಂತೆ ಆ ಆಳವಾದ ಸ್ಥಿತಿಯಲ್ಲೇ ದೇಹ ಗುಣವಾಗುತ್ತದೆ, ಬೆಳೆಯುತ್ತದೆ. ಧ್ಯಾನದ ನಂತರದ ನಿದ್ರೆ ಸುಷುಪ್ತಿಯನ್ನು ಸುಲಭವಾಗಿ ತಲುಪುತ್ತದೆ; ಅಲ್ಲಿ ಹೀಲಿಂಗ್ ಬಹಳ ವೇಗ.', hi: 'यह मदद करता है। बैठते ही मेलाटोनिन और सेरोटोनिन बदलते हैं, इसलिए नींद आती है; ध्यान में यह असर और बढ़ता है। शिशु की नींद की तरह उसी गहरी अवस्था में शरीर ठीक होता और बढ़ता है। ध्यान के बाद की नींद आसानी से गहरी होती है; वहाँ उपचार तेज़ है।' },
+      caps: [
+        { t: 12, kn: 'ಅಬ್ಸಲ್ಯೂಟ್ಲಿ ಹೆಲ್ಪ್ ಆಗುತ್ತೆ.', te: 'కచ్చితంగా సహాయపడుతుంది.', en: 'It absolutely helps.', ta: 'நிச்சயம் உதவும்.', hi: 'बिल्कुल मदद करता है।' },
+        { t: 18, kn: 'ಕೆಲವರಿಗೆ ಧ್ಯಾನ ಕೂತ ತಕ್ಷಣ ನಿದ್ರೆ ಬರುತ್ತೆ – ಮೆಲಟೋನಿನ್, ಸೆರಟೋನಿನ್ ಬ್ಯಾಲೆನ್ಸ್ ಇಲ್ಲದಿದ್ದರೆ.', te: 'కొందరికి ధ్యానానికి కూర్చోగానే నిద్ర వస్తుంది – మెదడులో మెలటోనిన్, సెరటోనిన్ సమతుల్యత లేకపోతే.', en: 'For some, sleep starts the moment they sit, when melatonin and serotonin in the brain are not in balance.', ta: 'சிலருக்கு தியானத்திற்கு அமர்ந்தவுடன் தூக்கம் வரும் – மூளையில் மெலடோனின், செரடோனின் சமநிலை இல்லையென்றால்.', hi: 'कुछ लोगों को बैठते ही नींद आने लगती है – जब दिमाग़ में मेलाटोनिन, सेरोटोनिन संतुलन में न हों।' },
+        { t: 35, kn: 'ಧ್ಯಾನದ ಸಮಯದಲ್ಲಿ ಈ ಹಾರ್ಮೋನಲ್ ಎಫೆಕ್ಟ್ ಜಾಸ್ತಿ – ಆ ಕ್ಷಣ ಡೀಪ್ ಸ್ಟೇಟ್‌ಗೆ ಹೋಗ್ತೀವಿ.', te: 'ధ్యాన సమయంలో ఈ హార్మోన్ ప్రభావం ఎక్కువ – ఆ క్షణంలో లోతైన స్థితికి వెళ్తాం.', en: 'During meditation this hormonal effect is stronger; in that moment we go into a deep state.', ta: 'தியான நேரத்தில் இந்த ஹார்மோன் விளைவு அதிகம் – அந்த நொடியில் ஆழ்நிலைக்குச் செல்கிறோம்.', hi: 'ध्यान के समय यह हार्मोनल असर ज़्यादा होता है – उसी क्षण हम गहरी अवस्था में चले जाते हैं।' },
+        { t: 69, kn: 'ಮಕ್ಕಳು ನೋಡಿ – ಒಳ್ಳೆ ನಿದ್ರೆ; ಆ ಸ್ಟೇಟ್‌ನಲ್ಲಿ ಹೀಲಿಂಗ್, ಗ್ರೋತ್ ಹೆಚ್ಚು.', te: 'పసిపిల్లలను చూడండి – మంచి నిద్ర; ఆ స్థితిలో హీలింగ్, ఎదుగుదల ఎక్కువ.', en: 'Look at small children: good sleep, and in that state healing and growth are high.', ta: 'குழந்தைகளைப் பாருங்கள் – நல்ல தூக்கம்; அந்த நிலையில் குணமாதல், வளர்ச்சி அதிகம்.', hi: 'छोटे बच्चों को देखिए – अच्छी नींद; उस अवस्था में उपचार और विकास ज़्यादा।' },
+        { t: 97, kn: 'ಧ್ಯಾನ ಮಾಡಿ ಮಲಗಿದರೆ ಸುಷುಪ್ತಿ ಸ್ಟೇಟ್ ಸುಲಭವಾಗಿ ಬರುತ್ತೆ – ಅಲ್ಲಿ ಹೀಲಿಂಗ್ ತುಂಬಾ ಫಾಸ್ಟ್.', te: 'ధ్యానం చేసి పడుకుంటే సుషుప్తి స్థితి సులభంగా వస్తుంది – అక్కడ హీలింగ్ చాలా వేగం.', en: 'If you sleep after meditating, the deep sushupti state comes easily, and healing there is very fast.', ta: 'தியானம் செய்து தூங்கினால் சுஷுப்தி நிலை எளிதாக வரும் – அங்கு குணமாதல் மிக வேகம்.', hi: 'ध्यान करके सोएँ तो सुषुप्ति अवस्था आसानी से आती है – वहाँ उपचार बहुत तेज़।' }
+      ],
+      keys: ['sleep', 'drows', 'nidra', 'nidhra', 'నిద్ర', 'thookam', 'thukkam', 'தூக்கம்', 'தூங்', 'nidde', 'nidre', 'ನಿದ್ದೆ', 'ನಿದ್ರೆ', 'neend', 'nind', 'नींद', 'sona', 'so jata', 'yawn', 'doze']
+    },
+    {
+      id: 'rotation', cat: 'experience', video: 'gzROLbMfhS0', start: 1600, end: 1720, spoken: 'te', reviewed: true, capsReal: false,
+      source: 'Spiritual Seekers’ Q&A · YouTube',
+      q: { en: 'Why do I feel a fluttering or rotating sensation inside during meditation?', te: 'ధ్యానంలో లోపల ఏదో తిరుగుతున్నట్లు, కదులుతున్నట్లు ఎందుకు అనిపిస్తుంది?', te_latn: 'Dhyananlo lopala edo tirugutunnattu, kadulutunnattu enduku anipistundi?', ta: 'தியானத்தில் உள்ளே ஏதோ சுழல்வது, படபடப்பது போல் ஏன் தோன்றுகிறது?', kn: 'ಧ್ಯಾನದಲ್ಲಿ ಒಳಗೆ ಏನೋ ತಿರುಗುತ್ತಿರುವಂತೆ, ಅಲುಗಾಡುತ್ತಿರುವಂತೆ ಏಕೆ ಅನಿಸುತ್ತದೆ?', hi: 'ध्यान में अंदर कुछ घूमता या फड़फड़ाता सा क्यों लगता है?' },
+      s: { en: 'The movement is in your energy field, not in the physical body. As the pranas gather into one energy, one light, or as kundalini rises, it can feel like rotation inside, or show outside as vibration and movement.', te: 'ఆ కదలిక భౌతిక శరీరంలో కాదు, ప్రాణశక్తి క్షేత్రంలో. ప్రాణాలు ఒకే శక్తిగా, ఒకే వెలుగుగా కలిసినప్పుడు, లేదా కుండలిని పైకి లేచినప్పుడు, లోపల తిరుగుతున్నట్లు అనిపించవచ్చు; బయట కంపనం, కదలికలుగా కనిపించవచ్చు.', te_latn: 'Aa kadalika bhautika shariramlo kadu, pranashakti kshetramlo. Pranalu oke shaktiga, oke veluguga kalisinappudu, leda kundalini paiki lechinappudu, lopala tirugutunnattu anipinchavachu; bayata kampanam, kadalikaluga kanipinchavachu.', ta: 'அந்த அசைவு உடலில் அல்ல, பிராண சக்தி மண்டலத்தில். பிராணங்கள் ஒரே சக்தியாக, ஒரே ஒளியாக இணையும்போது, அல்லது குண்டலினி எழும்போது, உள்ளே சுழல்வது போல் தோன்றலாம்; வெளியே அதிர்வு, அசைவுகளாகத் தெரியலாம்.', kn: 'ಆ ಚಲನೆ ಭೌತಿಕ ದೇಹದಲ್ಲಲ್ಲ, ಪ್ರಾಣಶಕ್ತಿ ಕ್ಷೇತ್ರದಲ್ಲಿ. ಪ್ರಾಣಗಳು ಒಂದೇ ಶಕ್ತಿಯಾಗಿ, ಒಂದೇ ಬೆಳಕಾಗಿ ಸೇರಿದಾಗ, ಅಥವಾ ಕುಂಡಲಿನಿ ಮೇಲೆದ್ದಾಗ, ಒಳಗೆ ತಿರುಗುತ್ತಿರುವಂತೆ ಅನಿಸಬಹುದು; ಹೊರಗೆ ಕಂಪನ, ಚಲನೆಗಳಾಗಿ ಕಾಣಬಹುದು.', hi: 'वह हलचल शरीर में नहीं, प्राण-शक्ति के क्षेत्र में होती है। जब प्राण एक शक्ति, एक प्रकाश में मिलते हैं, या कुंडलिनी ऊपर उठती है, तो अंदर घूमने जैसा लग सकता है; बाहर कंपन और हलचल दिख सकती है।' },
+      caps: [
+        { t: 5, en: 'The movement is not inside the physical body.', te: 'ఆ కదలిక భౌతిక శరీరం లోపల కాదు.', ta: 'அந்த அசைவு உடலுக்குள் அல்ல.', kn: 'ಆ ಚಲನೆ ಭೌತಿಕ ದೇಹದೊಳಗಲ್ಲ.', hi: 'वह हलचल शरीर के अंदर नहीं है।' },
+        { t: 30, en: 'It is in the energy field, as the pranas unify into one energy, one light.', te: 'అది ప్రాణశక్తి క్షేత్రంలో – ప్రాణాలు ఒకే శక్తిగా, ఒకే వెలుగుగా కలుస్తున్నప్పుడు.', ta: 'அது பிராண சக்தி மண்டலத்தில் – பிராணங்கள் ஒரே சக்தியாக, ஒரே ஒளியாக இணையும்போது.', kn: 'ಅದು ಪ್ರಾಣಶಕ್ತಿ ಕ್ಷೇತ್ರದಲ್ಲಿ – ಪ್ರಾಣಗಳು ಒಂದೇ ಶಕ್ತಿಯಾಗಿ, ಒಂದೇ ಬೆಳಕಾಗಿ ಸೇರುವಾಗ.', hi: 'वह प्राण-शक्ति के क्षेत्र में है – जब प्राण एक शक्ति, एक प्रकाश में मिलते हैं।' },
+        { t: 60, en: 'When kundalini rises, it can feel like rotation inside, or show as vibration outside.', te: 'కుండలిని లేచినప్పుడు లోపల తిరుగుతున్నట్లు అనిపించవచ్చు; బయట కంపనంగా కనిపించవచ్చు.', ta: 'குண்டலினி எழும்போது உள்ளே சுழல்வது போல் தோன்றலாம்; வெளியே அதிர்வாகத் தெரியலாம்.', kn: 'ಕುಂಡಲಿನಿ ಎದ್ದಾಗ ಒಳಗೆ ತಿರುಗುತ್ತಿರುವಂತೆ ಅನಿಸಬಹುದು; ಹೊರಗೆ ಕಂಪನವಾಗಿ ಕಾಣಬಹುದು.', hi: 'कुंडलिनी उठने पर अंदर घूमने जैसा लग सकता है; बाहर कंपन दिख सकता है।' }
+      ],
+      keys: ['rotat', 'spin', 'flutter', 'vibrat', 'tirug', 'తిరుగు', 'కదల', 'కంపన', 'சுழல்', 'அதிர்', 'ಅಲುಗಾಡ', 'ತಿರುಗ', 'ಕಂಪನ', 'घूम', 'ghoom', 'कंपन', 'kampan', 'shake', 'movement', 'body moves', 'kriya', 'jhatka']
+    },
+    {
+      id: 'sweat', cat: 'health', video: 'gzROLbMfhS0', start: 2079, end: 2180, spoken: 'te', reviewed: true, capsReal: false,
+      source: 'Spiritual Seekers’ Q&A · YouTube',
+      q: { en: 'Is body heat and sweating normal in meditation? Does meditation cause hair fall?', te: 'ధ్యానంలో శరీరం వేడెక్కడం, చెమట పట్టడం సాధారణమేనా? ధ్యానం వల్ల జుట్టు రాలుతుందా?', te_latn: 'Dhyananlo shariram vedekkadam, chemata pattadam sadharanamena? Dhyanam valla juttu ralutunda?', ta: 'தியானத்தில் உடல் சூடாவது, வியர்ப்பது சாதாரணமா? தியானத்தால் முடி கொட்டுமா?', kn: 'ಧ್ಯಾನದಲ್ಲಿ ದೇಹ ಬಿಸಿಯಾಗುವುದು, ಬೆವರುವುದು ಸಾಮಾನ್ಯವೇ? ಧ್ಯಾನದಿಂದ ಕೂದಲು ಉದುರುತ್ತದೆಯೇ?', hi: 'ध्यान में शरीर गर्म होना, पसीना आना सामान्य है? क्या ध्यान से बाल झड़ते हैं?' },
+      s: { en: 'Heat and sweating are normal: the body adapts as prana circulates. Hair fall is not caused by meditation; it has some other cause.', te: 'వేడి, చెమట సాధారణమే: ప్రాణం ప్రవహిస్తున్నప్పుడు శరీరం దానికి అలవాటు పడుతుంది. జుట్టు రాలడం ధ్యానం వల్ల కాదు; దానికి వేరే కారణం ఉంటుంది.', te_latn: 'Vedi, chemata sadharaname: pranam pravahistunnappudu shariram daniki alavatu padutundi. Juttu raladam dhyanam valla kadu; daniki vere karanam untundi.', ta: 'சூடும் வியர்வையும் சாதாரணம்: பிராணன் ஓடும்போது உடல் அதற்குப் பழகுகிறது. முடி கொட்டுவது தியானத்தால் அல்ல; அதற்கு வேறு காரணம் இருக்கும்.', kn: 'ಬಿಸಿ ಮತ್ತು ಬೆವರು ಸಾಮಾನ್ಯ: ಪ್ರಾಣ ಹರಿಯುವಾಗ ದೇಹ ಅದಕ್ಕೆ ಹೊಂದಿಕೊಳ್ಳುತ್ತದೆ. ಕೂದಲು ಉದುರುವುದು ಧ್ಯಾನದಿಂದಲ್ಲ; ಅದಕ್ಕೆ ಬೇರೆ ಕಾರಣ ಇರುತ್ತದೆ.', hi: 'गर्मी और पसीना सामान्य हैं: प्राण के प्रवाह के साथ शरीर ढलता है। बाल झड़ना ध्यान से नहीं होता; उसका कोई और कारण होता है।' },
+      caps: [
+        { t: 5, en: 'Heat and sweating during meditation are normal.', te: 'ధ్యానంలో వేడి, చెమట సాధారణమే.', ta: 'தியானத்தில் சூடும் வியர்வையும் சாதாரணம்.', kn: 'ಧ್ಯಾನದಲ್ಲಿ ಬಿಸಿ, ಬೆವರು ಸಾಮಾನ್ಯ.', hi: 'ध्यान में गर्मी और पसीना सामान्य है।' },
+        { t: 25, en: 'The body is adapting as prana circulates.', te: 'ప్రాణం ప్రవహిస్తున్నప్పుడు శరీరం దానికి అలవాటు పడుతోంది.', ta: 'பிராணன் ஓடும்போது உடல் அதற்குப் பழகுகிறது.', kn: 'ಪ್ರಾಣ ಹರಿಯುವಾಗ ದೇಹ ಹೊಂದಿಕೊಳ್ಳುತ್ತಿದೆ.', hi: 'प्राण के प्रवाह के साथ शरीर ढल रहा है।' },
+        { t: 50, en: 'Hair fall is not from meditation. Look for the real cause.', te: 'జుట్టు రాలడం ధ్యానం వల్ల కాదు. అసలు కారణం చూడండి.', ta: 'முடி கொட்டுவது தியானத்தால் அல்ல. உண்மையான காரணத்தைப் பாருங்கள்.', kn: 'ಕೂದಲು ಉದುರುವುದು ಧ್ಯಾನದಿಂದಲ್ಲ. ನಿಜವಾದ ಕಾರಣ ನೋಡಿ.', hi: 'बाल झड़ना ध्यान से नहीं है। असली कारण देखिए।' }
+      ],
+      keys: ['sweat', 'heat', 'hot', 'chemata', 'chematta', 'చెమట', 'వేడి', 'vedi', 'hair', 'juttu', 'జుట్టు', 'வியர்வை', 'சூடு', 'முடி', 'ಬೆವರು', 'ಬಿಸಿ', 'ಕೂದಲು', 'पसीना', 'pasina', 'गर्म', 'garmi', 'बाल', 'baal', 'kudalu', 'mudi', 'viyarvai']
+    }
+  ];
+
+  // ---------- language detection ----------
+  const SCRIPT = [[/[ఀ-౿]/, 'te'], [/[஀-௿]/, 'ta'], [/[ಀ-೿]/, 'kn'], [/[ऀ-ॿ]/, 'hi']];
+  const ROMAN = {
+    te: ['dhyanam', 'dhyananlo', 'enduku', 'vastundi', 'vastunda', 'nidra', 'chemata', 'bhayam', 'ela', 'ante', 'nenu', 'naku', 'untundi', 'avutundi', 'kurchun', 'raluthund', 'chepp', 'ledu', 'undi', 'lo '],
+    ta: ['enna', 'thookam', 'varuthu', 'varudhu', 'epdi', 'eppadi', 'enakku', 'naan', 'dhyanathil', 'sollunga', 'irukku', 'pannum', 'illa'],
+    kn: ['yake', 'nidde', 'nidre', 'baruthe', 'barutte', 'nanage', 'dhyana madu', 'heege', 'enu', 'aguthe', 'agutte', 'illa', 'bevaru', 'kudalu'],
+    hi: ['kyon', 'kyun', 'hota hai', 'hoti hai', 'neend', 'aati', 'aata', 'mujhe', 'kaise', 'dhyan me', 'dhyan mein', 'pasina', 'baal', 'kya ', 'hai?']
+  };
+  function detect(text) {
+    const t = ' ' + text.toLowerCase() + ' ';
+    for (const [rx, l] of SCRIPT) if (rx.test(text)) return l;
+    let best = 'en', bestN = 0;
+    for (const l in ROMAN) { const n = ROMAN[l].filter(w => t.includes(w)).length; if (n > bestN) { best = l; bestN = n; } }
+    return bestN ? (best === 'te' ? 'te_latn' : best) : 'en';
+  }
+  function match(text) {
+    const t = text.toLowerCase();
+    let best = null, bestN = 0;
+    for (const c of CARDS) { const n = c.keys.filter(k => t.includes(k.toLowerCase())).length; if (n > bestN) { best = c; bestN = n; } }
+    return best;
+  }
+
+  // ---------- state ----------
+  let lang = 'en', pref = 'auto', asked = '', firstCard = null, swipeHintShown = false, myName = '', via = null;
+  try { pref = localStorage.getItem('dm_lang') || 'auto'; swipeHintShown = localStorage.getItem('dm_swipe') === '1'; myName = localStorage.getItem('dm_name') || ''; } catch (e) {}
+  const cap1 = n => n ? n.charAt(0).toUpperCase() + n.slice(1) : '';
+  const slug = n => (n || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '').slice(0, 20);
+  const nav = (navigator.language || 'en').slice(0, 2);
+  if (pref === 'auto') lang = ['te', 'ta', 'kn', 'hi'].includes(nav) ? nav : 'en'; else lang = pref;
+
+  const $ = id => document.getElementById(id);
+  const T = (k, l) => { l = l || lang; const o = UI[k]; return o[l] || (l === 'te_latn' ? (o.en || o.te) : o.en); };
+  const Q = (card, l) => { l = l || lang; return card.q[l] || card.q.en; };
+  const S = (card, l) => { l = l || lang; return card.s[l] || card.s.en; };
+  const capL = () => lang === 'te_latn' ? 'te' : lang;
+  const isIndic = l => ['te', 'ta', 'kn', 'hi'].includes(l || lang);
+  const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const fmtDur = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const baseUrl = () => location.href.split('#')[0];
+
+  function show(id) { ['s-ask', 's-listen', 's-breathe', 's-feed', 's-nomatch'].forEach(s => { $(s).hidden = s !== id; }); }
+  function applyLangClass() { document.documentElement.lang = BCP[lang] || 'en'; $('app').classList.toggle('indic', isIndic(lang)); }
+  function setLang(l) { lang = l; applyLangClass(); renderAsk(); }
+
+  function renderAsk() {
+    $('t-replyIn').textContent = T('replyIn'); $('t-tagline').textContent = T('tagline'); $('t-tap').textContent = T('tap');
+    $('askInput').placeholder = T('type'); $('t-ask').textContent = T('ask'); $('t-try').textContent = T('try');
+    $('t-demoNote').textContent = T('demoNote'); $('t-listening').textContent = T('listening'); $('t-breathe').textContent = T('breathe');
+    $('t-noMatchTitle').textContent = T('noMatchTitle'); $('t-noMatchSub').textContent = T('noMatchSub'); $('sendTeam').textContent = T('sendTeam'); $('nmBack').textContent = T('askAgain');
+    $('shTitle').textContent = T('shareTitle'); $('t-copyLink').textContent = T('copyLink'); $('shClose').textContent = T('close');
+    $('langSel').value = pref;
+    // sample chips: each in a different language, so detection shows
+    const sampleLangs = pref === 'auto' ? { fear: 'te', sleep: 'kn', rotation: 'hi', sweat: 'ta' } : { fear: lang, sleep: lang, rotation: lang, sweat: lang };
+    if (pref === 'auto' && lang !== 'en') sampleLangs.fear = lang;
+    $('tryRow').innerHTML = CARDS.map(c => `<button type="button" data-q="${esc(Q(c, sampleLangs[c.id]))}">${esc(Q(c, sampleLangs[c.id]))}</button>`).join('');
+  }
+
+  // ---------- flows ----------
+  function askText(text) {
+    asked = text.trim(); if (!asked) return;
+    if (pref === 'auto') { lang = detect(asked); }
+    applyLangClass();
+    const card = match(asked);
+    $('heardTxt').textContent = asked; $('t-listening').textContent = T('youAsked');
+    show('s-listen');
+    setTimeout(() => {
+      show('s-breathe'); $('t-breathe').textContent = T('breathe');
+      setTimeout(() => card ? openFeed(card) : openNoMatch(), 2600);
+    }, 900);
+  }
+  function tapLeaf() {
+    // Demo: the microphone is simulated. A sample question in the current language stands in for speech.
+    show('s-listen'); $('t-listening').textContent = T('listening'); $('heardTxt').textContent = '';
+    const card = CARDS[Math.floor(Math.random() * CARDS.length)];
+    const l = pref === 'auto' ? (lang === 'en' ? 'te' : lang) : lang;
+    setTimeout(() => { $('heardTxt').textContent = Q(card, l); $('t-listening').textContent = T('youAsked', l); }, 1700);
+    setTimeout(() => askText(Q(card, l)), 2600);
+  }
+  function openNoMatch() { $('nmAsked').textContent = '“' + asked + '”'; $('sentMsg').hidden = true; $('sendTeam').hidden = false; renderAsk(); show('s-nomatch'); }
+
+  function openFeed(card) {
+    firstCard = card;
+    const order = [card, ...CARDS.filter(c => c !== card)];
+    const feed = $('feed');
+    feed.innerHTML = order.map((c, i) => cardHtml(c, i === 0)).join('') + endHtml();
+    feed.scrollTop = 0;
+    show('s-feed');
+    try { if (history.replaceState && !via) history.replaceState(null, '', '#' + card.id); } catch (e) {}
+    wire(feed);
+  }
+  function cardHtml(c, first) {
+    const cat = CAT[c.cat]; const L = capL();
+    const dur = fmtDur(c.end - c.start);
+    const url = `https://www.youtube.com/watch?v=${c.video}&t=${c.start}s`;
+    const caps = c.caps.map((cp, i) => `<li data-t="${cp.t}"><time>${fmt(c.start + cp.t)}</time><span>${esc(cp[L] || cp.en)}</span></li>`).join('');
+    const spoken = SPOKEN[c.spoken][lang === 'te_latn' ? 'en' : lang] || SPOKEN[c.spoken].en;
+    const qcls = isIndic(lang) ? 'q indic' : 'q';
+    return `<article class="card" data-id="${c.id}">
+      <div class="card-top"><span class="ribbon" style="--c:${cat.c}"><i></i>${esc(cat.name[lang] || cat.name.en)} · ${dur}</span><button class="x" type="button" data-act="close" aria-label="${esc(T('askAgain'))}">✕</button></div>
+      <div class="eyebrow">${esc(T('sirExplains'))}</div>
+      <h2 class="${qcls}">${esc(Q(c))}</h2>
+      <a class="clip" href="${url}" target="_blank" rel="noopener">
+        <svg class="leafbg" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8C34 30 20 48 20 70c0 22 18 40 40 40s40-18 40-40C100 48 86 30 60 8Z" fill="#e8cf83"/></svg>
+        <span class="src">${esc(c.source)}</span><span class="lang">${esc(T('spokenIn'))}: ${esc(spoken)}</span>
+        <span class="play"><span class="btn">▶</span><span class="meta"><b>${esc(T('watch'))} · ${dur}</b><span>${esc(T('startsAt'))} ${fmt(c.start)} · YouTube</span></span></span>
+      </a>
+      <div class="caps"><div class="h"><span>${esc(T('captions'))} · ${esc(c.capsReal ? T('fromTranscript') : T('sampleCaps'))}</span><button type="button" data-act="caps">${esc(T('preview'))}</button></div><ol>${caps}</ol></div>
+      <div class="short"><div class="lbl"><span>${esc(T('inShort'))}</span>${(lang === 'te' || lang === 'te_latn') ? `<button type="button" data-act="script">${esc(T('script'))}</button>` : ''}</div><p class="s">${esc(S(c))}</p>
+        ${c.cat === 'health' ? `<div class="doc">🌿 <span>${esc(T('doc'))}</span></div>` : ''}</div>
+      <div class="actions"><button type="button" data-act="listen">🔊 ${esc(T('listen'))}</button><button type="button" data-act="up" aria-label="helpful">👍</button><button type="button" data-act="down" aria-label="not helpful">👎</button><button type="button" class="primary" data-act="share">📤 ${esc(first && via ? T('passOn') : T('forward'))}</button></div>
+      <div class="note" aria-live="polite"></div>
+      ${first && via ? `<div class="via"><span class="av">${esc(cap1(via.name).charAt(0))}</span><span><b>${esc(T('viaTitle').replace('{name}', cap1(via.name)))}</b>${via.hops > 1 ? `<small>${esc(T('viaHops').replace('{n}', via.hops))}</small>` : ''}</span></div>` : ''}
+      <div class="badge">${c.reviewed ? `<b>✓</b> ${esc(T('reviewed'))}` : `○ ${esc(T('notReviewed'))}`}</div>
+      ${first && !swipeHintShown ? `<div class="swipe"><span class="hand">☝️</span>${esc(T('swipe'))}</div>` : ''}
+    </article>`;
+  }
+  function endHtml() {
+    return `<article class="card endcard"><svg width="90" height="90" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 8C34 30 20 48 20 70c0 22 18 40 40 40s40-18 40-40C100 48 86 30 60 8Z" fill="url(#lg)"/></svg>
+      <h2>${esc(T('endTitle'))}</h2><p>${esc(T('endSub'))}</p><button class="gold-btn" type="button" data-act="close">${esc(T('askAgain'))}</button></article>`;
+  }
+
+  let capTimer = null, speaking = null;
+  function wire(feed) {
+    feed.onclick = e => {
+      const b = e.target.closest('button[data-act]'); if (!b) return;
+      const card = b.closest('.card'); const c = CARDS.find(x => x.id === card.dataset.id);
+      const note = card.querySelector('.note');
+      switch (b.dataset.act) {
+        case 'close': stopAll(); via = null; show('s-ask'); renderAsk(); try { history.replaceState(null, '', location.pathname + location.search); } catch (err) {} break;
+        case 'caps': playCaps(card, c); break;
+        case 'script': { const p = card.querySelector('.s'); const alt = lang === 'te' ? 'te_latn' : 'te'; p.textContent = S(c, p.dataset.alt === '1' ? lang : alt); p.dataset.alt = p.dataset.alt === '1' ? '0' : '1'; break; }
+        case 'up': case 'down': card.querySelectorAll('[data-act=up],[data-act=down]').forEach(x => x.classList.remove('on')); b.classList.add('on'); note.textContent = T('thanks'); break;
+        case 'share': openShare(c); break;
+        case 'listen': listen(c, note, b); break;
+      }
+    };
+    feed.onscroll = () => { if (!swipeHintShown && feed.scrollTop > 40) { swipeHintShown = true; try { localStorage.setItem('dm_swipe', '1'); } catch (err) {} const h = feed.querySelector('.swipe'); if (h) h.remove(); } };
+  }
+  function playCaps(card, c) {
+    clearInterval(capTimer);
+    const lis = [...card.querySelectorAll('.caps li')]; lis.forEach(l => l.classList.remove('on', 'done'));
+    const t0 = Date.now(); const speed = 4; // demo runs 4x faster than real time
+    const lead = Math.max(0, (+lis[0].dataset.t) - 2);
+    capTimer = setInterval(() => {
+      const t = lead + (Date.now() - t0) / 1000 * speed; let cur = -1;
+      lis.forEach((l, i) => { if (t >= +l.dataset.t) cur = i; });
+      lis.forEach((l, i) => { l.classList.toggle('on', i === cur); l.classList.toggle('done', i < cur); });
+      if (t > c.end - c.start) clearInterval(capTimer);
+    }, 120);
+  }
+  function voicesReady() {
+    return new Promise(res => {
+      let v = speechSynthesis.getVoices(); if (v.length) return res(v);
+      let done = false; const fin = () => { if (!done) { done = true; res(speechSynthesis.getVoices()); } };
+      speechSynthesis.onvoiceschanged = fin; setTimeout(fin, 1200);
+    });
+  }
+  function listen(c, note, btn) {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) { note.textContent = T('noSpeech'); return; }
+    if (speaking) { speechSynthesis.cancel(); speaking = null; btn.classList.remove('on'); note.textContent = ''; return; }
+    note.textContent = T('reading'); btn.classList.add('on');
+    voicesReady().then(voices => {
+      const want = BCP[lang].slice(0, 2);
+      let v = voices.find(x => x.lang.toLowerCase().startsWith(want)) || null;
+      let text = S(c), l = BCP[lang];
+      if (!v && want !== 'en') {
+        v = voices.find(x => /^en/i.test(x.lang)) || null; text = S(c, 'en'); l = 'en-IN';
+        note.textContent = T('noVoiceEn').replace(/\{lang\}/g, LANG_NAME[lang === 'te_latn' ? 'te' : lang]);
+      }
+      const u = new SpeechSynthesisUtterance(text); if (v) u.voice = v; u.lang = l; u.rate = 0.92;
+      let started = false;
+      u.onstart = () => { started = true; };
+      u.onend = () => { speaking = null; btn.classList.remove('on'); if (note.textContent === T('reading')) note.textContent = ''; };
+      u.onerror = () => { speaking = null; btn.classList.remove('on'); note.textContent = T('noSpeech'); };
+      speaking = u; speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(() => { if (!started && speaking === u) { speechSynthesis.cancel(); speaking = null; btn.classList.remove('on'); note.textContent = T('noSpeech'); } }, 2500);
+    });
+  }
+  function stopAll() { clearInterval(capTimer); if (speaking && 'speechSynthesis' in window) speechSynthesis.cancel(); speaking = null; }
+
+  // ---------- share ----------
+  function shareLink(c) {
+    const n = slug(myName); const hops = (via ? via.hops : 0) + 1;
+    return baseUrl() + '#' + c.id + (n ? '-via-' + n + '-h' + hops : '');
+  }
+  function refreshShare(c) {
+    const link = shareLink(c);
+    const by = myName.trim() ? T('sharedBy').replace('{name}', cap1(myName.trim())) : '';
+    $('shBy').textContent = by; $('shBy').hidden = !by;
+    $('shUrl').textContent = 'goldenagewisdom.org/mitra · ' + link.slice(link.indexOf('#'));
+    const text = `🌳 Dhyana Mitra · Golden Age Wisdom\n\n${Q(c)}\n\n${S(c)}\n\n▶ ${T('watch')}: https://www.youtube.com/watch?v=${c.video}&t=${c.start}s\n\n${link}${by ? '\n\n' + by : ''}`;
+    $('shWa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+    const qr = $('shQr'); qr.innerHTML = '';
+    try { if (window.QRCode) new QRCode(qr, { text: link, width: 76, height: 76, correctLevel: QRCode.CorrectLevel.M }); else qr.textContent = 'QR'; } catch (e) { qr.textContent = 'QR'; }
+    return link;
+  }
+  function openShare(c) {
+    $('shQ').textContent = Q(c); $('shQ').className = isIndic(lang) ? 'qq indic' : 'qq';
+    $('shS').textContent = S(c);
+    $('t-yourName').textContent = T('yourName'); $('shName').value = myName;
+    $('shMode').innerHTML = (c.reviewed ? '🎬 ' : '🔗 ') + esc(c.reviewed ? T('modeReel') : T('modeLink'));
+    $('igNote').hidden = true; $('igNote').textContent = T('igNote');
+    $('shName').oninput = () => { myName = $('shName').value; try { localStorage.setItem('dm_name', myName); } catch (e) {} refreshShare(c); };
+    $('shIg').onclick = e => { e.preventDefault(); $('igNote').hidden = false; };
+    refreshShare(c);
+    $('shCopy').onclick = () => {
+      const link = shareLink(c);
+      const done = () => { $('t-copyLink').textContent = T('copied'); setTimeout(() => { $('t-copyLink').textContent = T('copyLink'); }, 1800); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(done).catch(() => fallbackCopy(link, done)); else fallbackCopy(link, done);
+    };
+    $('sheet').hidden = false;
+  }
+  function fallbackCopy(text, done) { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
+
+  // ---------- events ----------
+  $('leafBtn').onclick = tapLeaf;
+  $('askForm').onsubmit = e => { e.preventDefault(); askText($('askInput').value); $('askInput').value = ''; };
+  $('tryRow').onclick = e => { const b = e.target.closest('button[data-q]'); if (b) askText(b.dataset.q); };
+  $('langSel').onchange = e => { pref = e.target.value; try { localStorage.setItem('dm_lang', pref); } catch (err) {} setLang(pref === 'auto' ? (['te', 'ta', 'kn', 'hi'].includes(nav) ? nav : 'en') : pref); };
+  $('sendTeam').onclick = () => { $('sendTeam').hidden = true; $('sentMsg').textContent = T('sent'); $('sentMsg').hidden = false; };
+  $('nmBack').onclick = () => { show('s-ask'); renderAsk(); };
+  $('shClose').onclick = () => { $('sheet').hidden = true; };
+  $('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').hidden = true; };
+  if ('speechSynthesis' in window) speechSynthesis.onvoiceschanged = () => {};
+
+  function route() {
+    const h = (location.hash || '').slice(1); if (!h) return;
+    const m = h.match(/^([a-z]+)(?:-via-([a-z0-9]{1,20})(?:-h(\d{1,2}))?)?$/); if (!m) return;
+    const c = CARDS.find(x => x.id === m[1]); if (!c) return;
+    via = m[2] ? { name: m[2], hops: Math.max(1, parseInt(m[3] || '1', 10)) } : null;
+    asked = Q(c); openFeed(c);
+  }
+  window.addEventListener('hashchange', route);
+
+  applyLangClass(); renderAsk(); route();
+})();
+</script>

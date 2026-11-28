@@ -1,0 +1,23 @@
+<?php
+
+namespace App\Services\Mitra\Llm;
+
+/**
+ * The two model calls behind an answer. `understand` reads the question (language, script, search words);
+ * `answer` composes the reply from the passages only. Both return plain arrays so the fake driver can stand in.
+ */
+interface MitraLlm
+{
+    /**
+     * @return array{lang: string, script: string, question_en: string, keywords: list<string>, intent: string, region: string, usage: array{model: string, in: int, out: int}}
+     *                                                                                                                                                                          intent: teaching | health | personal | crisis | offtopic | chitchat · region: in | us | unknown
+     */
+    public function understand(string $question, ?string $langHint): array;
+
+    /**
+     * @param  array  $u  the understanding above (+ lang/script finally chosen)
+     * @param  list<array{start: int, end: int, text: string, title: string, lang: string, code: string}>  $passages
+     * @return array{found: bool, reason: string, category: ?string, confidence: int, flags: array{health: bool, personal: bool, crisis: bool}, question_native: ?string, summary_native: ?string, summary_latin: ?string, summary_en: ?string, captions: list<array{t: int, text: string}>, clip: ?array{passage: int, start: int, end: int}, usage: array{model: string, in: int, out: int}}
+     */
+    public function answer(array $u, array $passages): array;
+}

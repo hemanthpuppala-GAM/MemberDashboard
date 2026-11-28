@@ -32,6 +32,7 @@ import SiteContentEditorPage from "./pages/site/SiteContentEditorPage";
 
 import QueryInboxPage from "./pages/people/QueryInboxPage";
 import KidsCirclePage from "./pages/kids/KidsCirclePage";
+import MitraAdminPage from "./pages/mitra/MitraAdminPage";
 import MembersListPage from "./pages/people/MembersListPage";
 import MemberProfilePage from "./pages/people/MemberProfilePage";
 import MemberJourneyPage from "./pages/people/MemberJourneyPage";
@@ -89,6 +90,7 @@ export default function AdminApp() {
                 <Route path="cms/quotes" element={guarded("cms.view", <DailyQuotesPage />)} />
                 <Route path="cms/events" element={guarded("cms.view", <EventsPage />)} />
                 <Route path="cms/testimonials" element={guarded("testimonials.view", <TestimonialsPage />)} />
+                <Route path="cms/mitra" element={guarded("cms.view", <MitraAdminPage />)} />
                 {/* Old "Site content" URLs → the page copy editor now lives inside CMS → Pages. */}
                 <Route path="content" element={<Navigate to="/admin/cms/pages" replace />} />
                 <Route path="content/:page" element={<LegacyCopyRedirect />} />

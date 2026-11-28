@@ -15,6 +15,7 @@ import RegisterPage from "./pages/RegisterPage";
 import KidsPage from "./kids/KidsPage";
 import KidsRegisterPage from "./kids/KidsRegisterPage";
 import GrievancePage from "./kids/GrievancePage";
+import MitraPage from "./mitra/MitraPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import AdminApp from "./admin/AdminApp";
 import UserApp from "./user/UserApp";
@@ -61,6 +62,10 @@ function App() {
             {/* Grievance cell: read only by the grievance chief (support desk). */}
             <Route path="/grievance" element={<GrievancePage />} />
             <Route path="/auth/callback" element={<AuthCallbackPage />} />
+            {/* Dhyana Mitra: answers from Sir's talks in the asker's language; /s/:token opens a passed-on teaching. */}
+            <Route path="/mitra" element={<MitraPage />} />
+            <Route path="/mitra/s/:token" element={<MitraPage />} />
+            <Route path="/mitra/a/:code" element={<MitraPage />} />
 
             {/* Ask a question — QR target, no login. Poster / Zoom slide carry the QR. */}
             <Route path="/ask" element={<AskPage />} />

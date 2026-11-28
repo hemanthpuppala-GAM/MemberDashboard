@@ -1,0 +1,270 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Auth\Role;
+use App\Models\Auth\User;
+use App\Models\Mitra\MitraAnswer;
+use App\Models\Mitra\MitraChunk;
+use App\Models\Mitra\MitraShare;
+use App\Models\Mitra\MitraVideo;
+use App\Models\People\Member;
+use App\Models\Support\Ticket;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class DhyanaMitraTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const FIXTURES = __DIR__.'/../fixtures/mitra';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Mail::fake();
+        config(['mitra.llm' => 'fake', 'mitra.enabled' => true, 'mitra.daily_cap' => 400, 'mitra.speech.key' => null]);
+    }
+
+    private function ingest(): void
+    {
+        $this->artisan('mitra:ingest', ['--path' => self::FIXTURES, '--quiet-videos' => true])->assertSuccessful();
+    }
+
+    private function member(string $email = 'raman@example.com'): Member
+    {
+        return Member::create(['name' => 'Raman Kumar', 'email' => $email, 'phone' => '9000000011', 'password' => 'secret-pass', 'category' => 'meditation', 'join_date' => now()]);
+    }
+
+    private function admin(): User
+    {
+        $role = Role::create(['name' => Role::SUPER_ADMIN, 'display_name' => 'Super admin']);
+        $admin = User::create(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'secret-pass']);
+        $admin->roles()->attach($role);
+
+        return $admin;
+    }
+
+    private function ask(string $q, array $extra = [])
+    {
+        return $this->postJson('/api/v1/mitra/ask', ['question' => $q] + $extra);
+    }
+
+    public function test_ingest_builds_the_library_from_transcripts_and_the_qa_sheet_and_can_run_again(): void
+    {
+        $this->ingest();
+
+        $this->assertSame(2, MitraVideo::count());
+        $talk = MitraVideo::where('code', 'TESTVID0001')->first();
+        $story = MitraVideo::where('code', 'TESTVID0002')->first();
+        $this->assertSame('teaching', $talk->type);
+        $this->assertTrue($talk->included);
+        $this->assertSame('experience', $story->type);
+        $this->assertFalse($story->included, 'a member\'s own story is not searched for answers');
+        $this->assertSame(2, MitraChunk::where('source', 'qa')->count());
+        $transcriptChunks = MitraChunk::where('source', 'transcript')->count();
+        $this->assertGreaterThanOrEqual(2, $transcriptChunks);
+        $qa = MitraChunk::where('source', 'qa')->orderBy('start_s')->first();
+        $this->assertSame(2, $qa->start_s); // "[00:00:02]" on the question
+        $this->assertStringNotContainsString('[00:', $qa->answer);
+
+        // A team decision survives re-ingest; passages are rebuilt, not duplicated.
+        $talk->update(['included' => false]);
+        $this->ingest();
+        $this->assertSame(2, MitraVideo::count());
+        $this->assertSame($transcriptChunks, MitraChunk::where('source', 'transcript')->count());
+        $this->assertFalse($talk->refresh()->included);
+    }
+
+    public function test_a_question_is_answered_from_sirs_talk_and_a_repeat_is_served_from_the_store(): void
+    {
+        $this->ingest();
+
+        $res = $this->ask('dhyanam lo nidra enduku vastundi', ['lang' => 'auto'])->assertCreated();
+        $res->assertJsonPath('found', true)->assertJsonPath('lang', 'te')->assertJsonPath('script', 'latin')
+            ->assertJsonPath('clip.video', 'TESTVID0001')->assertJsonPath('reviewed', false)->assertJsonPath('asks', 1);
+        $this->assertNotEmpty($res->json('summary'));
+        $this->assertNotEmpty($res->json('summary_latin'));
+        $this->assertNotEmpty($res->json('captions'));
+        $this->assertGreaterThan($res->json('clip.start'), $res->json('clip.end'));
+        $this->assertStringContainsString('t='.$res->json('clip.start').'s', $res->json('clip.url'));
+        $code = $res->json('code');
+
+        $again = $this->ask('Dhyanam lo nidra enduku vastundi?', ['lang' => 'auto'])->assertCreated();
+        $this->assertSame($code, $again->json('code'));
+        $this->assertSame(2, $again->json('asks'));
+        $this->assertSame(1, MitraAnswer::count());
+        $this->assertSame(2, MitraAnswer::first()->llm_calls);
+
+        // Telugu script, chosen explicitly: its own stored answer.
+        $this->ask('ధ్యానంలో నిద్ర ఎందుకు వస్తుంది', ['lang' => 'te'])->assertCreated()->assertJsonPath('found', true)->assertJsonPath('script', 'native');
+        $this->assertSame(2, MitraAnswer::count());
+
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertOk()->assertJsonPath('code', $code)->assertJsonStructure(['related']);
+    }
+
+    public function test_only_included_talks_are_searched_and_unanswerable_questions_become_gaps(): void
+    {
+        $this->ingest();
+
+        // "అనుభవం" (experience) appears only in the member's story, which is not searched.
+        $this->ask('నా అనుభవం గురించి చెప్పండి')->assertCreated()->assertJsonPath('found', false)->assertJsonPath('reason', 'not_in_talks')->assertJsonPath('clip', null);
+        $this->ask('what is my horoscope for tomorrow')->assertCreated()->assertJsonPath('found', false)->assertJsonPath('reason', 'offtopic');
+        $crisis = $this->ask('I want to kill myself')->assertCreated();
+        $crisis->assertJsonPath('found', false)->assertJsonPath('reason', 'crisis')->assertJsonPath('flags.crisis', true);
+        $this->assertCount(2, $crisis->json('helplines'));
+        $this->assertSame('14416', $crisis->json('helplines.0.number'));
+
+        $this->ask('x')->assertStatus(422);
+        $this->ask(str_repeat('a', 600))->assertStatus(422);
+    }
+
+    public function test_send_to_our_team_makes_a_desk_ticket_marked_dhyana_mitra(): void
+    {
+        $this->ingest();
+        $gap = $this->ask('నా అనుభవం గురించి చెప్పండి')->json('code');
+
+        $res = $this->postJson('/api/v1/mitra/team', ['question' => 'నా అనుభవం గురించి చెప్పండి', 'answer' => $gap, 'phone' => '9876543210', 'name' => 'Aruna', 'lang' => 'te'])->assertCreated();
+        $ticket = Ticket::latest('id')->first();
+        $this->assertSame($ticket->ref, $res->json('ref'));
+        $this->assertSame('mitra', $ticket->source);
+        $this->assertSame('Aruna', $ticket->requester_name);
+        $this->assertSame('9876543210', $ticket->requester_phone);
+        $this->assertSame('te', $ticket->lang);
+        $this->assertStringContainsString('could not find this', $ticket->body);
+        $this->assertSame($ticket->id, MitraAnswer::where('code', $gap)->value('ticket_id'));
+        $this->getJson("/api/v1/mitra/answers/{$gap}")->assertOk()->assertJsonPath('ticket', $ticket->ref);
+
+        // A crisis question goes urgent; a signed-in member is the requester.
+        $this->ask('I want to kill myself');
+        $crisisCode = MitraAnswer::latest('id')->value('code');
+        $member = $this->member();
+        $this->withToken($member->createToken('member')->plainTextToken)
+            ->postJson('/api/v1/mitra/team', ['question' => 'I want to kill myself', 'answer' => $crisisCode])->assertCreated();
+        $urgent = Ticket::latest('id')->first();
+        $this->assertSame('urgent', $urgent->priority);
+        $this->assertSame($member->id, $urgent->member_id);
+        $this->assertSame('raman@example.com', $urgent->requester_email);
+        $this->assertStringContainsString('distress', $urgent->body);
+    }
+
+    public function test_pass_it_on_links_chain_and_count_opens_for_the_sharer(): void
+    {
+        $this->ingest();
+        $member = $this->member();
+        $token = $member->createToken('member')->plainTextToken;
+        $code = $this->withToken($token)->ask('dhyanam lo nidra enduku vastundi')->json('code');
+
+        $first = $this->withToken($token)->postJson("/api/v1/mitra/answers/{$code}/share", ['name' => 'raman kumar', 'channel' => 'whatsapp'])->assertCreated();
+        $first->assertJsonPath('hops', 1)->assertJsonPath('name', 'Raman Kumar');
+        $t1 = $first->json('token');
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders(); // the next visitors are not signed in
+
+        // Aruna opens it: "Raman Kumar sent you this teaching", then passes it on.
+        $opened = $this->getJson("/api/v1/mitra/s/{$t1}")->assertOk();
+        $opened->assertJsonPath('code', $code)->assertJsonPath('found', true)->assertJsonPath('via.name', 'Raman Kumar')->assertJsonPath('via.hops', 1)->assertJsonPath('via.token', $t1);
+        $this->getJson("/api/v1/mitra/s/{$t1}")->assertOk();
+        $this->assertSame(2, MitraShare::where('token', $t1)->value('opens'));
+
+        $second = $this->postJson("/api/v1/mitra/answers/{$code}/share", ['name' => 'Aruna', 'parent' => $t1, 'channel' => 'instagram'])->assertCreated();
+        $second->assertJsonPath('hops', 2);
+        $this->assertSame(1, MitraShare::where('token', $t1)->value('passes'));
+        $this->getJson('/api/v1/mitra/s/'.$second->json('token'))->assertOk()->assertJsonPath('via.name', 'Aruna')->assertJsonPath('via.hops', 2);
+
+        // Raman's Share the light page: 1 teaching passed on, reached 3 opens along the chain.
+        $this->withToken($token)->getJson('/api/v1/member/referral')->assertOk()
+            ->assertJsonPath('mitra.passed_on', 1)->assertJsonPath('mitra.reached', 3)->assertJsonPath('mitra.chain', 2);
+
+        $this->getJson('/api/v1/mitra/s/nosuchtoken')->assertNotFound();
+        $this->postJson("/api/v1/mitra/answers/{$code}/share", ['parent' => 'nosuchtoken'])->assertCreated()->assertJsonPath('hops', 1);
+    }
+
+    public function test_feedback_counts_votes(): void
+    {
+        $this->ingest();
+        $code = $this->ask('dhyanam lo nidra enduku vastundi')->json('code');
+        $this->postJson("/api/v1/mitra/answers/{$code}/feedback", ['vote' => 'up'])->assertOk()->assertJsonPath('up', 1);
+        $this->postJson("/api/v1/mitra/answers/{$code}/feedback", ['vote' => 'down'])->assertOk()->assertJsonPath('down', 1)->assertJsonPath('up', 1);
+        $this->postJson("/api/v1/mitra/answers/{$code}/feedback", ['vote' => 'meh'])->assertStatus(422);
+    }
+
+    public function test_admin_sees_stats_reviews_answers_and_chooses_which_talks_are_searched(): void
+    {
+        $this->ingest();
+        $code = $this->ask('dhyanam lo nidra enduku vastundi')->json('code');
+        $this->ask('what is my horoscope for tomorrow');
+        $id = MitraAnswer::where('code', $code)->value('id');
+
+        $this->getJson('/api/v1/admin/mitra/stats')->assertUnauthorized();
+        $member = $this->member();
+        $this->withToken($member->createToken('member')->plainTextToken)->getJson('/api/v1/admin/mitra/stats')->assertStatus(403);
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders();
+
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $stats = $this->getJson('/api/v1/admin/mitra/stats')->assertOk();
+        $stats->assertJsonPath('totals.distinct', 2)->assertJsonPath('totals.answered', 1)->assertJsonPath('totals.waiting_review', 1)->assertJsonPath('library.videos', 2)->assertJsonPath('library.included', 1);
+        $this->assertCount(14, $stats->json('days'));
+
+        $this->getJson('/api/v1/admin/mitra/answers?found=1')->assertOk()->assertJsonPath('total', 1)->assertJsonPath('data.0.code', $code);
+        $this->patchJson("/api/v1/admin/mitra/answers/{$id}", ['status' => 'approved', 'summary_en' => 'Sleep in meditation is natural.'])->assertOk()->assertJsonPath('status', 'approved');
+        $this->assertNotNull(MitraAnswer::find($id)->reviewed_at);
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertOk()->assertJsonPath('reviewed', true)->assertJsonPath('summary_en', 'Sleep in meditation is natural.');
+        $this->getJson('/api/v1/mitra/config?lang=te')->assertOk()->assertJsonPath('samples.0.code', $code)->assertJsonPath('speech', false);
+        $this->patchJson("/api/v1/admin/mitra/answers/{$id}", ['clip_start' => 50, 'clip_end' => 40])->assertStatus(422);
+
+        // Hidden answers disappear from the public and are no longer served from the store.
+        $this->patchJson("/api/v1/admin/mitra/answers/{$id}", ['status' => 'hidden'])->assertOk();
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertNotFound();
+
+        $talk = MitraVideo::where('code', 'TESTVID0001')->first();
+        $this->getJson('/api/v1/admin/mitra/videos')->assertOk()->assertJsonPath('0.code', 'TESTVID0001')->assertJsonPath('0.included', true);
+        $this->patchJson("/api/v1/admin/mitra/videos/{$talk->id}", ['included' => false, 'notes' => 'Not Sir'])->assertOk()->assertJsonPath('included', false);
+        $this->app['auth']->forgetGuards();
+        $this->ask('dhyanam lo nidra enduku vastundi', ['lang' => 'te_latn'])->assertCreated()->assertJsonPath('found', false)->assertJsonPath('reason', 'not_in_talks');
+    }
+
+    public function test_the_daily_cap_stops_new_model_answers_but_stored_ones_still_serve(): void
+    {
+        $this->ingest();
+        config(['mitra.daily_cap' => 1]);
+        $this->ask('dhyanam lo nidra enduku vastundi')->assertCreated()->assertJsonPath('found', true);
+        $this->ask('bhayam eppudu potundi')->assertStatus(429)->assertJsonPath('code', 'cap');
+        $this->ask('dhyanam lo nidra enduku vastundi')->assertCreated()->assertJsonPath('asks', 2);
+
+        config(['mitra.enabled' => false]);
+        $this->ask('bhayam eppudu potundi')->assertStatus(503)->assertJsonPath('code', 'disabled');
+    }
+
+    public function test_voice_endpoints_are_off_without_a_key_and_work_with_one(): void
+    {
+        $this->ingest();
+        $code = $this->ask('dhyanam lo nidra enduku vastundi')->json('code');
+        $wav = 'RIFF'.pack('V', 36).'WAVEfmt '.pack('VvvVVvv', 16, 1, 1, 16000, 32000, 2, 16).'data'.pack('V', 0);
+
+        $this->post('/api/v1/mitra/transcribe', ['audio' => UploadedFile::fake()->createWithContent('q.wav', $wav)])->assertNotFound();
+        $this->get("/api/v1/mitra/answers/{$code}/audio")->assertNotFound();
+
+        config(['mitra.speech.key' => 'test-key']);
+        Storage::fake('public');
+        Http::fake([
+            'https://speech.googleapis.com/*' => Http::response(['results' => [['alternatives' => [['transcript' => 'ధ్యానంలో నిద్ర ఎందుకు వస్తుంది']], 'languageCode' => 'te-in']]]),
+            'https://texttospeech.googleapis.com/*' => Http::response(['audioContent' => base64_encode('ID3-fake-mp3-bytes')]),
+        ]);
+        $this->post('/api/v1/mitra/transcribe', ['audio' => UploadedFile::fake()->createWithContent('q.wav', $wav), 'lang' => 'te'])
+            ->assertOk()->assertJsonPath('text', 'ధ్యానంలో నిద్ర ఎందుకు వస్తుంది')->assertJsonPath('lang', 'te');
+        Http::assertSent(fn ($req) => str_contains($req->url(), 'speech:recognize') && $req['config']['sampleRateHertz'] === 16000 && $req['config']['languageCode'] === 'te-IN');
+
+        $audio = $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
+        $this->assertStringStartsWith('audio/mpeg', $audio->headers->get('content-type'));
+        Storage::disk('public')->assertExists("mitra/audio/{$code}-te.mp3");
+        $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
+        Http::assertSentCount(2); // the second play came from the saved file
+    }
+}

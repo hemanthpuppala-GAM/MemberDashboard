@@ -288,6 +288,19 @@ export default function AskPage() {
         </div>
         </div>
 
+        {/* Dhyana Mitra: Sir's own answers from his talks, in the asker's language — try it before asking the team. */}
+        <Link
+          to="/mitra"
+          className="flex items-center gap-4 rounded-[20px] border border-[rgba(201,162,74,0.35)] bg-[linear-gradient(135deg,#14241C,#1B3328)] p-[18px] text-[#F6F1E6] no-underline hover:border-[rgba(232,207,131,0.7)]"
+        >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,#E8CF83,#C9A24A)] text-[22px]">🌿</span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-[15px] font-bold">Ask Dhyana Mitra first</span>
+            <span className="text-[13px] text-[rgba(246,241,230,0.8)]">Sir's own answer from his talks, in Telugu, Tamil, Kannada, Hindi or English. Speak or type.</span>
+          </span>
+          <span className="shrink-0 text-[14px] font-semibold text-[#E8CF83]">Open →</span>
+        </Link>
+
         <Link
           to="/grievance"
           className="flex items-center gap-3 rounded-[20px] border border-[rgba(184,146,62,0.45)] bg-[linear-gradient(100deg,#FFFDF8,#FBF3DC)] p-4 no-underline"

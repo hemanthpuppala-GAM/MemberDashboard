@@ -5,7 +5,6 @@ use App\Http\Controllers\Api\Admin\Auth\RoleController;
 use App\Http\Controllers\Api\Admin\Auth\UserController;
 use App\Http\Controllers\Api\Admin\Cms\EventController as AdminEventController;
 use App\Http\Controllers\Api\Admin\Cms\MediaController;
-use App\Http\Controllers\Api\Admin\Site\GoLiveController;
 use App\Http\Controllers\Api\Admin\Cms\PageController as AdminPageController;
 use App\Http\Controllers\Api\Admin\Cms\SectionContentController;
 use App\Http\Controllers\Api\Admin\Cms\SectionController;
@@ -23,8 +22,10 @@ use App\Http\Controllers\Api\Admin\Engage\BroadcastController as AdminBroadcastC
 use App\Http\Controllers\Api\Admin\Engage\QrCodeController;
 use App\Http\Controllers\Api\Admin\Engage\RegistrationFormController as AdminRegistrationFormController;
 use App\Http\Controllers\Api\Admin\Engage\RegistrationFormSubmissionController;
+use App\Http\Controllers\Api\Admin\Kids\KidsAdminController;
 use App\Http\Controllers\Api\Admin\Languages\LanguageController as AdminLanguageController;
 use App\Http\Controllers\Api\Admin\Languages\UiStringController as AdminUiStringController;
+use App\Http\Controllers\Api\Admin\Mitra\MitraAdminController;
 use App\Http\Controllers\Api\Admin\People\ContactSubmissionController;
 use App\Http\Controllers\Api\Admin\People\DataSyncController;
 use App\Http\Controllers\Api\Admin\People\MemberController;
@@ -33,6 +34,7 @@ use App\Http\Controllers\Api\Admin\People\MembershipDriveController;
 use App\Http\Controllers\Api\Admin\People\VolunteerApplicationController as AdminVolunteerApplicationController;
 use App\Http\Controllers\Api\Admin\Reports\ReportController;
 use App\Http\Controllers\Api\Admin\Settings\SettingController as AdminSettingController;
+use App\Http\Controllers\Api\Admin\Site\GoLiveController;
 use App\Http\Controllers\Api\Admin\Site\SiteContentController as AdminSiteContentController;
 use App\Http\Controllers\Api\Admin\Support\SupportAgentController;
 use App\Http\Controllers\Api\Practitioner\PractitionerController;
@@ -50,11 +52,9 @@ use App\Http\Controllers\Api\Public\Content\TestimonialController;
 use App\Http\Controllers\Api\Public\Content\VolunteerCategoryController;
 use App\Http\Controllers\Api\Public\Engage\BroadcastController;
 use App\Http\Controllers\Api\Public\Engage\RegistrationFormController;
+use App\Http\Controllers\Api\Public\Kids\KidsProgramController;
 use App\Http\Controllers\Api\Public\Languages\LanguageController;
 use App\Http\Controllers\Api\Public\Languages\UiStringController;
-use App\Http\Controllers\Api\Admin\Kids\KidsAdminController;
-use App\Http\Controllers\Api\Public\Kids\KidsProgramController;
-use App\Http\Controllers\Api\Public\Support\GrievanceController;
 use App\Http\Controllers\Api\Public\Member\JournalController;
 use App\Http\Controllers\Api\Public\Member\KidsController as MemberKidsController;
 use App\Http\Controllers\Api\Public\Member\LiveSessionController;
@@ -62,10 +62,12 @@ use App\Http\Controllers\Api\Public\Member\OverviewController as MemberOverviewC
 use App\Http\Controllers\Api\Public\Member\PracticeSessionController;
 use App\Http\Controllers\Api\Public\Member\ProfileController as MemberProfileController;
 use App\Http\Controllers\Api\Public\Member\ReferralController;
+use App\Http\Controllers\Api\Public\Mitra\MitraController;
 use App\Http\Controllers\Api\Public\People\ContactController;
 use App\Http\Controllers\Api\Public\People\VolunteerApplicationController;
 use App\Http\Controllers\Api\Public\Settings\SettingController;
 use App\Http\Controllers\Api\Public\Site\SiteContentController;
+use App\Http\Controllers\Api\Public\Support\GrievanceController;
 use App\Http\Controllers\Api\Support\EventRegistrationController as SupportEventRegistrationController;
 use App\Http\Controllers\Api\Support\MemberTicketController;
 use App\Http\Controllers\Api\Support\SupportAuthController;
@@ -110,6 +112,20 @@ Route::prefix('v1')->group(function () {
     // Grievance cell: only the grievance chief can read what is sent here.
     Route::get('/grievances/options', [GrievanceController::class, 'options']);
     Route::post('/grievances', [GrievanceController::class, 'store'])->middleware('throttle:5,1');
+
+    // Dhyana Mitra (/mitra): answers from Sir's talks in the asker's language, pass-it-on share links, voice in/out.
+    // Each limit has its own counter (the 3rd throttle argument): one visit asks, votes, shares and may write to the team.
+    Route::prefix('mitra')->group(function () {
+        Route::get('/config', [MitraController::class, 'config']);
+        Route::post('/ask', [MitraController::class, 'ask'])->middleware('throttle:10,1,mitra-ask');
+        Route::get('/answers/{code}', [MitraController::class, 'show']);
+        Route::post('/answers/{code}/feedback', [MitraController::class, 'feedback'])->middleware('throttle:30,1,mitra-vote');
+        Route::post('/answers/{code}/share', [MitraController::class, 'share'])->middleware('throttle:20,1,mitra-share');
+        Route::get('/answers/{code}/audio', [MitraController::class, 'audio'])->middleware('throttle:30,1,mitra-audio');
+        Route::get('/s/{token}', [MitraController::class, 'shared']);
+        Route::post('/team', [MitraController::class, 'team'])->middleware('throttle:5,1,mitra-team');
+        Route::post('/transcribe', [MitraController::class, 'transcribe'])->middleware('throttle:20,1,mitra-voice');
+    });
     Route::get('/registration-forms/{slug}', [RegistrationFormController::class, 'show']);
     Route::post('/registration-forms/{slug}/submit', [RegistrationFormController::class, 'submit'])->middleware('throttle:5,1');
 
@@ -334,6 +350,17 @@ Route::prefix('v1')->group(function () {
         Route::middleware('permission:roles.delete')->delete('/roles/{role}', [RoleController::class, 'destroy']);
 
         // ---- Kids Meditation Circle (children's data: members.view to see, members.edit to tick attendance) ----
+        // Dhyana Mitra: what people ask, approve/hide answers, which talks are searched (cms.view / cms.edit).
+        Route::middleware('permission:cms.view')->group(function () {
+            Route::get('/mitra/stats', [MitraAdminController::class, 'stats']);
+            Route::get('/mitra/answers', [MitraAdminController::class, 'answers']);
+            Route::get('/mitra/videos', [MitraAdminController::class, 'videos']);
+        });
+        Route::middleware('permission:cms.edit')->group(function () {
+            Route::patch('/mitra/answers/{answer}', [MitraAdminController::class, 'update']);
+            Route::patch('/mitra/videos/{video}', [MitraAdminController::class, 'updateVideo']);
+        });
+
         Route::middleware('permission:members.view')->group(function () {
             Route::get('/kids/analytics', [KidsAdminController::class, 'analytics']);
             Route::get('/kids/export', [KidsAdminController::class, 'export']);

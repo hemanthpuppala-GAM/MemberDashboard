@@ -1,0 +1,10 @@
+{
+  "_comment": "The team's say on each video (overrides the title-based guess). type: teaching | practice | experience | event | other. included: searched for answers. Re-run `php artisan mitra:ingest` after editing.",
+  "oEHlb6PaSGg": { "type": "event", "speaker": "mixed", "included": false, "notes": "Vasavi Brindavanam gathering: several speakers." },
+  "vj2AGEghppo": { "type": "other", "speaker": "unknown", "included": false },
+  "jGTIC71VXsM": { "type": "teaching", "included": false, "notes": "1-minute clip; too short to answer from." },
+  "SDzvAwYr_8U": { "type": "practice", "speaker": "sir", "included": false },
+  "gCevlITx6so": { "type": "practice", "speaker": "sir", "included": false },
+  "l98gmPK-2bg": { "type": "practice", "speaker": "sir", "included": false },
+  "jSMDZ2ParOA": { "type": "practice", "speaker": "sir", "included": false }
+}

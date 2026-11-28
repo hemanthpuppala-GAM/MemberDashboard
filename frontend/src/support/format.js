@@ -18,6 +18,7 @@ export const SOURCE_LABELS = {
   volunteer: "Volunteer sign-up",
   volunteer_old: "Old volunteer sign-up",
   grievance: "Grievance cell",
+  mitra: "Dhyana Mitra",
   other: "Other",
 };
 
