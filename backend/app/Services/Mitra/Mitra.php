@@ -139,7 +139,14 @@ class Mitra
     {
         $p = $e->getPrevious();
         if ($p instanceof APIStatusException) {
-            return 'api_'.($p->status ?? 'x').'_'.($p->type?->value ?? 'unknown');
+            $why = 'api_'.($p->status ?? 'x').'_'.($p->type?->value ?? 'unknown');
+            // A rejected request (400) says which parameter was wrong: that text is validation wording, nothing private.
+            if (($p->status ?? 0) === 400) {
+                $msg = preg_replace('/sk-ant-[\w-]+/', 'sk-ant-…', $p->getMessage()) ?? '';
+                $why .= ': '.mb_substr(trim(preg_replace('/\s+/', ' ', $msg) ?? $msg), 0, 240);
+            }
+
+            return $why;
         }
         if ($p instanceof APIConnectionException) {
             return 'connection';

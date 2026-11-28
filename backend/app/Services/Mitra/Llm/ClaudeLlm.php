@@ -157,7 +157,7 @@ class ClaudeLlm implements MitraLlm
                 maxTokens: $maxTokens,
                 betas: $fallback ? ['server-side-fallback-2026-07-01'] : null,
                 fallbacks: $fallback ? 'default' : null,
-                system: [['type' => 'text', 'text' => $system, 'cacheControl' => ['type' => 'ephemeral']]],
+                system: $system, // plain string: the prompts are shorter than the cache minimum anyway
                 outputConfig: ['effort' => $effort, 'format' => ['type' => 'json_schema', 'schema' => $schema]],
                 messages: [['role' => 'user', 'content' => $user]],
             );
