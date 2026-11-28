@@ -147,12 +147,15 @@ class ClaudeLlm implements MitraLlm
     /** @return array{data: array, usage: array{model: string, in: int, out: int}} */
     private function call(string $model, string $effort, int $maxTokens, string $system, string $user, array $schema): array
     {
+        // If a safety classifier declines, the server retries on a suitable model: documented for the Opus /
+        // Fable / Mythos line only, so the parameter is left out for Haiku and Sonnet.
+        $fallback = (bool) preg_match('/^claude-(opus|fable|mythos)-/', $model);
         try {
             $message = $this->client->beta->messages->create(
                 model: $model,
                 maxTokens: $maxTokens,
-                betas: ['server-side-fallback-2026-07-01'],
-                fallbacks: 'default',
+                betas: $fallback ? ['server-side-fallback-2026-07-01'] : null,
+                fallbacks: $fallback ? 'default' : null,
                 system: [['type' => 'text', 'text' => $system, 'cacheControl' => ['type' => 'ephemeral']]],
                 outputConfig: ['effort' => $effort, 'format' => ['type' => 'json_schema', 'schema' => $schema]],
                 messages: [['role' => 'user', 'content' => $user]],

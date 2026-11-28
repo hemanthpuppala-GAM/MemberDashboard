@@ -6,6 +6,7 @@ use App\Models\Mitra\MitraAnswer;
 use App\Models\Mitra\MitraShare;
 use App\Models\People\Member;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Word of mouth. Every "Forward" makes a share link; opening it shows "Raman sent you this teaching", and
@@ -47,6 +48,10 @@ class Sharer
     /** For the member's "Share the light" page: teachings they passed on, and how far those travelled. */
     public static function memberStats(Member $member): array
     {
+        // The dashboard must not break if the code is deployed a little before `php artisan migrate` runs.
+        if (! Schema::hasTable('mitra_shares')) {
+            return ['passed_on' => 0, 'reached' => 0, 'chain' => 0];
+        }
         $mine = MitraShare::where('member_id', $member->id)->get(['id', 'opens', 'hops']);
         $reached = (int) $mine->sum('opens');
         $maxHops = (int) $mine->max('hops');
