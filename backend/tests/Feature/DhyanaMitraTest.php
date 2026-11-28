@@ -246,7 +246,7 @@ class DhyanaMitraTest extends TestCase
         Sanctum::actingAs($this->admin(), [], 'sanctum');
         $this->putJson('/api/v1/admin/settings', ['settings' => ['advanced' => ['anthropicWorkspaceId' => ' wrkspc_01setting ']]])->assertOk();
         $this->assertSame('wrkspc_01setting', Setting::anthropicWorkspaceId());
-        $this->getJson('/api/v1/admin/settings')->assertOk()->assertJsonPath('advanced.anthropicWorkspaceId', ' wrkspc_01setting ');
+        $this->getJson('/api/v1/admin/settings')->assertOk()->assertJsonPath('advanced.anthropicWorkspaceId', 'wrkspc_01setting'); // saved trimmed
     }
 
     public function test_the_daily_cap_stops_new_model_answers_but_stored_ones_still_serve(): void
