@@ -142,7 +142,7 @@ class MitraAdminController extends Controller
             $u = Mitra::llm()->understand('ధ్యానంలో నిద్ర ఎందుకు వస్తుంది?', null);
         } catch (LlmUnavailable $e) {
             $prev = $e->getPrevious();
-            $detail = $prev ? get_class($prev).': '.$prev->getMessage() : $e->getMessage();
+            $detail = Mitra::whyUnavailable($e).' · '.($prev ? get_class($prev).': '.$prev->getMessage() : $e->getMessage());
 
             return response()->json(['ok' => false, 'error' => mb_substr(preg_replace('/sk-ant-[\w-]+/', 'sk-ant-…', $detail) ?? $detail, 0, 1200), 'ms' => (int) ((microtime(true) - $t0) * 1000)]);
         }
