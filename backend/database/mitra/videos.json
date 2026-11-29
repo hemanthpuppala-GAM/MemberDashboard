@@ -71,5 +71,11 @@
     "speaker": "sir",
     "included": true,
     "notes": "Sir's own spiritual journey, told by him."
+  },
+  "q40uBRkR_Vo": {
+    "type": "experience",
+    "speaker": "mixed",
+    "included": false,
+    "notes": "Vishnu Priya's story, in conversation with Sir."
   }
 }
