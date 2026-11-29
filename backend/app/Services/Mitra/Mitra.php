@@ -56,6 +56,11 @@ class Mitra
             && $cached->status === 'new' && $cached->created_at < MitraVideo::max('updated_at')) {
             $cached = null;
         }
+        // Answered before meaning search went on and never approved: answer it again with the better search.
+        $since = self::meaningSince();
+        if ($cached && $cached->found && $cached->status === 'new' && $since && $cached->created_at < $since) {
+            $cached = null;
+        }
         if ($cached) {
             $cached->increment('asks');
 
@@ -139,7 +144,8 @@ class Mitra
             'tokens_in' => $usageIn,
             'tokens_out' => $usageOut,
         ];
-        if ($u['intent'] === 'health') {
+        // Health shows "Also consult your doctor": set if either model step, or the answer's own category, says so.
+        if ($u['intent'] === 'health' || $a['category'] === 'health') {
             $row['flags']['health'] = true;
         }
         if ($a['found'] && $a['clip']) {
@@ -158,6 +164,14 @@ class Mitra
         return MitraAnswer::create($row);
     }
 
+    /** When meaning search went on (null while it is off): unapproved answers from before it are not reused. */
+    private static function meaningSince(): ?Carbon
+    {
+        $st = Embeddings::status();
+
+        return $st['ready'] && $st['since'] ? Carbon::parse($st['since']) : null;
+    }
+
     /** Earlier answers this close in meaning go to the model check; below it they are only the same topic. */
     private const REUSE_FLOOR = 0.80;
 
@@ -168,8 +182,10 @@ class Mitra
         // Answers the team already said are not this question.
         $rejected = MitraAnswerAlias::where('question_norm', $norm)->where('lang', $lang)->where('script', $script)
             ->whereNotNull('rejected_at')->pluck('answer_id')->all();
+        $since = self::meaningSince();
         $pool = [];
-        MitraAnswer::query()->whereNotIn('id', $rejected)->where('found', true)->where('status', '!=', 'hidden')->where('lang', $lang)->where('script', $script)
+        MitraAnswer::query()->whereNotIn('id', $rejected)->where('found', true)
+            ->when($since, fn ($q) => $q->where(fn ($w) => $w->where('status', 'approved')->orWhere('created_at', '>=', $since)))->where('status', '!=', 'hidden')->where('lang', $lang)->where('script', $script)
             ->whereNotNull('q_vector')->select(['id', 'question', 'question_en', 'q_vector', 'status'])
             ->chunkById(500, function ($rows) use (&$pool, $vector) {
                 foreach ($rows as $r) {
