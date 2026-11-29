@@ -163,7 +163,7 @@ class Embeddings
             rename(self::indexPath().'.tmp', self::indexPath());
             // `since`: when meaning search first went on (kept across rebuilds). Answers written before it, with the
             // weaker word search, are answered afresh unless the team approved them (Mitra::ask).
-            file_put_contents(self::metaPath(), json_encode(['sig' => $sig, 'ids' => $ids, 'dims' => $dims, 'model' => self::model(), 'built_at' => now()->toIso8601String(), 'since' => $meta['since'] ?? now()->toIso8601String()]));
+            file_put_contents(self::metaPath(), json_encode(['sig' => $sig, 'ids' => $ids, 'dims' => $dims, 'model' => self::model(), 'built_at' => now()->toIso8601String(), 'since' => $meta['since'] ?? $meta['built_at'] ?? now()->toIso8601String()]));
             self::$index = null;
             $rebuilt = true;
             $log('index written: '.count($ids).' passages');
