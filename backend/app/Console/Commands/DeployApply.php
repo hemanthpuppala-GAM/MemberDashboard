@@ -34,7 +34,8 @@ class DeployApply extends Command
         $stamp = json_decode($raw, true);
         $sha = is_array($stamp) && ! empty($stamp['sha']) ? (string) $stamp['sha'] : md5($raw);
         $applied = is_file($appliedPath) ? json_decode((string) file_get_contents($appliedPath), true) : null;
-        if (! $this->option('force') && is_array($applied) && ($applied['sha'] ?? null) === $sha) {
+        $libraryNow = is_dir((string) (config('mitra.library_path') ?: database_path('mitra'))) ? self::libraryHash((string) (config('mitra.library_path') ?: database_path('mitra'))) : null;
+        if (! $this->option('force') && is_array($applied) && ($applied['sha'] ?? null) === $sha && ($applied['library'] ?? null) === $libraryNow) {
             $this->line("Deploy {$sha} is already applied.");
 
             return self::SUCCESS;
@@ -61,15 +62,17 @@ class DeployApply extends Command
             }
         }
 
-        // 4. Dhyana Mitra's library, the first time only (the team re-runs mitra:ingest by hand when it changes).
+        // 4. Dhyana Mitra's library: built the first time, and rebuilt whenever the deployed library files changed.
         $library = (string) (config('mitra.library_path') ?: database_path('mitra'));
-        if (Schema::hasTable('mitra_videos') && MitraVideo::count() === 0 && is_dir($library)) {
+        $libraryHash = is_dir($library) ? self::libraryHash($library) : null;
+        $libraryChanged = $libraryHash !== null && $libraryHash !== ($applied['library'] ?? null);
+        if (Schema::hasTable('mitra_videos') && is_dir($library) && (MitraVideo::count() === 0 || $libraryChanged)) {
             $steps['mitra:ingest'] = $this->artisan('mitra:ingest', ['--path' => $library, '--quiet-videos' => true]);
         } else {
-            $steps['mitra:ingest'] = 'skipped (library already built)';
+            $steps['mitra:ingest'] = 'skipped (library unchanged)';
         }
 
-        $record = ['sha' => $sha, 'applied_at' => Carbon::now()->toIso8601String(), 'ok' => $ok, 'steps' => $steps, 'stamp' => is_array($stamp) ? $stamp : null];
+        $record = ['sha' => $sha, 'applied_at' => Carbon::now()->toIso8601String(), 'ok' => $ok, 'steps' => $steps, 'stamp' => is_array($stamp) ? $stamp : null, 'library' => $libraryHash];
         @mkdir(dirname($appliedPath), 0775, true);
         file_put_contents($appliedPath, json_encode($record, JSON_PRETTY_PRINT));
 
@@ -86,6 +89,18 @@ class DeployApply extends Command
         $this->{$ok ? 'info' : 'error'}($ok ? 'Deploy applied.' : 'Deploy applied with errors: see storage/logs/laravel.log.');
 
         return $ok ? self::SUCCESS : self::FAILURE;
+    }
+
+    /** Fingerprint of the library folder (file names and sizes): a new transcript or Q&A sheet changes it. */
+    public static function libraryHash(string $dir): string
+    {
+        $parts = [];
+        foreach (array_merge(glob("{$dir}/transcripts/*.json") ?: [], glob("{$dir}/*.csv") ?: [], glob("{$dir}/*.json") ?: []) as $f) {
+            $parts[] = basename($f).':'.filesize($f);
+        }
+        sort($parts);
+
+        return md5(implode('|', $parts));
     }
 
     /** Runs one artisan command and returns "ok: <last line>" or "failed: <output>" (never throws). */
