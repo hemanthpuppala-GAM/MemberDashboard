@@ -84,4 +84,16 @@ class FakeLlm implements MitraLlm
             'usage' => $usage,
         ];
     }
+
+    /** Tests: a candidate counts as the same question when its meaning score is at least 0.95. */
+    public function sameQuestion(string $question, array $candidates): array
+    {
+        foreach ($candidates as $i => $c) {
+            if ($c['similarity'] >= 0.95) {
+                return ['match' => $i, 'usage' => ['model' => 'fake', 'in' => 0, 'out' => 0]];
+            }
+        }
+
+        return ['match' => null, 'usage' => ['model' => 'fake', 'in' => 0, 'out' => 0]];
+    }
 }

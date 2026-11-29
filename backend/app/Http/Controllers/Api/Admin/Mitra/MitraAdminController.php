@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin\Mitra;
 
 use App\Http\Controllers\Controller;
 use App\Models\Mitra\MitraAnswer;
+use App\Models\Mitra\MitraAnswerAlias;
 use App\Models\Mitra\MitraChunk;
 use App\Models\Mitra\MitraShare;
 use App\Models\Mitra\MitraVideo;
@@ -58,6 +59,8 @@ class MitraAdminController extends Controller
                 'tokens_in' => (int) $all->clone()->sum('tokens_in'),
                 'tokens_out' => (int) $all->clone()->sum('tokens_out'),
                 'tickets' => $all->clone()->whereNotNull('ticket_id')->count(),
+                // Questions answered by reusing an earlier answer asked in other words (no new answer written).
+                'reused' => (int) MitraAnswerAlias::whereNull('rejected_at')->sum('asks'),
             ],
             'days' => $days,
             'by_lang' => $byLang,
@@ -176,6 +179,15 @@ class MitraAdminController extends Controller
         return response()->json(['ok' => true, 'included' => $video->included, 'type' => $video->type, 'speaker' => $video->speaker]);
     }
 
+    /** A wording wrongly matched to this answer: unlink it, and the next person asking it gets a fresh answer. */
+    public function unlinkAlias(MitraAnswerAlias $alias)
+    {
+        ActivityLog::create(['user_id' => auth('sanctum')->id(), 'action' => 'unlinked dhyana mitra question', 'target_type' => 'MitraAnswer', 'target_id' => $alias->answer_id, 'meta' => ['question' => $alias->question], 'ip_address' => request()->ip()]);
+        $alias->update(['rejected_at' => now()]);
+
+        return response()->json(['ok' => true]);
+    }
+
     private function row(MitraAnswer $a, bool $full = false): array
     {
         $row = [
@@ -184,6 +196,7 @@ class MitraAdminController extends Controller
             'flags' => $a->flags ?? [], 'status' => $a->status, 'asks' => $a->asks, 'up' => $a->up, 'down' => $a->down, 'shares' => $a->shares()->count(),
             'clip' => $a->clip_video ? ['video' => $a->clip_video, 'start' => $a->clip_start, 'end' => $a->clip_end, 'title' => $a->clip_title, 'url' => "https://www.youtube.com/watch?v={$a->clip_video}&t={$a->clip_start}s"] : null,
             'summary_en' => $a->summary_en, 'ticket' => $a->ticket_id ? $a->ticket?->ref : null, 'created_at' => $a->created_at?->toIso8601String(),
+            'aliases' => $a->aliases()->whereNull('rejected_at')->orderByDesc('asks')->limit(20)->get()->map(fn (MitraAnswerAlias $x) => ['id' => $x->id, 'question' => $x->question, 'asks' => $x->asks, 'similarity' => $x->similarity])->values(),
         ];
         if ($full) {
             $row += ['summary_native' => $a->summary_native, 'summary_latin' => $a->summary_latin, 'captions' => $a->captions ?? [], 'model' => $a->model, 'tokens_in' => $a->tokens_in, 'tokens_out' => $a->tokens_out, 'llm_calls' => $a->llm_calls, 'reviewed_at' => $a->reviewed_at?->toIso8601String()];

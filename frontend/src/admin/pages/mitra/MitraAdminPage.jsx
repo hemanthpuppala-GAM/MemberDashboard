@@ -82,7 +82,7 @@ function Overview({ stats, onOpen }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon={MessageSquareText} label={`Questions asked · ${t.distinct} distinct`} value={t.questions} spark={stats.days.map((d) => d.asked)} />
+        <StatCard icon={MessageSquareText} label={`Questions asked · ${t.distinct} distinct${t.reused ? ` · ${t.reused} reused by meaning` : ""}`} value={t.questions} spark={stats.days.map((d) => d.asked)} />
         <StatCard icon={Sparkles} label={`Answered from the talks · ${rate}%`} value={t.answered} spark={stats.days.map((d) => d.answered)} />
         <StatCard icon={CheckCircle2} label={`Approved · ${t.waiting_review} waiting for review`} value={t.approved} />
         <StatCard icon={HelpCircle} label="Gaps (not in the talks yet)" value={t.gaps} />
@@ -354,6 +354,38 @@ function AnswerDrawer({ row, onClose, onSaved }) {
             <div className="text-[var(--a-text-primary)]">{a.question}</div>
             {a.question_en && <div className="text-[var(--a-text-muted)]">{a.question_en}</div>}
           </div>
+          {a.aliases?.length > 0 && (
+            <div>
+              <div className="text-[11.5px] uppercase tracking-wide text-[var(--a-text-muted)]">Also asked as (this answer was reused)</div>
+              <ul className="mt-1 flex flex-col gap-1">
+                {a.aliases.map((x) => (
+                  <li key={x.id} className="flex items-start justify-between gap-3">
+                    <span className="text-[var(--a-text-primary)]">
+                      {x.question} <span className="text-[12px] text-[var(--a-text-muted)]">×{x.asks}</span>
+                    </span>
+                    {editable && (
+                      <button
+                        type="button"
+                        className="shrink-0 text-[12px] text-[var(--a-accent)] hover:underline"
+                        title="Not the same question: the next person asking it gets a fresh answer"
+                        onClick={async () => {
+                          try {
+                            await api.unlinkMitraAlias(x.id);
+                            setA((p) => ({ ...p, aliases: p.aliases.filter((y) => y.id !== x.id) }));
+                            toast.success("Unlinked: that question will be answered fresh next time.");
+                          } catch (e) {
+                            toast.error(e.message);
+                          }
+                        }}
+                      >
+                        Not the same
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {a.flags && (a.flags.health || a.flags.personal || a.flags.crisis) && (
             <p className="rounded-lg bg-[var(--a-bg-surface-2)] px-3 py-2 text-[12.5px] text-[var(--a-text-muted)]">
               Flags: {["health", "personal", "crisis"].filter((f) => a.flags[f]).join(", ")}

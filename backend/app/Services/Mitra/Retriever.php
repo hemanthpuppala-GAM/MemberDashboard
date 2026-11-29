@@ -22,7 +22,7 @@ class Retriever
      * @param  list<string>  $keywords  words in English and in the talks' own scripts (Telugu, Kannada…)
      * @return list<array{chunk: MitraChunk, score: float, start: int, end: int, text: string}>
      */
-    public static function search(array $keywords, int $limit = 8, ?string $question = null): array
+    public static function search(array $keywords, int $limit = 8, ?string $question = null, ?string $vector = null): array
     {
         $words = self::wordSearch($keywords);
         $meaning = [];
@@ -30,7 +30,7 @@ class Retriever
             try {
                 $allowed = array_fill_keys(MitraChunk::query()->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')
                     ->where('v.included', true)->pluck('mitra_chunks.id')->all(), true);
-                $meaning = Embeddings::nearest($question, $allowed, self::FUSE_DEPTH);
+                $meaning = Embeddings::nearest($question, $allowed, self::FUSE_DEPTH, $vector);
             } catch (\Throwable $e) {
                 report($e); // word search still answers
             }

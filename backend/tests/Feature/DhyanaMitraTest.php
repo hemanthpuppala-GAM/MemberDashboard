@@ -206,6 +206,48 @@ class DhyanaMitraTest extends TestCase
         Embeddings::flush();
     }
 
+    public function test_a_question_asked_in_other_words_reuses_the_earlier_answer(): void
+    {
+        $dir = sys_get_temp_dir().'/mitra-index-'.uniqid();
+        config(['services.gemini.embed_dims' => 8, 'mitra.index_dir' => $dir]);
+        Embeddings::flush();
+        $this->ingest();
+        Setting::updateOrCreate(['key' => 'advanced.gemini_api_key'], ['value' => 'gm-secret']);
+        $this->fakeEmbeddings();
+        $this->artisan('mitra:embed')->assertExitCode(0);
+
+        $first = $this->ask('When does fear leave?')->assertCreated()->assertJsonPath('found', true);
+        $answers = MitraAnswer::count();
+        $this->assertNotNull(MitraAnswer::where('code', $first->json('code'))->value('q_vector'));
+
+        // Same meaning, other words: the stored answer is reused, no new answer is written.
+        $this->ask('When will this dread go away?')->assertJsonPath('code', $first->json('code'));
+        $this->assertSame($answers, MitraAnswer::count());
+        $this->assertSame(2, MitraAnswer::where('code', $first->json('code'))->value('asks'));
+        $this->assertDatabaseHas('mitra_answer_aliases', ['question' => 'When will this dread go away?', 'asks' => 1]);
+        // That wording is now served straight from the store.
+        $this->ask('when will this dread go away')->assertJsonPath('code', $first->json('code'));
+        $this->assertDatabaseHas('mitra_answer_aliases', ['question' => 'When will this dread go away?', 'asks' => 2]);
+
+        // A different question is answered fresh.
+        $this->assertNotSame($first->json('code'), $this->ask('Why do I fall asleep in meditation?')->json('code'));
+
+        // The team sees the other wordings and can unlink one that is not really the same question.
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $this->getJson('/api/v1/admin/mitra/stats')->assertJsonPath('totals.reused', 2);
+        $row = $this->getJson('/api/v1/admin/mitra/answers?found=1')->assertOk()->collect('data')->firstWhere('code', $first->json('code'));
+        $this->assertSame('When will this dread go away?', $row['aliases'][0]['question']);
+        $this->deleteJson('/api/v1/admin/mitra/aliases/'.$row['aliases'][0]['id'])->assertOk();
+        $this->app['auth']->forgetGuards();
+        // Unlinked: the meaning match would find it again, so the team's "not the same" must stick.
+        $again = $this->ask('When will this dread go away?')->json('code');
+        $this->assertNotSame($first->json('code'), $again);
+
+        array_map('unlink', glob("{$dir}/*") ?: []);
+        @rmdir($dir);
+        Embeddings::flush();
+    }
+
     public function test_send_to_our_team_makes_a_desk_ticket_marked_dhyana_mitra(): void
     {
         $this->ingest();
