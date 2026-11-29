@@ -252,6 +252,56 @@ class Mitra
         return $answer->refresh();
     }
 
+    /** How close in meaning a passage must be to be offered as "may help" when no answer can be written. */
+    private const SUGGEST_FLOOR = 0.68;
+
+    /**
+     * When Claude cannot answer (resting, busy, daily cap): the part of Sir's talks closest in meaning to the
+     * question, found with meaning search alone (Gemini, not Claude). Null when nothing is close enough.
+     *
+     * @return array{video: string, start: int, end: int, title: string, lang: string, url: string}|null
+     */
+    public static function suggest(string $text): ?array
+    {
+        $text = trim($text);
+        if ($text === '' || ! Embeddings::configured()) {
+            return null;
+        }
+        try {
+            $vector = Embeddings::question($text);
+            $near = $vector ? Embeddings::nearest($text, Retriever::allowed(), 1, $vector) : [];
+            if ($near === [] || reset($near) < self::SUGGEST_FLOOR) {
+                return null; // nothing close in meaning: no clip rather than a wrong one
+            }
+            $words = preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+            $passages = Retriever::search($words, 6, $text, $vector);
+            $pick = ClipPicker::pick($text, $passages);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+        if ($pick === null) {
+            return null;
+        }
+        $p = $passages[$pick['passage']];
+        $video = $p['chunk']->video;
+        $start = $pick['start'];
+        $end = min($p['end'] + 15, $start + 150);
+        $end = max($end, $start + 45);
+
+        return ['video' => $video->code, 'start' => $start, 'end' => $end, 'title' => $video->title, 'lang' => $video->language,
+            'url' => "https://www.youtube.com/watch?v={$video->code}&t={$start}s"];
+    }
+
+    /** The Anthropic account's spending limit is reached: no answers until it is raised or resets (not "a minute"). */
+    public static function isResting(LlmUnavailable $e): bool
+    {
+        $p = $e->getPrevious();
+
+        return $p instanceof APIStatusException && str_contains(mb_strtolower($p->getMessage()), 'usage limit');
+    }
+
     /** A short, safe category for a failed model call (no message text): api_400_invalid_request_error, connection, refusal… */
     public static function whyUnavailable(LlmUnavailable $e): string
     {

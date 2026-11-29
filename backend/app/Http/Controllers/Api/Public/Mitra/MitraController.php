@@ -51,9 +51,17 @@ class MitraController extends Controller
         try {
             $answer = Mitra::ask($data['question'], $data['lang'] ?? null, $this->member(), $request->ip(), $data['region'] ?? null);
         } catch (CapReached) {
-            return response()->json(['message' => 'Dhyana Mitra has answered a lot today and is resting. Please try tomorrow, or send your question to our team.', 'code' => 'cap'], 429);
+            return response()->json(['message' => 'Dhyana Mitra has answered a lot today and is resting. Please try tomorrow, or send your question to our team.', 'code' => 'cap', 'suggest' => Mitra::suggest($data['question'])], 429);
         } catch (LlmUnavailable $e) {
-            return response()->json(['message' => 'Dhyana Mitra could not think just now. Please try again in a minute, or send your question to our team.', 'code' => 'busy', 'why' => Mitra::whyUnavailable($e)], 503);
+            // No answer can be written now, but Sir's own words may still help: the closest part of his talks.
+            $resting = Mitra::isResting($e);
+
+            return response()->json([
+                'message' => $resting ? 'Dhyana Mitra is resting for now. Please try again later, or send your question to our team.' : 'Dhyana Mitra could not think just now. Please try again in a minute, or send your question to our team.',
+                'code' => $resting ? 'resting' : 'busy',
+                'why' => Mitra::whyUnavailable($e),
+                'suggest' => Mitra::suggest($data['question']),
+            ], 503);
         }
 
         $timing = implode(', ', array_map(fn ($k, $v) => "{$k};dur={$v}", array_keys(Mitra::$timings), Mitra::$timings));

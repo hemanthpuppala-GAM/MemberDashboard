@@ -70,6 +70,7 @@ export async function memberFetch(path, { method = "GET", body, auth = true } = 
     const err = new Error(data?.message ?? `Request failed (${res.status})`);
     err.status = res.status;
     err.errors = data?.errors; // Laravel 422 field errors
+    err.data = data; // the full error body (e.g. Dhyana Mitra's suggested clip when it cannot answer)
     throw err;
   }
   return data;

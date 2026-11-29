@@ -79,7 +79,7 @@ export default function MitraPage() {
   const [answer, setAnswer] = useState(null);
   const [related, setRelated] = useState([]);
   const [via, setVia] = useState(null);
-  const [fail, setFail] = useState(null); // { kind: nomatch | offtopic | crisis | cap | busy, answer? }
+  const [fail, setFail] = useState(null); // { kind: nomatch | offtopic | crisis | cap | resting | busy, answer?, suggest? }
   const [hint, setHint] = useState({ text: "", err: false });
   const [heard, setHeard] = useState("");
   const [mode, setMode] = useState(null); // rec (server speech) | sr (browser dictation)
@@ -189,7 +189,7 @@ export default function MitraPage() {
           setScreen("ask");
           return;
         }
-        setFail({ kind: e.status === 429 ? "cap" : "busy", answer: null });
+        setFail({ kind: e.data?.code === "resting" ? "resting" : e.status === 429 ? "cap" : "busy", answer: null, suggest: e.data?.suggest || null });
         setTeam({ phone: "", sending: false, sent: null, err: "" });
         setScreen("nomatch");
       }
@@ -617,8 +617,26 @@ export default function MitraPage() {
             </div>
             <div className="nomatch">
               {asked && <p className="asked">“{asked}”</p>}
-              <h2>{t({ nomatch: "noMatchTitle", offtopic: "offTitle", crisis: "crisisTitle", cap: "capTitle", busy: "busyTitle" }[fail?.kind] || "noMatchTitle")}</h2>
-              <p>{t({ nomatch: "noMatchSub", offtopic: "offSub", crisis: "crisisSub", cap: "capSub", busy: "busySub" }[fail?.kind] || "noMatchSub")}</p>
+              <h2>{t({ nomatch: "noMatchTitle", offtopic: "offTitle", crisis: "crisisTitle", cap: "capTitle", resting: "restTitle", busy: "busyTitle" }[fail?.kind] || "noMatchTitle")}</h2>
+              <p>{t({ nomatch: "noMatchSub", offtopic: "offSub", crisis: "crisisSub", cap: "capSub", resting: "restSub", busy: "busySub" }[fail?.kind] || "noMatchSub")}</p>
+              {fail?.suggest && (
+                <div className="suggest">
+                  <p className="suggest-title">{t("mayHelp")}</p>
+                  <div className="suggest-frame">
+                    <iframe
+                      title={fail.suggest.title}
+                      src={`https://www.youtube-nocookie.com/embed/${fail.suggest.video}?start=${fail.suggest.start}&end=${fail.suggest.end}&playsinline=1&rel=0&modestbranding=1`}
+                      allow="encrypted-media; picture-in-picture"
+                      allowFullScreen
+                      loading="lazy"
+                    />
+                  </div>
+                  <a className="suggest-link" href={fail.suggest.url} target="_blank" rel="noreferrer">
+                    {fail.suggest.title} ↗
+                  </a>
+                  <p className="suggest-note">{t("mayHelpNote")}</p>
+                </div>
+              )}
               {fail?.kind === "crisis" && (
                 <div className="helplines">
                   {(fail.answer?.helplines || config?.helplines || []).map((h) => (
