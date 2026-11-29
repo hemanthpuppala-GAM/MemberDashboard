@@ -31,10 +31,7 @@ class Retriever
         $meaning = [];
         if ($question !== null && trim($question) !== '' && Embeddings::configured()) {
             try {
-                // The searched passages change only when the library or a Talks switch changes: cached till then.
-                $sig = MitraVideo::max('updated_at').'|'.MitraChunk::max('id').'|'.MitraChunk::count();
-                $allowed = Cache::remember('mitra.allowed.'.md5($sig), 3600, fn () => array_fill_keys(MitraChunk::query()
-                    ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->pluck('mitra_chunks.id')->all(), true));
+                $allowed = self::allowed();
                 $also = $questionEn !== null && trim($questionEn) !== '' && mb_strtolower(trim($questionEn)) !== mb_strtolower(trim($question))
                     ? Embeddings::question($questionEn) : null;
                 $meaning = Embeddings::nearest($question, $allowed, self::FUSE_DEPTH, $vector, $also);
@@ -66,6 +63,20 @@ class Retriever
             ->map(fn ($s, $id) => ['chunk' => $chunks[$id], 'score' => round($s * 1000, 2)])->values();
 
         return self::passages($scored, $limit);
+    }
+
+    /**
+     * Ids of the passages in searched talks (chunk id => true). They change only when the library or a Talks
+     * switch changes: cached till then.
+     *
+     * @return array<int, true>
+     */
+    public static function allowed(): array
+    {
+        $sig = MitraVideo::max('updated_at').'|'.MitraChunk::max('id').'|'.MitraChunk::count();
+
+        return Cache::remember('mitra.allowed.'.md5($sig), 3600, fn () => array_fill_keys(MitraChunk::query()
+            ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->pluck('mitra_chunks.id')->all(), true));
     }
 
     /** Word search alone, best first. */

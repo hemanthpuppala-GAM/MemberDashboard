@@ -20,6 +20,9 @@ class FakeLlm implements MitraLlm
 
     public function understand(string $question, ?string $langHint): array
     {
+        if (str_contains($question, '[busy]')) {
+            throw new LlmUnavailable('busy'); // tests: the model cannot be reached
+        }
         $d = Language::detect($question);
         $lower = mb_strtolower($question);
         $words = preg_split('/[^\p{L}\p{M}\p{N}]+/u', $lower, -1, PREG_SPLIT_NO_EMPTY) ?: [];

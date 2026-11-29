@@ -107,6 +107,7 @@ return [
         'key' => env('GEMINI_API_KEY'),
         'embed_model' => env('GEMINI_EMBED_MODEL', 'gemini-embedding-001'),
         'embed_dims' => (int) env('GEMINI_EMBED_DIMS', 768),
+        'pick_model' => env('GEMINI_PICK_MODEL', 'gemini-3.8-flash'), // picks Sir's clip when Claude cannot answer
     ],
 
     // The YouTube channel whose Shorts can be picked as video testimonials (Admin → Testimonials →

@@ -150,11 +150,15 @@ class DhyanaMitraTest extends TestCase
     private function fakeEmbeddings(): void
     {
         Http::fake(['generativelanguage.googleapis.com/*' => function ($request) {
+            if (str_contains($request->url(), ':generateContent')) {
+                // The clip picker (when Claude cannot answer): the first passage, from its start.
+                return Http::response(['candidates' => [['content' => ['parts' => [['text' => json_encode(['passage' => 0, 'start' => 0])]]]]]]);
+            }
             $vectors = array_map(function ($r) {
                 $t = mb_strtolower($r['content']['parts'][0]['text']);
                 $has = fn (array $ws) => array_reduce($ws, fn ($c, $w) => $c || str_contains($t, $w), false);
 
-                return ['values' => [$has(['sleep', 'asleep', 'నిద్ర']) ? 1 : 0, $has(['fear', 'dread', 'భయం']) ? 1 : 0, 0, 0, 0, 0, 0, 0.2]];
+                return ['values' => [$has(['sleep', 'asleep', 'నిద్ర']) ? 1 : 0, $has(['fear', 'dread', 'భయం']) ? 1 : 0, $has(['stock', 'market']) ? 1 : 0, 0, 0, 0, 0, 0.2]];
             }, $request['requests']);
 
             return Http::response(['embeddings' => $vectors]);
@@ -284,6 +288,38 @@ class DhyanaMitraTest extends TestCase
         // The team still approves: a checked answer can be approved like any other.
         $id = $get('good')->id;
         $this->patchJson("/api/v1/admin/mitra/answers/{$id}", ['status' => 'approved'])->assertOk()->assertJsonPath('status', 'approved');
+    }
+
+    public function test_when_no_answer_can_be_written_sirs_closest_clip_is_offered(): void
+    {
+        $dir = sys_get_temp_dir().'/mitra-index-'.uniqid();
+        config(['services.gemini.embed_dims' => 8, 'mitra.index_dir' => $dir]);
+        Embeddings::flush();
+        $this->ingest();
+
+        // Without meaning search: only the message.
+        $this->ask('[busy] When will this dread go away?')->assertStatus(503)->assertJsonPath('code', 'busy')->assertJsonPath('suggest', null);
+
+        Setting::updateOrCreate(['key' => 'advanced.gemini_api_key'], ['value' => 'gm-secret']);
+        $this->fakeEmbeddings();
+        $this->artisan('mitra:embed')->assertExitCode(0);
+
+        // The model is busy: Sir's closest passage (found by meaning, no model) is offered with the message.
+        $busy = $this->ask('[busy] When will this dread go away?')->assertStatus(503)->assertJsonPath('code', 'busy');
+        $this->assertSame('TESTVID0001', $busy->json('suggest.video'));
+        $this->assertStringContainsString('youtube.com/watch?v=TESTVID0001', $busy->json('suggest.url'));
+        $this->assertGreaterThanOrEqual(60, $busy->json('suggest.end') - $busy->json('suggest.start'));
+        // Nothing close in meaning: no clip rather than a wrong one.
+        $this->ask('[busy] what about the stock market')->assertStatus(503)->assertJsonPath('suggest', null);
+
+        // The daily cap: the same offer.
+        config(['mitra.daily_cap' => 1]);
+        $this->ask('dhyanam lo nidra enduku vastundi')->assertCreated();
+        $this->ask('When will this dread go away?')->assertStatus(429)->assertJsonPath('code', 'cap')->assertJsonPath('suggest.video', 'TESTVID0001');
+
+        array_map('unlink', glob("{$dir}/*") ?: []);
+        @rmdir($dir);
+        Embeddings::flush();
     }
 
     public function test_send_to_our_team_makes_a_desk_ticket_marked_dhyana_mitra(): void
