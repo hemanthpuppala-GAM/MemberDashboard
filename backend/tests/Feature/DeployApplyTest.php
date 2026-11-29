@@ -31,6 +31,14 @@ class DeployApplyTest extends TestCase
 
     protected function tearDown(): void
     {
+        foreach (glob($this->dir.'/lib/transcripts/*') ?: [] as $f) {
+            unlink($f);
+        }
+        @rmdir($this->dir.'/lib/transcripts');
+        foreach (glob($this->dir.'/lib/*') ?: [] as $f) {
+            unlink($f);
+        }
+        @rmdir($this->dir.'/lib');
         foreach (glob($this->dir.'/applied/*') ?: [] as $f) {
             unlink($f);
         }
@@ -71,6 +79,18 @@ class DeployApplyTest extends TestCase
         $this->assertSame(2, ActivityLog::count());
         $this->assertSame('Edited by the team', MitraVideo::first()->title);
         $this->assertStringStartsWith('skipped', json_decode(file_get_contents($this->dir.'/applied/deploy-applied.json'), true)['steps']['mitra:ingest']);
+
+        // A changed library (a transcript added) is re-ingested even without a new stamp.
+        $lib = $this->dir.'/lib';
+        mkdir($lib.'/transcripts', 0775, true);
+        copy(__DIR__.'/../fixtures/mitra/transcripts/TESTVID0001.json', $lib.'/transcripts/TESTVID0001.json');
+        copy(__DIR__.'/../fixtures/mitra/qa.csv', $lib.'/qa.csv');
+        config(['mitra.library_path' => $lib]);
+        $this->artisan('deploy:apply')->expectsOutputToContain('Deploy applied.')->assertSuccessful();
+        $this->assertSame(3, ActivityLog::count());
+        $this->assertStringStartsWith('ok', json_decode(file_get_contents($this->dir.'/applied/deploy-applied.json'), true)['steps']['mitra:ingest']);
+        $this->assertSame(2, MitraVideo::count()); // talks already known are kept; the one in the new folder was rebuilt
+        $this->artisan('deploy:apply')->expectsOutputToContain('already applied')->assertSuccessful();
 
         // A new deploy is applied again.
         file_put_contents($this->dir.'/deploy-stamp.json', json_encode(['sha' => 'def456']));
