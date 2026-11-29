@@ -94,7 +94,7 @@ class Mitra
         }
 
         $keywords = array_merge($u['keywords'], preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: []);
-        $passages = Retriever::search($keywords, (int) config('mitra.passages', 8));
+        $passages = Retriever::search($keywords, (int) config('mitra.passages', 8), $text);
         if ($passages === []) {
             return MitraAnswer::create($base + ['found' => false, 'reason' => 'not_in_talks', 'category' => $u['intent'] === 'health' ? 'health' : null, 'flags' => ['health' => $u['intent'] === 'health', 'personal' => $u['intent'] === 'personal', 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut]);
         }

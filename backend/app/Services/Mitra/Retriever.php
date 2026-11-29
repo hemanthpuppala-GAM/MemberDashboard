@@ -6,8 +6,9 @@ use App\Models\Mitra\MitraChunk;
 use Illuminate\Support\Collection;
 
 /**
- * Finds the passages of Sir's talks that may answer a question. Plain word search (LIKE) over every included
- * video, scored in PHP, so it runs the same on the shared host and in tests; the model then reads only these.
+ * Finds the passages of Sir's talks that may answer a question: word search (LIKE, scored in PHP) and, when a
+ * Gemini key is set, meaning search (Embeddings) — fused. Runs the same on the shared host and in tests; the model
+ * then reads only these passages.
  */
 class Retriever
 {
@@ -15,15 +16,57 @@ class Retriever
 
     private const MAX_KEYWORDS = 26;
 
+    private const FUSE_DEPTH = 30;
+
     /**
      * @param  list<string>  $keywords  words in English and in the talks' own scripts (Telugu, Kannada…)
      * @return list<array{chunk: MitraChunk, score: float, start: int, end: int, text: string}>
      */
-    public static function search(array $keywords, int $limit = 8): array
+    public static function search(array $keywords, int $limit = 8, ?string $question = null): array
+    {
+        $words = self::wordSearch($keywords);
+        $meaning = [];
+        if ($question !== null && trim($question) !== '' && Embeddings::configured()) {
+            try {
+                $allowed = array_fill_keys(MitraChunk::query()->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')
+                    ->where('v.included', true)->pluck('mitra_chunks.id')->all(), true);
+                $meaning = Embeddings::nearest($question, $allowed, self::FUSE_DEPTH);
+            } catch (\Throwable $e) {
+                report($e); // word search still answers
+            }
+        }
+        if ($meaning === []) {
+            return self::passages($words, $limit);
+        }
+
+        // Both searches vote (reciprocal rank fusion): a passage near the top of either list ranks high, and one
+        // that both find ranks highest. Meaning search gets a little more say: it was clearly better in testing.
+        $fused = [];
+        $chunks = [];
+        foreach ($words->take(self::FUSE_DEPTH)->values() as $rank => $row) {
+            $fused[$row['chunk']->id] = 1 / (60 + $rank);
+            $chunks[$row['chunk']->id] = $row['chunk'];
+        }
+        foreach (array_keys($meaning) as $rank => $id) {
+            $fused[$id] = ($fused[$id] ?? 0) + 1.3 / (60 + $rank);
+        }
+        $missing = array_diff(array_keys($meaning), array_keys($chunks));
+        foreach (MitraChunk::whereIn('id', $missing)->get() as $c) {
+            $chunks[$c->id] = $c;
+        }
+        arsort($fused);
+        $scored = collect($fused)->filter(fn ($s, $id) => isset($chunks[$id]))
+            ->map(fn ($s, $id) => ['chunk' => $chunks[$id], 'score' => round($s * 1000, 2)])->values();
+
+        return self::passages($scored, $limit);
+    }
+
+    /** Word search alone, best first. */
+    private static function wordSearch(array $keywords): Collection
     {
         $kws = self::keywords($keywords);
         if ($kws === []) {
-            return [];
+            return collect();
         }
 
         // How many passages each word appears in: a rare word ("ghee", "ಗ್ರಹಣ") says far more than a common one
@@ -36,7 +79,7 @@ class Retriever
         }
         $df = array_filter($df);
         if ($df === []) {
-            return [];
+            return collect();
         }
         asort($df);
         $pick = [];
@@ -60,12 +103,10 @@ class Retriever
             ->limit(self::MAX_CANDIDATES * 2)
             ->get();
 
-        $scored = $candidates->map(fn (MitraChunk $c) => ['chunk' => $c, 'score' => self::score($c, $idf)])
+        return $candidates->map(fn (MitraChunk $c) => ['chunk' => $c, 'score' => self::score($c, $idf)])
             ->filter(fn ($r) => $r['score'] > 0)
             ->sortByDesc('score')
             ->values();
-
-        return self::passages($scored, $limit);
     }
 
     /** @return list<string> */

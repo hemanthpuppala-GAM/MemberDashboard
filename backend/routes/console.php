@@ -21,6 +21,23 @@ Schedule::command('supabase:sync --write --scheduled')
 Schedule::command('deploy:apply')->everyMinute()->withoutOverlapping()
     ->when(fn () => (bool) config('deploy.auto_apply', env('DEPLOY_AUTO_APPLY', true)));
 
+// Dhyana Mitra's meaning search: give new passages their vectors and refresh the index (a few minutes after a
+// library change; picks up where it stopped). Only with a Gemini key (Admin → Settings → Advanced).
+Schedule::command('mitra:embed --budget=200')->everyFiveMinutes()->withoutOverlapping(10)
+    ->when(fn () => \App\Services\Mitra\Embeddings::configured());
+
+Artisan::command('mitra:embed {--budget=600 : Stop after this many seconds (run again to continue)}', function () {
+    if (! \App\Services\Mitra\Embeddings::configured()) {
+        $this->warn('No Gemini API key (Admin → Settings → Advanced, or GEMINI_API_KEY): meaning search is off.');
+
+        return 0;
+    }
+    $r = \App\Services\Mitra\Embeddings::build((int) $this->option('budget'), fn ($m) => $this->line('  '.$m));
+    $this->info("Passages: {$r['passages']} · newly embedded: {$r['embedded']} · still to do: {$r['missing']}".($r['rebuilt'] ? ' · index rebuilt' : ''));
+
+    return 0;
+})->purpose("Build Dhyana Mitra's meaning-search index (Gemini embeddings)");
+
 // Send queued emails (bulk replies from the support desk) — shared hosting has no long-running worker.
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
 
