@@ -187,7 +187,7 @@ class Embeddings
      * @param  array<int, true>  $allowed  chunk id => true
      * @return array<int, float> chunk id => similarity (−1…1)
      */
-    public static function nearest(string $question, array $allowed, int $k = 30, ?string $vector = null): array
+    public static function nearest(string $question, array $allowed, int $k = 30, ?string $vector = null, ?string $also = null): array
     {
         $index = self::loadIndex();
         if ($index === null || $allowed === []) {
@@ -195,6 +195,9 @@ class Embeddings
         }
         [$ids, $blob, $dims] = $index;
         $q = array_values(unpack('c*', $vector ?? self::embed([$question], 'RETRIEVAL_QUERY')[0]));
+        // A second wording of the question (its English rewrite): each passage scores by the closer of the two.
+        // The team's Q&A sheet is in English, and a Telugu question in English letters finds it far better this way.
+        $q2 = $also !== null && strlen($also) === $dims ? array_values(unpack('c*', $also)) : null;
         if (count($q) !== $dims) {
             return [];
         }
@@ -204,10 +207,19 @@ class Embeddings
             if (! isset($allowed[$id])) {
                 continue;
             }
+            $row = unpack("c{$dims}", $blob, $i * $dims);
             $s = 0;
             $j = 0;
-            foreach (unpack("c{$dims}", $blob, $i * $dims) as $v) {
+            foreach ($row as $v) {
                 $s += $v * $q[$j++];
+            }
+            if ($q2 !== null) {
+                $s2 = 0;
+                $j = 0;
+                foreach ($row as $v) {
+                    $s2 += $v * $q2[$j++];
+                }
+                $s = max($s, $s2);
             }
             $scores[$id] = $s;
         }
