@@ -60,10 +60,17 @@ class Setting extends Model
         'advanced.elevenlabs_voice_is_sir' => 'false',
         // Google Gemini API key (write-only): Dhyana Mitra's meaning search. Blank = word search only.
         'advanced.gemini_api_key' => '',
+        // Dhyana Mitra "faster answers": the answer step in fast mode (about twice as fast, twice the price).
+        'advanced.mitra_fast_answers' => 'false',
     ];
 
     /** Never returned by GET /admin/settings — write-only. */
     public const WRITE_ONLY_KEYS = ['email.smtp_password', 'advanced.elevenlabs_api_key', 'advanced.gemini_api_key'];
+
+    public static function mitraFastAnswers(): bool
+    {
+        return static::value('advanced.mitra_fast_answers') === 'true';
+    }
 
     public static function geminiKey(): ?string
     {

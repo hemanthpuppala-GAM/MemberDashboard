@@ -57,7 +57,7 @@ class ClaudeLlm implements MitraLlm
         - region: "in" or "us" only if the question clearly says where the asker lives, else "unknown".
         SYS;
 
-        $json = $this->call((string) config('mitra.understand_model'), 'low', 1200, $system, "{$hint}\n\nQuestion:\n{$question}", $schema);
+        $json = $this->call((string) config('mitra.understand_model'), 'low', 1200, $system, "{$hint}\n\nQuestion:\n{$question}", $schema, thinking: false);
         $out = $json['data'];
         $lang = $out['lang'] === 'other' ? 'en' : $out['lang'];
 
@@ -129,7 +129,7 @@ class ClaudeLlm implements MitraLlm
             $lines[] = '';
         }
 
-        $json = $this->call((string) config('mitra.model'), (string) config('mitra.effort', 'medium'), 2500, $system, implode("\n", $lines), $schema);
+        $json = $this->call((string) config('mitra.model'), (string) config('mitra.effort', 'medium'), 2500, $system, implode("\n", $lines), $schema, fast: Setting::mitraFastAnswers());
         $out = $json['data'];
         $found = (bool) $out['found'] && $out['reason'] === 'answered';
         $clip = $out['clip'] ?? null;
@@ -171,7 +171,7 @@ class ClaudeLlm implements MitraLlm
         foreach ($candidates as $i => $c) {
             $lines[] = ($i + 1).'. '.$c['question'].(($c['question_en'] ?? '') !== '' && $c['question_en'] !== $c['question'] ? " (in English: {$c['question_en']})" : '');
         }
-        $json = $this->call((string) config('mitra.understand_model'), 'low', 300, $system, implode("\n", $lines), $schema);
+        $json = $this->call((string) config('mitra.understand_model'), 'low', 300, $system, implode("\n", $lines), $schema, thinking: false);
         $n = (int) ($json['data']['same_as'] ?? 0);
 
         return ['match' => $n >= 1 && $n <= count($candidates) ? $n - 1 : null, 'usage' => $json['usage']];
@@ -219,7 +219,11 @@ class ClaudeLlm implements MitraLlm
     }
 
     /** @return array{data: array, usage: array{model: string, in: int, out: int}} */
-    private function call(string $model, string $effort, int $maxTokens, string $system, string $user, array $schema): array
+    /**
+     * @param  bool  $thinking  false for the small structured steps (Haiku: understanding, same-question): faster
+     * @param  bool  $fast  fast mode (Opus 5.5: ~2-2.5x faster writing at twice the price); falls back to standard
+     */
+    private function call(string $model, string $effort, int $maxTokens, string $system, string $user, array $schema, bool $thinking = true, bool $fast = false): array
     {
         // If a safety classifier declines, the server retries on a suitable model: documented for the Opus /
         // Fable / Mythos line only, so the parameter is left out for Haiku and Sonnet.
@@ -234,11 +238,25 @@ class ClaudeLlm implements MitraLlm
                 workspaceID: Setting::anthropicWorkspaceId(), // required for an organization-wide key
                 outputConfig: ['effort' => $effort, 'format' => ['type' => 'json_schema', 'schema' => $schema]],
                 messages: [['role' => 'user', 'content' => $user]],
+                speed: $fast ? 'fast' : null,
+                thinking: $thinking ? null : ['type' => 'disabled'],
             );
-        } catch (RateLimitException|APIConnectionException $e) {
+        } catch (RateLimitException $e) {
+            if ($fast) {
+                // Fast mode has its own rate limit: answer at standard speed instead of failing.
+                return $this->call($model, $effort, $maxTokens, $system, $user, $schema, $thinking, false);
+            }
+            Log::warning('Dhyana Mitra: model busy: '.$e->getMessage());
+            throw new LlmUnavailable('busy', 0, $e);
+        } catch (APIConnectionException $e) {
             Log::warning('Dhyana Mitra: model busy: '.$e->getMessage());
             throw new LlmUnavailable('busy', 0, $e);
         } catch (APIStatusException $e) {
+            if ($fast) {
+                Log::warning('Dhyana Mitra: fast mode refused, answering at standard speed: '.$e->getMessage());
+
+                return $this->call($model, $effort, $maxTokens, $system, $user, $schema, $thinking, false);
+            }
             Log::error('Dhyana Mitra: model error: '.$e->getMessage());
             throw new LlmUnavailable('error', 0, $e);
         }
