@@ -13,7 +13,7 @@ class Retriever
 {
     private const MAX_CANDIDATES = 800;
 
-    private const MAX_KEYWORDS = 18;
+    private const MAX_KEYWORDS = 26;
 
     /**
      * @param  list<string>  $keywords  words in English and in the talks' own scripts (Telugu, Kannada…)
@@ -26,19 +26,41 @@ class Retriever
             return [];
         }
 
-        $candidates = MitraChunk::query()
-            ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')
-            ->where('v.included', true)
-            ->where(function ($q) use ($kws) {
-                foreach ($kws as $kw) {
+        // How many passages each word appears in: a rare word ("ghee", "ಗ್ರಹಣ") says far more than a common one
+        // ("mind", "energy"). Candidates come from the rarest words first, so common words cannot crowd them out.
+        $base = fn () => MitraChunk::query()->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true);
+        $total = max(1, $base()->count());
+        $df = [];
+        foreach ($kws as $kw) {
+            $df[$kw] = $base()->where('mitra_chunks.search_text', 'like', '%'.$kw.'%')->count();
+        }
+        $df = array_filter($df);
+        if ($df === []) {
+            return [];
+        }
+        asort($df);
+        $pick = [];
+        $sum = 0;
+        foreach ($df as $kw => $n) {
+            if ($pick !== [] && $sum + $n > self::MAX_CANDIDATES) {
+                break;
+            }
+            $pick[] = $kw;
+            $sum += $n;
+        }
+        $idf = array_map(fn (int $n) => log(1 + $total / $n) ** 2, $df);
+
+        $candidates = $base()
+            ->where(function ($q) use ($pick) {
+                foreach ($pick as $kw) {
                     $q->orWhere('mitra_chunks.search_text', 'like', '%'.$kw.'%');
                 }
             })
             ->select('mitra_chunks.*')
-            ->limit(self::MAX_CANDIDATES)
+            ->limit(self::MAX_CANDIDATES * 2)
             ->get();
 
-        $scored = $candidates->map(fn (MitraChunk $c) => ['chunk' => $c, 'score' => self::score($c, $kws)])
+        $scored = $candidates->map(fn (MitraChunk $c) => ['chunk' => $c, 'score' => self::score($c, $idf)])
             ->filter(fn ($r) => $r['score'] > 0)
             ->sortByDesc('score')
             ->values();
@@ -72,27 +94,43 @@ class Retriever
 
     private const STOP = ['the', 'and', 'for', 'with', 'what', 'why', 'how', 'does', 'this', 'that', 'can', 'are', 'you', 'during', 'when', 'from', 'have', 'has', 'into', 'about', 'meditation', 'meditate', 'meditating', 'sir', 'ధ్యానం', 'ధ్యానంలో', 'ಧ್ಯಾನ', 'ಧ್ಯಾನದಲ್ಲಿ'];
 
-    private static function score(MitraChunk $c, array $kws): float
+    /** @param  array<string, float>  $idf  keyword => weight (rarer words weigh more) */
+    private static function score(MitraChunk $c, array $idf): float
     {
         $hay = $c->search_text;
         $q = mb_strtolower((string) $c->question);
         $score = 0.0;
-        foreach ($kws as $kw) {
-            $n = min(3, mb_substr_count($hay, $kw));
+        $hits = 0;
+        foreach ($idf as $kw => $w) {
+            $n = min(3, self::count($hay, $kw));
             if ($n === 0) {
                 continue;
             }
-            $w = log(1 + mb_strlen($kw)); // longer, rarer words count more
+            $hits++;
             $score += $w * (1 + 0.35 * ($n - 1));
             if ($q !== '' && str_contains($q, $kw)) {
                 $score += $w; // the team's own question wording matched
             }
         }
+        $score *= 1 + 0.1 * max(0, $hits - 1); // passages that match several of the asker's ideas rank higher
         if ($c->source === 'qa') {
             $score *= 1.4; // curated by the team
         }
 
         return $score;
+    }
+
+    /**
+     * English words must match whole words ("sin" is not in "using"; "fat" is not in "father"), allowing a
+     * plural or -ing ending. Words in Indian scripts match as a prefix of a word, since their endings vary.
+     */
+    private static function count(string $hay, string $kw): int
+    {
+        if (preg_match('/^[a-z0-9 ]+$/', $kw)) {
+            return preg_match_all('/\\b'.preg_quote($kw, '/').'(s|es|ing|ed)?\\b/u', $hay);
+        }
+
+        return preg_match_all('/(?<![\\p{L}\\p{M}])'.preg_quote($kw, '/').'/u', $hay);
     }
 
     /**
