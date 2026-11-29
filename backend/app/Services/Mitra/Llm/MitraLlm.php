@@ -29,4 +29,14 @@ interface MitraLlm
      * @return array{match: ?int, usage: array{model: string, in: int, out: int}} match = index into $candidates
      */
     public function sameQuestion(string $question, array $candidates): array;
+
+    /**
+     * The automatic checker: does the answer say what the passages say, and give Sir's main point for this question?
+     *
+     * @param  array  $u  question (as asked) and question_en
+     * @param  list<array{start: int, end: int, text: string, title: string, lang: string, code: string}>  $passages
+     * @param  array{summary_en: ?string, summary_native: ?string}  $answer
+     * @return array{verdict: string, main_point: string, why: string, usage: array{model: string, in: int, out: int}} verdict: good | partial | wrong
+     */
+    public function check(array $u, array $passages, array $answer): array;
 }

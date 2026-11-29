@@ -96,4 +96,19 @@ class FakeLlm implements MitraLlm
 
         return ['match' => null, 'usage' => ['model' => 'fake', 'in' => 0, 'out' => 0]];
     }
+
+    /** Tests: "[partial]" or "[wrong]" in the question decides the first verdict; a second try (with a hint) is good. */
+    public function check(array $u, array $passages, array $answer): array
+    {
+        $q = $u['question'] ?? '';
+        $verdict = ! empty($answer['hinted']) ? 'good' : (str_contains($q, '[wrong]') ? 'wrong' : (str_contains($q, '[partial]') ? 'partial' : 'good'));
+        if (str_contains($q, '[always-wrong]')) {
+            $verdict = 'wrong';
+        }
+        if (str_contains($q, '[always-partial]')) {
+            $verdict = 'partial';
+        }
+
+        return ['verdict' => $verdict, 'main_point' => $verdict === 'good' ? '' : 'Sir says sleep in meditation is natural.', 'why' => 'fake', 'usage' => ['model' => 'fake', 'in' => 0, 'out' => 0]];
+    }
 }

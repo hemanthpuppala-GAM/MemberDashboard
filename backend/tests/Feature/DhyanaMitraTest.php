@@ -253,6 +253,39 @@ class DhyanaMitraTest extends TestCase
         Embeddings::flush();
     }
 
+    public function test_the_automatic_checker_passes_improves_flags_or_hides_each_new_answer(): void
+    {
+        $this->ingest();
+        $codes = [];
+        foreach (['good' => 'dhyanam lo nidra enduku vastundi', 'improved' => '[partial] dhyanam lo nidra enduku vastundi', 'flagged' => '[always-partial] dhyanam lo nidra', 'hidden' => '[always-wrong] dhyanam lo nidra'] as $k => $q) {
+            $codes[$k] = $this->ask($q)->assertCreated()->assertJsonPath('found', true)->json('code');
+        }
+        $this->ask('what is my horoscope for tomorrow'); // not an answer from the talks: nothing to check
+
+        $this->artisan('mitra:check', ['--limit' => 10])->expectsOutputToContain('Checked 4: 1 good, 1 improved, 1 flagged for the team, 1 hidden.')->assertExitCode(0);
+        $get = fn ($k) => MitraAnswer::where('code', $codes[$k])->first();
+        $this->assertSame(['checked', 'good'], [$get('good')->status, $get('good')->check_verdict]);
+        $this->assertSame(['checked', 'improved'], [$get('improved')->status, $get('improved')->check_verdict]);
+        $this->assertGreaterThan(1, $get('improved')->llm_calls); // answered again, then checked again
+        $this->assertSame(['new', 'partial'], [$get('flagged')->status, $get('flagged')->check_verdict]);
+        $this->assertSame(['hidden', 'wrong'], [$get('hidden')->status, $get('hidden')->check_verdict]);
+        $this->assertStringContainsString('Sir says sleep in meditation is natural.', $get('flagged')->check_note);
+
+        // Checked is not "reviewed by the team" on the public card; hidden answers are gone; nothing is checked twice.
+        $this->getJson("/api/v1/mitra/answers/{$codes['good']}")->assertOk()->assertJsonPath('reviewed', false);
+        $this->getJson("/api/v1/mitra/answers/{$codes['hidden']}")->assertNotFound();
+        $this->artisan('mitra:check')->expectsOutputToContain('Checked 0');
+
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $this->getJson('/api/v1/admin/mitra/stats')->assertJsonPath('totals.checked', 2)->assertJsonPath('totals.improved', 1)
+            ->assertJsonPath('totals.flagged', 1)->assertJsonPath('totals.hidden_by_checker', 1);
+        $this->getJson('/api/v1/admin/mitra/answers?check=flagged')->assertJsonPath('total', 1)->assertJsonPath('data.0.code', $codes['flagged'])
+            ->assertJsonPath('data.0.check.verdict', 'partial');
+        // The team still approves: a checked answer can be approved like any other.
+        $id = $get('good')->id;
+        $this->patchJson("/api/v1/admin/mitra/answers/{$id}", ['status' => 'approved'])->assertOk()->assertJsonPath('status', 'approved');
+    }
+
     public function test_send_to_our_team_makes_a_desk_ticket_marked_dhyana_mitra(): void
     {
         $this->ingest();

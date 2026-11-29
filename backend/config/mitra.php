@@ -16,6 +16,13 @@ return [
     'model' => env('MITRA_MODEL', 'claude-opus-5-5'),            // composes the answer from the passages
     'understand_model' => env('MITRA_UNDERSTAND_MODEL', 'claude-haiku-5-5'), // language + search words
     'effort' => env('MITRA_EFFORT', 'medium'),
+    // Automatic checker (mitra:check, every minute in the background): reads each new answer against its passages;
+    // passes become "checked", misses are answered once more with more passages, wrong ones are hidden.
+    'auto_check' => (bool) env('MITRA_AUTO_CHECK', true),
+    'check_model' => env('MITRA_CHECK_MODEL', 'claude-opus-5-5'),
+    'check_effort' => env('MITRA_CHECK_EFFORT', 'low'),
+    'check_batch' => (int) env('MITRA_CHECK_BATCH', 4),        // answers checked per run
+    'retry_passages' => (int) env('MITRA_RETRY_PASSAGES', 12),  // passages for the second try
 
     // Spend guard: at most this many model-answered questions per day (cached repeats are free).
     'daily_cap' => (int) env('MITRA_DAILY_CAP', 400),

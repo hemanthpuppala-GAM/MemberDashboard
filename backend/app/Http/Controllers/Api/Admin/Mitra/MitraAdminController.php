@@ -49,6 +49,10 @@ class MitraAdminController extends Controller
                 'gaps' => $all->clone()->where('found', false)->whereIn('reason', ['not_in_talks', 'unclear'])->count(),
                 'approved' => $all->clone()->where('status', 'approved')->count(),
                 'waiting_review' => $all->clone()->where('found', true)->where('status', 'new')->count(),
+                'checked' => $all->clone()->where('status', 'checked')->count(),
+                'improved' => $all->clone()->where('check_verdict', 'improved')->count(),
+                'flagged' => $all->clone()->where('check_verdict', 'partial')->where('status', 'new')->count(),
+                'hidden_by_checker' => $all->clone()->where('check_verdict', 'wrong')->count(),
                 'today' => (int) MitraAnswer::where('updated_at', '>=', $today)->sum('asks'),
                 'this_week' => (int) MitraAnswer::where('updated_at', '>=', $week)->sum('asks'),
                 'up' => (int) $all->clone()->sum('up'),
@@ -90,6 +94,11 @@ class MitraAdminController extends Controller
         }
         if ($request->filled('lang')) {
             $q->where('lang', $request->query('lang'));
+        }
+        if ($request->query('check') === 'flagged') {
+            $q->where('check_verdict', 'partial')->where('status', 'new'); // the checker could not fix it: a person should look
+        } elseif ($request->query('check') === 'hidden') {
+            $q->where('check_verdict', 'wrong');
         }
         if ($request->filled('q')) {
             $s = '%'.str_replace(['%', '_'], '', (string) $request->query('q')).'%';
@@ -196,6 +205,7 @@ class MitraAdminController extends Controller
             'flags' => $a->flags ?? [], 'status' => $a->status, 'asks' => $a->asks, 'up' => $a->up, 'down' => $a->down, 'shares' => $a->shares()->count(),
             'clip' => $a->clip_video ? ['video' => $a->clip_video, 'start' => $a->clip_start, 'end' => $a->clip_end, 'title' => $a->clip_title, 'url' => "https://www.youtube.com/watch?v={$a->clip_video}&t={$a->clip_start}s"] : null,
             'summary_en' => $a->summary_en, 'ticket' => $a->ticket_id ? $a->ticket?->ref : null, 'created_at' => $a->created_at?->toIso8601String(),
+            'check' => $a->checked_at ? ['verdict' => $a->check_verdict, 'note' => $a->check_note, 'at' => $a->checked_at->toIso8601String()] : null,
             'aliases' => $a->aliases()->whereNull('rejected_at')->orderByDesc('asks')->limit(20)->get()->map(fn (MitraAnswerAlias $x) => ['id' => $x->id, 'question' => $x->question, 'asks' => $x->asks, 'similarity' => $x->similarity])->values(),
         ];
         if ($full) {

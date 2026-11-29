@@ -30,6 +30,19 @@ class Mitra
         return (bool) config('mitra.enabled') && (config('mitra.llm') === 'fake' || ClaudeLlm::configured());
     }
 
+    /** Milliseconds per step of the last ask (sent as a Server-Timing header, for measuring speed). */
+    public static array $timings = [];
+
+    private static function timed(string $step, callable $fn): mixed
+    {
+        $t = microtime(true);
+        try {
+            return $fn();
+        } finally {
+            self::$timings[$step] = (int) round((microtime(true) - $t) * 1000) + (self::$timings[$step] ?? 0);
+        }
+    }
+
     public static function llm(): MitraLlm
     {
         return config('mitra.llm') === 'fake' ? new FakeLlm : new ClaudeLlm;
@@ -77,8 +90,9 @@ class Mitra
         }
 
         // Asked before in other words? Reuse that answer (meaning match, confirmed by a quick model check).
-        $vector = Embeddings::question($text);
-        if ($vector !== null && ($reused = self::reuseByMeaning($text, $norm, $lang, $script, $vector))) {
+        self::$timings = [];
+        $vector = self::timed('embed', fn () => Embeddings::question($text));
+        if ($vector !== null && ($reused = self::timed('reuse', fn () => self::reuseByMeaning($text, $norm, $lang, $script, $vector)))) {
             return $reused;
         }
 
@@ -87,7 +101,7 @@ class Mitra
         }
 
         $llm = self::llm();
-        $u = $llm->understand($text, $choice ? Language::name($lang).($script === 'latin' ? ' (English letters)' : '') : null);
+        $u = self::timed('understand', fn () => $llm->understand($text, $choice ? Language::name($lang).($script === 'latin' ? ' (English letters)' : '') : null));
         // The asker's own choice wins; otherwise trust the model, then the script we saw.
         if (! $choice) {
             $lang = in_array($u['lang'], Language::LANGS, true) ? $u['lang'] : $lang;
@@ -115,14 +129,25 @@ class Mitra
             return MitraAnswer::create($base + ['found' => false, 'reason' => 'offtopic', 'flags' => ['health' => false, 'personal' => false, 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut]);
         }
 
+        return MitraAnswer::create(self::compose($llm, $u, $text, $vector, $base, $calls, $usageIn, $usageOut));
+    }
+
+    /**
+     * Retrieve passages and compose the answer: the row to store. Also used by the automatic checker to answer
+     * again with more passages and the checker's note ($hint) when the first answer missed Sir's main point.
+     */
+    public static function compose(MitraLlm $llm, array $u, string $text, ?string $vector, array $base, int $calls, int $usageIn, int $usageOut, ?int $limit = null, ?string $hint = null): array
+    {
+        $limit ??= (int) config('mitra.passages', 8);
+        $script = $u['script'];
         $keywords = array_merge($u['keywords'], preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: []);
-        $passages = Retriever::search($keywords, (int) config('mitra.passages', 8), $text, $vector, $u['question_en']);
+        $passages = self::timed('search', fn () => Retriever::search($keywords, $limit, $text, $vector, $u['question_en']));
         if ($passages === []) {
-            return MitraAnswer::create($base + ['found' => false, 'reason' => 'not_in_talks', 'category' => $u['intent'] === 'health' ? 'health' : null, 'flags' => ['health' => $u['intent'] === 'health', 'personal' => $u['intent'] === 'personal', 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut]);
+            return $base + ['found' => false, 'reason' => 'not_in_talks', 'category' => $u['intent'] === 'health' ? 'health' : null, 'flags' => ['health' => $u['intent'] === 'health', 'personal' => $u['intent'] === 'personal', 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut];
         }
 
         $forModel = array_map(fn ($p) => ['start' => $p['start'], 'end' => $p['end'], 'text' => $p['text'], 'title' => $p['chunk']->video->title, 'lang' => $p['chunk']->video->language, 'kind' => $p['chunk']->source, 'code' => $p['chunk']->code], $passages);
-        $a = $llm->answer($u, $forModel);
+        $a = self::timed('answer', fn () => $llm->answer($u + ['hint' => $hint], $forModel));
         $calls++;
         $usageIn += $a['usage']['in'];
         $usageOut += $a['usage']['out'];
@@ -161,11 +186,11 @@ class Mitra
             $row['reason'] = 'unclear';
         }
 
-        return MitraAnswer::create($row);
+        return $row;
     }
 
     /** When meaning search went on (null while it is off): unapproved answers from before it are not reused. */
-    private static function meaningSince(): ?Carbon
+    public static function meaningSince(): ?Carbon
     {
         $st = Embeddings::status();
 
@@ -185,7 +210,7 @@ class Mitra
         $since = self::meaningSince();
         $pool = [];
         MitraAnswer::query()->whereNotIn('id', $rejected)->where('found', true)
-            ->when($since, fn ($q) => $q->where(fn ($w) => $w->where('status', 'approved')->orWhere('created_at', '>=', $since)))->where('status', '!=', 'hidden')->where('lang', $lang)->where('script', $script)
+            ->when($since, fn ($q) => $q->where(fn ($w) => $w->whereIn('status', ['approved', 'checked'])->orWhere('created_at', '>=', $since)))->where('status', '!=', 'hidden')->where('lang', $lang)->where('script', $script)
             ->whereNotNull('q_vector')->select(['id', 'question', 'question_en', 'q_vector', 'status'])
             ->chunkById(500, function ($rows) use (&$pool, $vector) {
                 foreach ($rows as $r) {
@@ -193,7 +218,7 @@ class Mitra
                     $sim = Embeddings::similarity($vector, $v);
                     if ($sim >= self::REUSE_FLOOR) {
                         // An answer the team approved wins a near tie.
-                        $pool[] = ['id' => $r->id, 'question' => $r->question, 'question_en' => $r->question_en, 'similarity' => round($sim, 4), 'rank' => $sim + ($r->status === 'approved' ? 0.02 : 0)];
+                        $pool[] = ['id' => $r->id, 'question' => $r->question, 'question_en' => $r->question_en, 'similarity' => round($sim, 4), 'rank' => $sim + ($r->status === 'approved' ? 0.02 : ($r->status === 'checked' ? 0.01 : 0))];
                     }
                 }
             });

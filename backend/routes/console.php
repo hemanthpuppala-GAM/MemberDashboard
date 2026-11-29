@@ -38,6 +38,17 @@ Artisan::command('mitra:embed {--budget=600 : Stop after this many seconds (run 
     return 0;
 })->purpose("Build Dhyana Mitra's meaning-search index (Gemini embeddings)");
 
+// Dhyana Mitra's automatic checker: reads each new answer against its passages in the background (see AnswerChecker).
+Schedule::command('mitra:check')->everyMinute()->withoutOverlapping(10)
+    ->when(fn () => (bool) config('mitra.auto_check') && config('mitra.llm') !== 'fake');
+
+Artisan::command('mitra:check {--limit= : Answers to check this run}', function () {
+    $r = \App\Services\Mitra\AnswerChecker::run($this->option('limit') !== null ? (int) $this->option('limit') : null);
+    $this->info("Checked {$r['checked']}: {$r['good']} good, {$r['improved']} improved, {$r['partial']} flagged for the team, {$r['wrong']} hidden.");
+
+    return 0;
+})->purpose("Check Dhyana Mitra's new answers against Sir's passages (runs every minute)");
+
 // Send queued emails (bulk replies from the support desk) — shared hosting has no long-running worker.
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
 
