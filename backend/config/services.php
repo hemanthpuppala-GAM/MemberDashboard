@@ -101,6 +101,14 @@ return [
         'stt_model' => env('ELEVENLABS_STT_MODEL', 'scribe_v1'),
     ],
 
+    // Google Gemini embeddings: Dhyana Mitra's meaning search (finds Sir's passage by meaning, across languages).
+    // Key can also be set in Admin → Settings → Advanced. Without one, Mitra uses word search only.
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
+        'embed_model' => env('GEMINI_EMBED_MODEL', 'gemini-embedding-001'),
+        'embed_dims' => (int) env('GEMINI_EMBED_DIMS', 768),
+    ],
+
     // The YouTube channel whose Shorts can be picked as video testimonials (Admin → Testimonials →
     // Import from YouTube). Public RSS feeds only — no API key. Set the id to skip looking it up.
     'youtube' => [

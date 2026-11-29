@@ -21,6 +21,7 @@ return [
     'daily_cap' => (int) env('MITRA_DAILY_CAP', 400),
     // Passages shown to the model per question.
     'passages' => (int) env('MITRA_PASSAGES', 8),
+    'index_dir' => env('MITRA_INDEX_DIR'),                        // meaning-search index (default storage/app/mitra)
 
     'languages' => ['en', 'te', 'ta', 'kn', 'hi'],
     'teacher' => env('MITRA_TEACHER', 'Dr. HariKrishna'),

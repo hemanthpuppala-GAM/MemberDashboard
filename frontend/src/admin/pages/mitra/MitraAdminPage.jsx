@@ -58,6 +58,23 @@ export default function MitraAdminPage() {
   );
 }
 
+function MeaningSearch({ status, passages }) {
+  if (!status) return null;
+  const pct = passages ? Math.min(100, Math.round((status.passages / passages) * 100)) : 0;
+  const text = !status.key
+    ? "Off. Add a Gemini API key in Settings → Advanced, and Mitra will find Sir's passages by meaning, across languages, not only by matching words."
+    : status.ready
+      ? `On. ${status.passages} of ${passages} passages indexed${status.built_at ? `, last built ${new Date(status.built_at).toLocaleString()}` : ""}. New talks are indexed within a few minutes of being added.`
+      : "Key saved. Indexing the talks now; this takes a few minutes, and word search answers meanwhile.";
+  return (
+    <div className="rounded-xl border border-[var(--a-border)] bg-[var(--a-bg-surface)] px-4 py-3 text-[13.5px]">
+      <span className="font-semibold text-[var(--a-text)]">Meaning search: </span>
+      <span className="text-[var(--a-text-muted)]">{text}</span>
+      {status.key && status.ready && pct < 100 && <span className="text-[var(--a-text-muted)]"> ({pct}%)</span>}
+    </div>
+  );
+}
+
 function Overview({ stats, onOpen }) {
   if (!stats) return <p className="text-[13.5px] text-[var(--a-text-muted)]">Loading…</p>;
   const t = stats.totals;
@@ -74,6 +91,7 @@ function Overview({ stats, onOpen }) {
         <StatCard icon={Film} label={`Talks searched · ${stats.library.passages} passages, ${stats.library.qa_rows} Q&A rows`} value={`${stats.library.included}/${stats.library.videos}`} />
         <StatCard icon={BarChart3} label="Model tokens (in + out)" value={`${Math.round((t.tokens_in + t.tokens_out) / 1000)}k`} />
       </div>
+      <MeaningSearch status={stats.library.meaning_search} passages={stats.library.passages} />
       <ModelTest />
       <Card title="Last 14 days" description="Questions asked each day, and how many were answered from the talks.">
         <div className="h-56">

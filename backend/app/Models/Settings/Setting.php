@@ -58,10 +58,19 @@ class Setting extends Model
         'advanced.elevenlabs_api_key' => '',
         'advanced.elevenlabs_voice_id' => '',
         'advanced.elevenlabs_voice_is_sir' => 'false',
+        // Google Gemini API key (write-only): Dhyana Mitra's meaning search. Blank = word search only.
+        'advanced.gemini_api_key' => '',
     ];
 
     /** Never returned by GET /admin/settings — write-only. */
-    public const WRITE_ONLY_KEYS = ['email.smtp_password', 'advanced.elevenlabs_api_key'];
+    public const WRITE_ONLY_KEYS = ['email.smtp_password', 'advanced.elevenlabs_api_key', 'advanced.gemini_api_key'];
+
+    public static function geminiKey(): ?string
+    {
+        $k = trim(static::value('advanced.gemini_api_key')) ?: trim((string) config('services.gemini.key'));
+
+        return $k !== '' ? $k : null;
+    }
 
     public static function elevenLabsKey(): ?string
     {

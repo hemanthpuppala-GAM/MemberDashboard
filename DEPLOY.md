@@ -183,3 +183,6 @@ Staging URL prefix: `https://goldenagewisdom.org/staging/goldenage`
 | Public page content | Admin → CMS → Pages (no code) |
 | Member dashboard | `frontend/src/user/` |
 | API routes | `backend/routes/api.php` |
+
+### Dhyana Mitra meaning search (optional, recommended)
+Paste a Google Gemini API key (Google AI Studio → Get API key) in **Admin → Settings → Advanced → Gemini API key**, or set `GEMINI_API_KEY` in `.env`. The scheduler then indexes every passage within about 15 minutes (`mitra:embed` runs every 5 minutes, resumes where it stopped) and re-indexes only changed passages after each library update. To index at once from the cPanel terminal: `php artisan mitra:embed`. Without a key Mitra uses word search only.

@@ -12,9 +12,11 @@ use App\Models\Mitra\MitraVideo;
 use App\Models\People\Member;
 use App\Models\Settings\Setting;
 use App\Models\Support\Ticket;
+use App\Services\Mitra\Embeddings;
 use App\Services\Mitra\Speech;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
@@ -142,6 +144,66 @@ class DhyanaMitraTest extends TestCase
         $again = $this->ask('నా అనుభవం గురించి చెప్పండి')->assertCreated();
         $this->assertNotSame($first, $again->json('code'));
         $this->assertSame($offtopic, $this->ask('what is my horoscope for tomorrow')->json('code'), 'off-topic answers stay as they were');
+    }
+
+    /** A stand-in for Gemini embeddings: "fear", "dread" and భయం point the same way; so do sleep words. */
+    private function fakeEmbeddings(): void
+    {
+        Http::fake(['generativelanguage.googleapis.com/*' => function ($request) {
+            $vectors = array_map(function ($r) {
+                $t = mb_strtolower($r['content']['parts'][0]['text']);
+                $has = fn (array $ws) => array_reduce($ws, fn ($c, $w) => $c || str_contains($t, $w), false);
+
+                return ['values' => [$has(['sleep', 'asleep', 'నిద్ర']) ? 1 : 0, $has(['fear', 'dread', 'భయం']) ? 1 : 0, 0, 0, 0, 0, 0, 0.2]];
+            }, $request['requests']);
+
+            return Http::response(['embeddings' => $vectors]);
+        }]);
+    }
+
+    public function test_meaning_search_finds_sirs_passage_when_no_word_matches(): void
+    {
+        $dir = sys_get_temp_dir().'/mitra-index-'.uniqid();
+        config(['services.gemini.embed_dims' => 8, 'mitra.index_dir' => $dir]);
+        Embeddings::flush();
+        $this->ingest();
+        $q = 'When will this dread go away for good?';
+
+        // Without a Gemini key: word search only, and no word of the question is in the talks.
+        $this->ask($q)->assertCreated()->assertJsonPath('found', false)->assertJsonPath('reason', 'not_in_talks');
+        $this->artisan('mitra:embed')->expectsOutputToContain('meaning search is off')->assertExitCode(0);
+        $this->travel(1)->minutes();
+
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $this->putJson('/api/v1/admin/settings', ['settings' => ['advanced' => ['geminiApiKey' => 'gm-secret']]])->assertOk()
+            ->assertJsonMissingPath('advanced.geminiApiKey'); // write-only
+        $this->getJson('/api/v1/admin/mitra/stats')->assertJsonPath('library.meaning_search.key', true)->assertJsonPath('library.meaning_search.ready', false);
+        $this->fakeEmbeddings();
+
+        $this->artisan('mitra:embed')->expectsOutputToContain('index rebuilt')->assertExitCode(0);
+        $passages = MitraChunk::count();
+        $this->assertSame($passages, DB::table('mitra_embeddings')->count());
+        Http::assertSent(fn ($r) => $r->hasHeader('x-goog-api-key', 'gm-secret') && str_contains($r->url(), 'gemini-embedding-001:batchEmbedContents'));
+        $this->getJson('/api/v1/admin/mitra/stats')->assertJsonPath('library.meaning_search.ready', true)->assertJsonPath('library.meaning_search.passages', $passages);
+
+        // Running again embeds nothing; re-ingesting reuses every vector (the texts did not change).
+        $this->artisan('mitra:embed')->expectsOutputToContain('newly embedded: 0')->doesntExpectOutputToContain('index rebuilt');
+        $this->ingest();
+        $this->artisan('mitra:embed')->expectsOutputToContain('newly embedded: 0');
+
+        // The library changed since that "not found" (re-ingest), so the question is asked again.
+        $this->app['auth']->forgetGuards();
+        $found = $this->ask($q)->assertCreated()->assertJsonPath('found', true)->assertJsonPath('clip.video', 'TESTVID0001');
+        $this->assertMatchesRegularExpression('/భయం|[Ff]ear/u', (string) $found->json('summary'));
+        Http::assertSent(fn ($r) => ($r['requests'][0]['taskType'] ?? null) === 'RETRIEVAL_QUERY');
+
+        // A Gemini outage falls back to word search instead of failing the question.
+        Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['error' => 'down'], 503)]);
+        $this->ask('dhyanam lo nidra enduku vastundi')->assertCreated()->assertJsonPath('found', true);
+
+        array_map('unlink', glob("{$dir}/*") ?: []);
+        @rmdir($dir);
+        Embeddings::flush();
     }
 
     public function test_send_to_our_team_makes_a_desk_ticket_marked_dhyana_mitra(): void

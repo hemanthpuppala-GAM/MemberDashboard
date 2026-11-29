@@ -8,6 +8,7 @@ use App\Models\Mitra\MitraChunk;
 use App\Models\Mitra\MitraShare;
 use App\Models\Mitra\MitraVideo;
 use App\Models\Reports\ActivityLog;
+use App\Services\Mitra\Embeddings;
 use App\Services\Mitra\Llm\LlmUnavailable;
 use App\Services\Mitra\Mitra;
 use App\Services\Mitra\Speech;
@@ -66,6 +67,7 @@ class MitraAdminController extends Controller
                 'included' => MitraVideo::where('included', true)->count(),
                 'passages' => MitraChunk::count(),
                 'qa_rows' => MitraChunk::where('source', 'qa')->count(),
+                'meaning_search' => Embeddings::status(),
             ],
             'top' => MitraAnswer::where('found', true)->where('status', '!=', 'hidden')->orderByDesc('asks')->limit(8)->get()->map(fn ($a) => $this->row($a))->values(),
             'gaps_recent' => MitraAnswer::where('found', false)->whereIn('reason', ['not_in_talks', 'unclear'])->where('status', '!=', 'hidden')->orderByDesc('id')->limit(12)->get()->map(fn ($a) => $this->row($a))->values(),
