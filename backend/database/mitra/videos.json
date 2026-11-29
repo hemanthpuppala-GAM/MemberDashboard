@@ -1,10 +1,75 @@
 {
   "_comment": "The team's say on each video (overrides the title-based guess). type: teaching | practice | experience | event | other. included: searched for answers. Re-run `php artisan mitra:ingest` after editing.",
-  "oEHlb6PaSGg": { "type": "event", "speaker": "mixed", "included": false, "notes": "Vasavi Brindavanam gathering: several speakers." },
-  "vj2AGEghppo": { "type": "other", "speaker": "unknown", "included": false },
-  "jGTIC71VXsM": { "type": "teaching", "included": false, "notes": "1-minute clip; too short to answer from." },
-  "SDzvAwYr_8U": { "type": "practice", "speaker": "sir", "included": false },
-  "gCevlITx6so": { "type": "practice", "speaker": "sir", "included": false },
-  "l98gmPK-2bg": { "type": "practice", "speaker": "sir", "included": false },
-  "jSMDZ2ParOA": { "type": "practice", "speaker": "sir", "included": false }
+  "oEHlb6PaSGg": {
+    "type": "event",
+    "speaker": "mixed",
+    "included": false,
+    "notes": "Vasavi Brindavanam gathering: several speakers."
+  },
+  "vj2AGEghppo": {
+    "type": "other",
+    "speaker": "unknown",
+    "included": false
+  },
+  "jGTIC71VXsM": {
+    "type": "teaching",
+    "included": false,
+    "notes": "1-minute clip; too short to answer from."
+  },
+  "SDzvAwYr_8U": {
+    "type": "practice",
+    "speaker": "sir",
+    "included": false
+  },
+  "gCevlITx6so": {
+    "type": "practice",
+    "speaker": "sir",
+    "included": false
+  },
+  "l98gmPK-2bg": {
+    "type": "practice",
+    "speaker": "sir",
+    "included": false
+  },
+  "jSMDZ2ParOA": {
+    "type": "practice",
+    "speaker": "sir",
+    "included": false
+  },
+  "d9r8Ou7J3Ks": {
+    "type": "teaching",
+    "speaker": "other",
+    "included": false,
+    "notes": "Master Sreedhar, not Sir (What is Anxiety?). Switch on in Admin → Talks to answer from it."
+  },
+  "Jn1FtqdlVHQ": {
+    "type": "teaching",
+    "speaker": "other",
+    "included": false,
+    "notes": "Master Sreedhar, not Sir (4 Ways To Eliminate Anxiety)."
+  },
+  "vwocvwZWDWw": {
+    "type": "practice",
+    "speaker": "other",
+    "included": false,
+    "notes": "Master Sreedhar's inner child healing session."
+  },
+  "x0OBtuGL_DI": {
+    "type": "experience",
+    "speaker": "mixed",
+    "included": false,
+    "notes": "Bhanu Rekha's kundalini experience, with Sir's comments."
+  },
+  "GTVNJ3K-z1s": {
+    "type": "experience",
+    "speaker": "mixed",
+    "included": false,
+    "notes": "Saritha's kundalini experience, with Sir's comments."
+  },
+  "Dhnh8jxNmqw": {
+    "type": "teaching",
+    "speaker": "sir",
+    "included": true,
+    "notes": "Sir's own spiritual journey, told by him."
+  }
 }
