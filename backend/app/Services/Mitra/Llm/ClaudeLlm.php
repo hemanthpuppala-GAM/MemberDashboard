@@ -119,6 +119,10 @@ class ClaudeLlm implements MitraLlm
         SYS;
 
         $lines = ["Question (as asked): {$u['question']}", "Question in English: {$u['question_en']}", '', 'Passages:'];
+        if (! empty($u['hint'])) {
+            // Second try after the checker: what an earlier answer left out. Still only what the passages say.
+            array_splice($lines, 2, 0, ["A reviewer found that an earlier answer missed Sir's main point. The reviewer's note (check it against the passages; use only what they say): {$u['hint']}"]);
+        }
         foreach ($passages as $i => $p) {
             $lines[] = sprintf('[%d] "%s" · spoken in %s · %s–%s%s', $i, $p['title'], Language::name($p['lang']), self::hms($p['start']), self::hms($p['end']), ($p['kind'] ?? '') === 'qa' ? ' · the team\'s English notes on this part of the talk' : ' · auto-captions');
             $lines[] = $p['text'];
@@ -171,6 +175,47 @@ class ClaudeLlm implements MitraLlm
         $n = (int) ($json['data']['same_as'] ?? 0);
 
         return ['match' => $n >= 1 && $n <= count($candidates) ? $n - 1 : null, 'usage' => $json['usage']];
+    }
+
+    public function check(array $u, array $passages, array $answer): array
+    {
+        $schema = [
+            'type' => 'object',
+            'properties' => [
+                'verdict' => ['type' => 'string', 'enum' => ['good', 'partial', 'wrong']],
+                'main_point' => ['type' => 'string'],
+                'why' => ['type' => 'string'],
+            ],
+            'required' => ['verdict', 'main_point', 'why'],
+            'additionalProperties' => false,
+        ];
+        $system = <<<'SYS'
+        You check answers written by Dhyana Mitra, which must answer a meditation question ONLY from the given passages of Dr. HariKrishna's ("Sir's") talks (transcripts in Telugu, Kannada or English, or the team's English notes).
+
+        Read the question, the passages and the answer. Verdict:
+        - good: every statement in the answer is supported by the passages, and it gives the main point Sir makes in the passages about THIS question.
+        - partial: supported by the passages, but it misses or buries the main point Sir makes there, or answers only part of the question.
+        - wrong: it says something the passages do not support or contradicts them, puts words in Sir's mouth, or answers a different question.
+        Judge only against these passages. Small wording differences and summarising are fine.
+
+        main_point: when the verdict is not good, what Sir's passages actually say in answer to the question, in 1-2 plain English sentences (empty if the passages do not answer it). why: a few words.
+        SYS;
+        $lines = ["Question: {$u['question']}".(($u['question_en'] ?? '') !== '' ? " (in English: {$u['question_en']})" : ''), '', 'Passages:'];
+        foreach ($passages as $i => $p) {
+            $lines[] = sprintf('[%d] "%s" %s–%s', $i, $p['title'], self::hms($p['start']), self::hms($p['end']));
+            $lines[] = $p['text'];
+            $lines[] = '';
+        }
+        $lines[] = 'Answer (English): '.($answer['summary_en'] ?? '');
+        $json = $this->call((string) config('mitra.check_model'), (string) config('mitra.check_effort', 'low'), 1500, $system, implode("\n", $lines), $schema);
+        $out = $json['data'];
+
+        return [
+            'verdict' => in_array($out['verdict'] ?? '', ['good', 'partial', 'wrong'], true) ? $out['verdict'] : 'partial',
+            'main_point' => trim((string) ($out['main_point'] ?? '')),
+            'why' => mb_substr(trim((string) ($out['why'] ?? '')), 0, 200),
+            'usage' => $json['usage'],
+        ];
     }
 
     /** @return array{data: array, usage: array{model: string, in: int, out: int}} */

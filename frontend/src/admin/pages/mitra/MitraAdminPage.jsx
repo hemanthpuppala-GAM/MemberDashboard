@@ -19,7 +19,8 @@ const TABS = [
 ];
 const LANG = { en: "English", te: "Telugu", ta: "Tamil", kn: "Kannada", hi: "Hindi" };
 const REASON = { answered: "Answered", not_in_talks: "Not in the talks", offtopic: "Off topic", crisis: "Crisis", unclear: "Unclear", cap: "Daily cap" };
-const STATUS_TONE = { new: "neutral", approved: "success", hidden: "danger" };
+const STATUS_TONE = { new: "neutral", checked: "info", approved: "success", hidden: "danger" };
+const CHECK = { good: "Passed the checker", improved: "Improved by the checker (answered again with more passages)", partial: "Flagged by the checker: misses Sir's main point", wrong: "Hidden by the checker: not supported by the passages" };
 const input = "w-full rounded-lg border border-[var(--a-border)] bg-[var(--a-bg-surface)] px-3 py-2 text-[13.5px] text-[var(--a-text-primary)]";
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
@@ -84,7 +85,7 @@ function Overview({ stats, onOpen }) {
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard icon={MessageSquareText} label={`Questions asked · ${t.distinct} distinct${t.reused ? ` · ${t.reused} reused by meaning` : ""}`} value={t.questions} spark={stats.days.map((d) => d.asked)} />
         <StatCard icon={Sparkles} label={`Answered from the talks · ${rate}%`} value={t.answered} spark={stats.days.map((d) => d.answered)} />
-        <StatCard icon={CheckCircle2} label={`Approved · ${t.waiting_review} waiting for review`} value={t.approved} />
+        <StatCard icon={CheckCircle2} label={`Approved by the team · ${t.checked} checked automatically (${t.improved} improved) · ${t.flagged} flagged · ${t.hidden_by_checker} hidden`} value={t.approved} />
         <StatCard icon={HelpCircle} label="Gaps (not in the talks yet)" value={t.gaps} />
         <StatCard icon={Share2} label={`Pass-it-on links · opened ${t.share_opens} times · longest chain ${t.longest_chain}`} value={t.shares} />
         <StatCard icon={ThumbsUp} label={`Helpful 👍 · ${t.down} not helpful`} value={t.up} />
@@ -203,7 +204,7 @@ function RowList({ rows, onOpen, empty }) {
 }
 
 function Answers({ onOpen }) {
-  const [filters, setFilters] = useState({ status: "", found: "", lang: "", q: "" });
+  const [filters, setFilters] = useState({ status: "", found: "", lang: "", check: "", q: "" });
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const params = useMemo(() => ({ ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)), page }), [filters, page]);
@@ -225,9 +226,15 @@ function Answers({ onOpen }) {
         </select>
         <select className={`${input} w-auto`} value={filters.status} onChange={set("status")}>
           <option value="">Any status</option>
-          <option value="new">New (waiting for review)</option>
-          <option value="approved">Approved</option>
+          <option value="new">New</option>
+          <option value="checked">Checked automatically</option>
+          <option value="approved">Approved by the team</option>
           <option value="hidden">Hidden</option>
+        </select>
+        <select className={`${input} w-auto`} value={filters.check} onChange={set("check")}>
+          <option value="">Any check result</option>
+          <option value="flagged">Flagged for the team</option>
+          <option value="hidden">Hidden by the checker</option>
         </select>
         <select className={`${input} w-auto`} value={filters.lang} onChange={set("lang")}>
           <option value="">Any language</option>
@@ -354,6 +361,11 @@ function AnswerDrawer({ row, onClose, onSaved }) {
             <div className="text-[var(--a-text-primary)]">{a.question}</div>
             {a.question_en && <div className="text-[var(--a-text-muted)]">{a.question_en}</div>}
           </div>
+          {a.check && (
+            <p className={`rounded-lg px-3 py-2 text-[12.5px] ${a.check.verdict === "partial" || a.check.verdict === "wrong" ? "bg-[var(--a-warning-soft,#fff4e0)] text-[var(--a-text-primary)]" : "bg-[var(--a-bg-surface-2)] text-[var(--a-text-muted)]"}`}>
+              <strong>{CHECK[a.check.verdict] || a.check.verdict}.</strong> {a.check.note}
+            </p>
+          )}
           {a.aliases?.length > 0 && (
             <div>
               <div className="text-[11.5px] uppercase tracking-wide text-[var(--a-text-muted)]">Also asked as (this answer was reused)</div>

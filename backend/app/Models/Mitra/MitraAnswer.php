@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 /** An answer Dhyana Mitra gave (or couldn't give). Same question + language is served again from here. */
 class MitraAnswer extends Model
 {
-    public const STATUSES = ['new', 'approved', 'hidden'];
+    public const STATUSES = ['new', 'checked', 'approved', 'hidden']; // checked = passed the automatic checker
 
     public const CATEGORIES = ['wisdom', 'practice', 'experience', 'health', 'personal'];
 
@@ -21,7 +21,7 @@ class MitraAnswer extends Model
     protected $fillable = [
         'code', 'question', 'question_norm', 'question_native', 'question_en', 'lang', 'script', 'found', 'reason', 'category',
         'confidence', 'flags', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip_video', 'clip_start', 'clip_end',
-        'clip_title', 'clip_lang', 'sources', 'status', 'asks', 'llm_calls', 'model', 'tokens_in', 'tokens_out', 'member_id', 'ip_hash', 'ticket_id', 'q_vector',
+        'clip_title', 'clip_lang', 'sources', 'status', 'asks', 'llm_calls', 'model', 'tokens_in', 'tokens_out', 'member_id', 'ip_hash', 'ticket_id', 'q_vector', 'check_verdict', 'check_note', 'checked_at',
     ];
 
     protected $hidden = ['q_vector'];
@@ -32,6 +32,7 @@ class MitraAnswer extends Model
     {
         return [
             'found' => 'boolean',
+            'checked_at' => 'datetime',
             'flags' => 'array',
             'captions' => 'array',
             'sources' => 'array',

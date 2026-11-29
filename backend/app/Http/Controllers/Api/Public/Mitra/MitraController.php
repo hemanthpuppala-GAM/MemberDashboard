@@ -56,7 +56,10 @@ class MitraController extends Controller
             return response()->json(['message' => 'Dhyana Mitra could not think just now. Please try again in a minute, or send your question to our team.', 'code' => 'busy', 'why' => Mitra::whyUnavailable($e)], 503);
         }
 
-        return response()->json(Mitra::present($answer) + ['related' => Mitra::related($answer)], 201);
+        $timing = implode(', ', array_map(fn ($k, $v) => "{$k};dur={$v}", array_keys(Mitra::$timings), Mitra::$timings));
+
+        return response()->json(Mitra::present($answer) + ['related' => Mitra::related($answer)], 201)
+            ->withHeaders($timing !== '' ? ['Server-Timing' => $timing] : []);
     }
 
     public function show(string $code)
