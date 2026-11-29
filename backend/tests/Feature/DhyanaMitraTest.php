@@ -127,6 +127,23 @@ class DhyanaMitraTest extends TestCase
         $this->ask(str_repeat('a', 600))->assertStatus(422);
     }
 
+    public function test_a_not_found_answer_is_asked_again_once_the_library_changes(): void
+    {
+        $this->ingest();
+        $first = $this->ask('నా అనుభవం గురించి చెప్పండి')->assertJsonPath('reason', 'not_in_talks')->json('code');
+        $this->assertSame($first, $this->ask('నా అనుభవం గురించి చెప్పండి')->json('code'), 'unchanged library: served from the store');
+        $this->ask('what is my horoscope for tomorrow')->assertJsonPath('reason', 'offtopic');
+        $offtopic = MitraAnswer::where('reason', 'offtopic')->value('code');
+
+        $this->travel(1)->minutes();
+        MitraVideo::query()->update(['included' => true, 'updated_at' => now()]);
+        $this->travel(1)->minutes();
+
+        $again = $this->ask('నా అనుభవం గురించి చెప్పండి')->assertCreated();
+        $this->assertNotSame($first, $again->json('code'));
+        $this->assertSame($offtopic, $this->ask('what is my horoscope for tomorrow')->json('code'), 'off-topic answers stay as they were');
+    }
+
     public function test_send_to_our_team_makes_a_desk_ticket_marked_dhyana_mitra(): void
     {
         $this->ingest();
