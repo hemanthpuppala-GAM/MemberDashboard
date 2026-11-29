@@ -161,7 +161,9 @@ class Embeddings
             @mkdir(dirname(self::indexPath()), 0775, true);
             file_put_contents(self::indexPath().'.tmp', $blob);
             rename(self::indexPath().'.tmp', self::indexPath());
-            file_put_contents(self::metaPath(), json_encode(['sig' => $sig, 'ids' => $ids, 'dims' => $dims, 'model' => self::model(), 'built_at' => now()->toIso8601String()]));
+            // `since`: when meaning search first went on (kept across rebuilds). Answers written before it, with the
+            // weaker word search, are answered afresh unless the team approved them (Mitra::ask).
+            file_put_contents(self::metaPath(), json_encode(['sig' => $sig, 'ids' => $ids, 'dims' => $dims, 'model' => self::model(), 'built_at' => now()->toIso8601String(), 'since' => $meta['since'] ?? now()->toIso8601String()]));
             self::$index = null;
             $rebuilt = true;
             $log('index written: '.count($ids).' passages');
@@ -175,7 +177,7 @@ class Embeddings
     {
         $meta = is_file(self::metaPath()) ? json_decode((string) file_get_contents(self::metaPath()), true) : null;
 
-        return ['ready' => self::configured() && $meta !== null, 'key' => self::configured(), 'passages' => count($meta['ids'] ?? []), 'built_at' => $meta['built_at'] ?? null, 'model' => $meta['model'] ?? null];
+        return ['ready' => self::configured() && $meta !== null, 'key' => self::configured(), 'passages' => count($meta['ids'] ?? []), 'built_at' => $meta['built_at'] ?? null, 'since' => $meta['since'] ?? $meta['built_at'] ?? null, 'model' => $meta['model'] ?? null];
     }
 
     /**

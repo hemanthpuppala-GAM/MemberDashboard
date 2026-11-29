@@ -214,16 +214,21 @@ class DhyanaMitraTest extends TestCase
         $this->ingest();
         Setting::updateOrCreate(['key' => 'advanced.gemini_api_key'], ['value' => 'gm-secret']);
         $this->fakeEmbeddings();
+        $before = $this->ask('When does fear leave?')->json('code'); // answered with word search only
+        $this->travel(1)->minutes();
         $this->artisan('mitra:embed')->assertExitCode(0);
 
+        // Meaning search is on now: the earlier, unreviewed answer is written again with it.
         $first = $this->ask('When does fear leave?')->assertCreated()->assertJsonPath('found', true);
+        $this->assertNotSame($before, $first->json('code'));
+        $this->assertSame($first->json('code'), $this->ask('When does fear leave?')->json('code'));
         $answers = MitraAnswer::count();
         $this->assertNotNull(MitraAnswer::where('code', $first->json('code'))->value('q_vector'));
 
         // Same meaning, other words: the stored answer is reused, no new answer is written.
         $this->ask('When will this dread go away?')->assertJsonPath('code', $first->json('code'));
         $this->assertSame($answers, MitraAnswer::count());
-        $this->assertSame(2, MitraAnswer::where('code', $first->json('code'))->value('asks'));
+        $this->assertSame(3, MitraAnswer::where('code', $first->json('code'))->value('asks'));
         $this->assertDatabaseHas('mitra_answer_aliases', ['question' => 'When will this dread go away?', 'asks' => 1]);
         // That wording is now served straight from the store.
         $this->ask('when will this dread go away')->assertJsonPath('code', $first->json('code'));
