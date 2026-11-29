@@ -8,11 +8,13 @@ use App\Models\Mitra\MitraAnswerAlias;
 use App\Models\Mitra\MitraChunk;
 use App\Models\Mitra\MitraShare;
 use App\Models\Mitra\MitraVideo;
+use App\Models\People\Member;
 use App\Models\Reports\ActivityLog;
 use App\Services\Mitra\Embeddings;
 use App\Services\Mitra\Llm\LlmUnavailable;
 use App\Services\Mitra\Mitra;
 use App\Services\Mitra\Speech;
+use App\Services\Mitra\WordOfMouth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -195,6 +197,23 @@ class MitraAdminController extends Controller
         $alias->update(['rejected_at' => now()]);
 
         return response()->json(['ok' => true]);
+    }
+
+    /** Word of mouth: totals, top sharers, most-shared answers, channels, languages, weeks. */
+    public function sharing()
+    {
+        return response()->json((new WordOfMouth)->overview());
+    }
+
+    /** One answer's pass-it-on tree. */
+    public function sharingTree(MitraAnswer $answer)
+    {
+        return response()->json((new WordOfMouth)->tree($answer));
+    }
+
+    public function memberShares(Member $member)
+    {
+        return response()->json((new WordOfMouth)->member($member));
     }
 
     private function row(MitraAnswer $a, bool $full = false): array
