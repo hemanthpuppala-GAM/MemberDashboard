@@ -59,6 +59,9 @@ class Ingest
             $stats['qa'] = self::qa("{$path}/qa.csv", $overrides, $log);
         }
 
+        // Marks when the library last changed, so earlier "not in the talks" answers are asked again (see Mitra::ask).
+        MitraVideo::query()->update(['updated_at' => now()]);
+
         return $stats;
     }
 

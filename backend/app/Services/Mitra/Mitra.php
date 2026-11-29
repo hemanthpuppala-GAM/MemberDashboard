@@ -6,6 +6,7 @@ use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use App\Models\Mitra\MitraAnswer;
 use App\Models\Mitra\MitraShare;
+use App\Models\Mitra\MitraVideo;
 use App\Models\People\Member;
 use App\Services\Mitra\Llm\ClaudeLlm;
 use App\Services\Mitra\Llm\FakeLlm;
@@ -48,6 +49,12 @@ class Mitra
 
         $cached = MitraAnswer::where('question_norm', $norm)->where('lang', $lang)->where('script', $script)
             ->where('status', '!=', 'hidden')->orderByDesc('found')->orderByDesc('id')->first();
+        // A "not in the talks" answer is only reused while the library is unchanged: once talks are added
+        // (or switched on in Admin → Talks) the question is answered afresh.
+        if ($cached && ! $cached->found && ! in_array($cached->reason, ['crisis', 'offtopic'], true)
+            && $cached->status === 'new' && $cached->created_at < MitraVideo::max('updated_at')) {
+            $cached = null;
+        }
         if ($cached) {
             $cached->increment('asks');
 
