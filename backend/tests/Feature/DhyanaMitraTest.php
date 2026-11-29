@@ -375,9 +375,33 @@ class DhyanaMitraTest extends TestCase
         $this->assertSame(1, MitraShare::where('token', $t1)->value('passes'));
         $this->getJson('/api/v1/mitra/s/'.$second->json('token'))->assertOk()->assertJsonPath('via.name', 'Aruna')->assertJsonPath('via.hops', 2);
 
-        // Raman's Share the light page: 1 teaching passed on, reached 3 opens along the chain.
+        // Raman's Share the light page: 1 teaching passed on; it reached 2 people along the chain (Aruna opened
+        // his link twice from one phone: one person), 3 page opens.
         $this->withToken($token)->getJson('/api/v1/member/referral')->assertOk()
-            ->assertJsonPath('mitra.passed_on', 1)->assertJsonPath('mitra.reached', 3)->assertJsonPath('mitra.chain', 2);
+            ->assertJsonPath('mitra.passed_on', 1)->assertJsonPath('mitra.reached', 2)->assertJsonPath('mitra.chain', 2);
+        $this->assertSame(1, MitraShare::where('token', $t1)->value('unique_opens'));
+        $this->withHeader('User-Agent', 'another phone')->getJson("/api/v1/mitra/s/{$t1}")->assertOk();
+        $this->assertSame(2, MitraShare::where('token', $t1)->value('unique_opens'));
+        $this->assertSame(3, MitraShare::where('token', $t1)->value('opens'));
+
+        // The team's Word of mouth tab: Raman is the top sharer, and the chain shows who passed it on.
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders();
+        $this->getJson('/api/v1/admin/mitra/sharing')->assertUnauthorized();
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $wom = $this->getJson('/api/v1/admin/mitra/sharing')->assertOk();
+        $wom->assertJsonPath('totals.links', 2)->assertJsonPath('totals.opens', 4)->assertJsonPath('totals.reached', 3)
+            ->assertJsonPath('totals.passed_on', 1)->assertJsonPath('totals.longest_chain', 2)->assertJsonPath('totals.sharers', 1)
+            ->assertJsonPath('top_sharers.0.name', 'Raman Kumar')->assertJsonPath('top_sharers.0.reached', 3)
+            ->assertJsonPath('top_sharers.0.passed_on_by_others', 1)->assertJsonPath('top_sharers.0.longest_chain', 2)
+            ->assertJsonPath('top_answers.0.code', $code)->assertJsonPath('by_channel.whatsapp', 1);
+        $answerId = MitraAnswer::where('code', $code)->value('id');
+        $tree = $this->getJson("/api/v1/admin/mitra/sharing/answers/{$answerId}")->assertOk();
+        $tree->assertJsonPath('roots.0.sharer', 'Raman Kumar')->assertJsonPath('roots.0.reached', 2)
+            ->assertJsonPath('roots.0.children.0.sharer', 'Aruna')->assertJsonPath('roots.0.children.0.hops', 2);
+        $this->getJson("/api/v1/admin/members/{$member->id}/mitra-shares")->assertOk()
+            ->assertJsonPath('links', 1)->assertJsonPath('reached', 3)->assertJsonPath('top.0.code', $code);
+        $this->app['auth']->forgetGuards();
 
         $this->getJson('/api/v1/mitra/s/nosuchtoken')->assertNotFound();
         $this->postJson("/api/v1/mitra/answers/{$code}/share", ['parent' => 'nosuchtoken'])->assertCreated()->assertJsonPath('hops', 1);

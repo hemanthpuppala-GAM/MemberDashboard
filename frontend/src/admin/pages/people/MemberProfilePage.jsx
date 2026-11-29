@@ -11,6 +11,7 @@ import Avatar from "../../ui/Avatar";
 import { api } from "../../../lib/api";
 import { CATEGORY_LABELS } from "../../mock/mockData";
 import { usePermissions } from "../../usePermissions";
+import { MemberForwardsCard } from "../mitra/WordOfMouthTab";
 
 const STATUSES = ["new", "active", "in_progress", "resolved", "archived"];
 const ENTRY_LABEL = { note: "Note", status_change: "Status change", session_completed: "Session completed", message_sent: "Message sent", qa: "Question & answer" };
@@ -121,6 +122,8 @@ export default function MemberProfilePage() {
       </Card>
 
       {member.linked && <LinkedRecords member={member} />}
+
+      <MemberForwardsCard memberId={member.id} />
 
       <div className="grid gap-5 lg:grid-cols-3">
         <Card title="Personal info" className="lg:col-span-2">

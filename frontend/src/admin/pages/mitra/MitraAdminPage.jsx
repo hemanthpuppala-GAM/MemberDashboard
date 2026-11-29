@@ -11,11 +11,13 @@ import Badge from "../../ui/Badge";
 import Toggle from "../../ui/Toggle";
 import { api } from "../../../lib/api";
 import { usePermissions } from "../../usePermissions";
+import WordOfMouthTab from "./WordOfMouthTab";
 
 const TABS = [
   { key: "overview", label: "Overview", icon: BarChart3 },
   { key: "answers", label: "Answers", icon: MessageSquareText },
   { key: "talks", label: "Talks", icon: Film },
+  { key: "sharing", label: "Word of mouth", icon: Share2 },
 ];
 const LANG = { en: "English", te: "Telugu", ta: "Tamil", kn: "Kannada", hi: "Hindi" };
 const REASON = { answered: "Answered", not_in_talks: "Not in the talks", offtopic: "Off topic", crisis: "Crisis", unclear: "Unclear", cap: "Daily cap" };
@@ -54,6 +56,7 @@ export default function MitraAdminPage() {
       {tab === "overview" && <Overview stats={stats} onOpen={setOpen} />}
       {tab === "answers" && <Answers onOpen={setOpen} />}
       {tab === "talks" && <Talks />}
+      {tab === "sharing" && <WordOfMouthTab />}
       <AnswerDrawer row={open} onClose={() => setOpen(null)} onSaved={loadStats} />
     </div>
   );

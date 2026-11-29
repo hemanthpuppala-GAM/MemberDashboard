@@ -13,7 +13,7 @@ class MitraShare extends Model
 {
     public const CHANNELS = ['whatsapp', 'instagram', 'status', 'link', 'qr', 'native', 'other'];
 
-    protected $fillable = ['token', 'answer_id', 'parent_id', 'member_id', 'sharer_name', 'hops', 'channel', 'lang', 'opens', 'passes', 'first_opened_at'];
+    protected $fillable = ['token', 'answer_id', 'parent_id', 'member_id', 'sharer_name', 'hops', 'channel', 'lang', 'opens', 'unique_opens', 'passes', 'first_opened_at'];
 
     protected function casts(): array
     {

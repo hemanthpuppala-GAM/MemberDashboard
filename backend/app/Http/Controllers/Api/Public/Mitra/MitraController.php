@@ -78,9 +78,10 @@ class MitraController extends Controller
     }
 
     /** A pass-it-on link was opened. */
-    public function shared(string $token)
+    public function shared(Request $request, string $token)
     {
-        $share = Sharer::open($token);
+        $visitor = substr(hash('sha256', $request->ip().'|'.$request->userAgent().'|'.config('app.key')), 0, 32);
+        $share = Sharer::open($token, $visitor);
         abort_unless($share, 404, 'This link has expired or does not exist.');
 
         return response()->json(Mitra::present($share->answer, $share) + ['related' => Mitra::related($share->answer)]);

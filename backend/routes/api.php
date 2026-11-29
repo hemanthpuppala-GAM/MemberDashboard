@@ -356,7 +356,11 @@ Route::prefix('v1')->group(function () {
             Route::get('/mitra/answers', [MitraAdminController::class, 'answers']);
             Route::get('/mitra/videos', [MitraAdminController::class, 'videos']);
             Route::post('/mitra/test', [MitraAdminController::class, 'test'])->middleware('throttle:10,1,mitra-test');
+            Route::get('/mitra/sharing', [MitraAdminController::class, 'sharing']);
+            Route::get('/mitra/sharing/answers/{answer}', [MitraAdminController::class, 'sharingTree']);
         });
+        // A member's Dhyana Mitra forwards, on their profile (members.view, like the rest of the profile).
+        Route::get('/members/{member}/mitra-shares', [MitraAdminController::class, 'memberShares'])->middleware('permission:members.view');
         Route::middleware('permission:cms.edit')->group(function () {
             Route::patch('/mitra/answers/{answer}', [MitraAdminController::class, 'update']);
             Route::patch('/mitra/videos/{video}', [MitraAdminController::class, 'updateVideo']);
