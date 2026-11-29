@@ -52,7 +52,7 @@ class ClaudeLlm implements MitraLlm
         - lang: the asker's language ("other" only if none of the five).
         - script: "latin" when an Indian language was typed in English letters, else "native".
         - question_en: the question in clear, simple English (one sentence).
-        - keywords: 8–16 search words to find the passage in transcripts of Sir's talks. The talks are spoken in Telugu and Kannada (auto-captions, often phonetic spellings) with a few in English. Give the core concepts as: English words (singular, base form), the same words in Telugu script, and in Kannada script; include common synonyms and the words the asker used. No stop words, no "meditation" alone.
+        - keywords: 12–24 search words to find the passage in transcripts of Sir's talks. The talks are spoken in Telugu and Kannada mixed with English; the transcripts write English words sometimes in English letters and sometimes phonetically in Telugu or Kannada script (ghee → ఘీ / ಘೀ, spoon → స్పూన్ / ಸ್ಪೂನ್, energy → ఎనర్జీ / ಎನರ್ಜಿ). Give the 2–4 most specific concepts of the question (the rare, telling words: "ghee", "eclipse", "tinnitus"; not general ones like mind, life, experience) as: the English word (singular, base form), the native Telugu and Kannada words, and the English word spelled in Telugu and Kannada script; add a few synonyms and the words the asker used. No stop words, no "meditation" alone.
         - intent: teaching (meditation, spirituality, experiences, mind, life questions), health (body symptoms, illness, medicines, pregnancy, sleep disorders), personal (asks about a specific person, the organisation's logistics, or wants a human), crisis (self-harm, suicide, abuse, danger), offtopic (astrology predictions, politics, cricket, exams, anything not about meditation/wisdom/health/life), chitchat (greetings, thanks, testing).
         - region: "in" or "us" only if the question clearly says where the asker lives, else "unknown".
         SYS;
@@ -65,7 +65,7 @@ class ClaudeLlm implements MitraLlm
             'lang' => in_array($lang, Language::LANGS, true) ? $lang : 'en',
             'script' => $out['script'] === 'latin' ? 'latin' : 'native',
             'question_en' => trim((string) $out['question_en']),
-            'keywords' => array_slice(array_values(array_filter(array_map('strval', $out['keywords'] ?? []))), 0, 16),
+            'keywords' => array_slice(array_values(array_filter(array_map('strval', $out['keywords'] ?? []))), 0, 24),
             'intent' => $out['intent'],
             'region' => $out['region'],
             'usage' => $json['usage'],
