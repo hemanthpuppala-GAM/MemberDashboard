@@ -271,6 +271,7 @@ export const api = {
   mitraStats: () => apiFetch("/admin/mitra/stats"),
   mitraAnswers: (params = {}) => apiFetch(`/admin/mitra/answers?${new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([, v]) => v)))}`),
   updateMitraAnswer: (id, payload) => apiFetch(`/admin/mitra/answers/${id}`, { method: "PATCH", body: payload }),
+  unlinkMitraAlias: (id) => apiFetch(`/admin/mitra/aliases/${id}`, { method: "DELETE" }),
   mitraVideos: () => apiFetch("/admin/mitra/videos"),
   updateMitraVideo: (id, payload) => apiFetch(`/admin/mitra/videos/${id}`, { method: "PATCH", body: payload }),
   mitraTest: () => apiFetch("/admin/mitra/test", { method: "POST" }),

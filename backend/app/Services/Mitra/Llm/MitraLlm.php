@@ -20,4 +20,13 @@ interface MitraLlm
      * @return array{found: bool, reason: string, category: ?string, confidence: int, flags: array{health: bool, personal: bool, crisis: bool}, question_native: ?string, summary_native: ?string, summary_latin: ?string, summary_en: ?string, captions: list<array{t: int, text: string}>, clip: ?array{passage: int, start: int, end: int}, usage: array{model: string, in: int, out: int}}
      */
     public function answer(array $u, array $passages): array;
+
+    /**
+     * Is the new question the same question as one already answered, so that its answer fully answers it?
+     * Same topic is not enough ("Is sleep in meditation bad?" ≠ "How do I stop falling asleep?").
+     *
+     * @param  list<array{question: string, question_en: ?string, similarity: float}>  $candidates  best first
+     * @return array{match: ?int, usage: array{model: string, in: int, out: int}} match = index into $candidates
+     */
+    public function sameQuestion(string $question, array $candidates): array;
 }

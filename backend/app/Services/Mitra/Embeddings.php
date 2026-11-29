@@ -185,14 +185,14 @@ class Embeddings
      * @param  array<int, true>  $allowed  chunk id => true
      * @return array<int, float> chunk id => similarity (−1…1)
      */
-    public static function nearest(string $question, array $allowed, int $k = 30): array
+    public static function nearest(string $question, array $allowed, int $k = 30, ?string $vector = null): array
     {
         $index = self::loadIndex();
         if ($index === null || $allowed === []) {
             return [];
         }
         [$ids, $blob, $dims] = $index;
-        $q = array_values(unpack('c*', self::embed([$question], 'RETRIEVAL_QUERY')[0]));
+        $q = array_values(unpack('c*', $vector ?? self::embed([$question], 'RETRIEVAL_QUERY')[0]));
         if (count($q) !== $dims) {
             return [];
         }
@@ -212,6 +212,37 @@ class Embeddings
         arsort($scores);
 
         return array_map(fn ($s) => $s / (127 * 127), array_slice($scores, 0, $k, true));
+    }
+
+    /** The question's meaning vector, or null when there is no key or Gemini fails (then word search alone answers). */
+    public static function question(string $text): ?string
+    {
+        if (! self::configured()) {
+            return null;
+        }
+        try {
+            return self::embed([$text], 'RETRIEVAL_QUERY')[0];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null;
+        }
+    }
+
+    /** Similarity of two packed vectors (−1…1). */
+    public static function similarity(string $a, string $b): float
+    {
+        if (strlen($a) !== strlen($b) || $a === '') {
+            return 0.0;
+        }
+        $x = unpack('c*', $a);
+        $y = unpack('c*', $b);
+        $s = 0;
+        foreach ($x as $i => $v) {
+            $s += $v * $y[$i];
+        }
+
+        return $s / (127 * 127);
     }
 
     /** @return array{0: list<int>, 1: string, 2: int}|null */

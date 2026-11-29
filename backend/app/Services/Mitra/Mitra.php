@@ -5,6 +5,7 @@ namespace App\Services\Mitra;
 use Anthropic\Core\Exceptions\APIConnectionException;
 use Anthropic\Core\Exceptions\APIStatusException;
 use App\Models\Mitra\MitraAnswer;
+use App\Models\Mitra\MitraAnswerAlias;
 use App\Models\Mitra\MitraShare;
 use App\Models\Mitra\MitraVideo;
 use App\Models\People\Member;
@@ -60,6 +61,21 @@ class Mitra
 
             return $cached->refresh();
         }
+        // The same wording was matched by meaning before: serve that answer at once.
+        $alias = MitraAnswerAlias::where('question_norm', $norm)->where('lang', $lang)->where('script', $script)->whereNull('rejected_at')
+            ->whereHas('answer', fn ($q) => $q->where('status', '!=', 'hidden')->where('found', true))->first();
+        if ($alias) {
+            $alias->increment('asks');
+            $alias->answer->increment('asks');
+
+            return $alias->answer->refresh();
+        }
+
+        // Asked before in other words? Reuse that answer (meaning match, confirmed by a quick model check).
+        $vector = Embeddings::question($text);
+        if ($vector !== null && ($reused = self::reuseByMeaning($text, $norm, $lang, $script, $vector))) {
+            return $reused;
+        }
 
         if (self::capReached()) {
             throw new CapReached;
@@ -84,6 +100,7 @@ class Mitra
             'question' => $text, 'question_norm' => $norm, 'question_en' => $u['question_en'], 'lang' => $lang, 'script' => $script,
             'member_id' => $member?->id, 'ip_hash' => $ip ? substr(hash('sha256', $ip.config('app.key')), 0, 32) : null,
             'model' => $u['usage']['model'],
+            'q_vector' => $vector,
         ];
 
         if ($u['intent'] === 'crisis') {
@@ -94,7 +111,7 @@ class Mitra
         }
 
         $keywords = array_merge($u['keywords'], preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: []);
-        $passages = Retriever::search($keywords, (int) config('mitra.passages', 8), $text);
+        $passages = Retriever::search($keywords, (int) config('mitra.passages', 8), $text, $vector);
         if ($passages === []) {
             return MitraAnswer::create($base + ['found' => false, 'reason' => 'not_in_talks', 'category' => $u['intent'] === 'health' ? 'health' : null, 'flags' => ['health' => $u['intent'] === 'health', 'personal' => $u['intent'] === 'personal', 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut]);
         }
@@ -139,6 +156,59 @@ class Mitra
         }
 
         return MitraAnswer::create($row);
+    }
+
+    /** Earlier answers this close in meaning go to the model check; below it they are only the same topic. */
+    private const REUSE_FLOOR = 0.80;
+
+    private const REUSE_POOL = 3;
+
+    private static function reuseByMeaning(string $text, string $norm, string $lang, string $script, string $vector): ?MitraAnswer
+    {
+        // Answers the team already said are not this question.
+        $rejected = MitraAnswerAlias::where('question_norm', $norm)->where('lang', $lang)->where('script', $script)
+            ->whereNotNull('rejected_at')->pluck('answer_id')->all();
+        $pool = [];
+        MitraAnswer::query()->whereNotIn('id', $rejected)->where('found', true)->where('status', '!=', 'hidden')->where('lang', $lang)->where('script', $script)
+            ->whereNotNull('q_vector')->select(['id', 'question', 'question_en', 'q_vector', 'status'])
+            ->chunkById(500, function ($rows) use (&$pool, $vector) {
+                foreach ($rows as $r) {
+                    $v = is_resource($r->q_vector) ? stream_get_contents($r->q_vector) : (string) $r->q_vector;
+                    $sim = Embeddings::similarity($vector, $v);
+                    if ($sim >= self::REUSE_FLOOR) {
+                        // An answer the team approved wins a near tie.
+                        $pool[] = ['id' => $r->id, 'question' => $r->question, 'question_en' => $r->question_en, 'similarity' => round($sim, 4), 'rank' => $sim + ($r->status === 'approved' ? 0.02 : 0)];
+                    }
+                }
+            });
+        if ($pool === []) {
+            return null;
+        }
+        usort($pool, fn ($a, $b) => $b['rank'] <=> $a['rank']);
+        $pool = array_slice($pool, 0, self::REUSE_POOL);
+
+        try {
+            $check = self::llm()->sameQuestion($text, $pool);
+        } catch (LlmUnavailable) {
+            return null; // no check, no reuse: answer it fresh
+        }
+        if ($check['match'] === null || ! isset($pool[$check['match']])) {
+            return null;
+        }
+        $hit = $pool[$check['match']];
+        $answer = MitraAnswer::find($hit['id']);
+        if (! $answer) {
+            return null;
+        }
+        $alias = MitraAnswerAlias::firstOrNew(['question_norm' => $norm, 'lang' => $lang, 'script' => $script]);
+        if (! $alias->exists || $alias->rejected_at) {
+            // (A wording unlinked from one answer may still match another one.)
+            $alias->fill(['answer_id' => $answer->id, 'question' => mb_substr($text, 0, 500), 'similarity' => $hit['similarity'], 'asks' => 1, 'rejected_at' => null,
+                'tokens_in' => $check['usage']['in'], 'tokens_out' => $check['usage']['out']])->save();
+        }
+        $answer->increment('asks');
+
+        return $answer->refresh();
     }
 
     /** A short, safe category for a failed model call (no message text): api_400_invalid_request_error, connection, refusal… */

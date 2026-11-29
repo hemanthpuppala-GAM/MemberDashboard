@@ -360,6 +360,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('permission:cms.edit')->group(function () {
             Route::patch('/mitra/answers/{answer}', [MitraAdminController::class, 'update']);
             Route::patch('/mitra/videos/{video}', [MitraAdminController::class, 'updateVideo']);
+            Route::delete('/mitra/aliases/{alias}', [MitraAdminController::class, 'unlinkAlias']);
         });
 
         Route::middleware('permission:members.view')->group(function () {

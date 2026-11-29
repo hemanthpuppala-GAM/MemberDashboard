@@ -21,8 +21,10 @@ class MitraAnswer extends Model
     protected $fillable = [
         'code', 'question', 'question_norm', 'question_native', 'question_en', 'lang', 'script', 'found', 'reason', 'category',
         'confidence', 'flags', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip_video', 'clip_start', 'clip_end',
-        'clip_title', 'clip_lang', 'sources', 'status', 'asks', 'llm_calls', 'model', 'tokens_in', 'tokens_out', 'member_id', 'ip_hash', 'ticket_id',
+        'clip_title', 'clip_lang', 'sources', 'status', 'asks', 'llm_calls', 'model', 'tokens_in', 'tokens_out', 'member_id', 'ip_hash', 'ticket_id', 'q_vector',
     ];
+
+    protected $hidden = ['q_vector'];
 
     protected $attributes = ['asks' => 1, 'up' => 0, 'down' => 0, 'llm_calls' => 0, 'tokens_in' => 0, 'tokens_out' => 0, 'status' => 'new', 'found' => false];
 
@@ -61,6 +63,11 @@ class MitraAnswer extends Model
         $q = preg_replace('/\s+/u', ' ', $q) ?? $q;
 
         return mb_substr(trim($q), 0, 190);
+    }
+
+    public function aliases(): HasMany
+    {
+        return $this->hasMany(MitraAnswerAlias::class, 'answer_id');
     }
 
     public function shares(): HasMany

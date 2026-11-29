@@ -146,6 +146,33 @@ class ClaudeLlm implements MitraLlm
         ];
     }
 
+    public function sameQuestion(string $question, array $candidates): array
+    {
+        $schema = [
+            'type' => 'object',
+            'properties' => ['same_as' => ['type' => 'integer'], 'why' => ['type' => 'string']],
+            'required' => ['same_as', 'why'],
+            'additionalProperties' => false,
+        ];
+        $system = <<<'SYS'
+        Dhyana Mitra answers meditation questions from Dr. HariKrishna's ("Sir's") talks and keeps every answer. A member has asked a new question. Decide whether it is the SAME question as one already answered, so that the stored answer fully and exactly answers it, in any wording or language.
+
+        Same: only the wording differs ("When does fear leave?" = "When will my fear go away?"; "dhyanam lo nidra enduku vastundi" = "Why do I fall asleep in meditation?").
+        Not the same: same topic but a different ask: cause vs remedy, whether vs how, a different person, condition or amount ("Is sleep in meditation bad?" ≠ "How do I stop falling asleep in meditation?"; "Can children meditate?" ≠ "Can pregnant women meditate?"; "lights" ≠ "colours"). A new detail that could change the answer (an illness, pregnancy, an age, a medicine, a specific experience) makes it not the same.
+        When unsure, it is not the same.
+
+        Return same_as: the number of the matching earlier question, or 0 if none; why: a few words.
+        SYS;
+        $lines = ["New question: {$question}", '', 'Earlier questions:'];
+        foreach ($candidates as $i => $c) {
+            $lines[] = ($i + 1).'. '.$c['question'].(($c['question_en'] ?? '') !== '' && $c['question_en'] !== $c['question'] ? " (in English: {$c['question_en']})" : '');
+        }
+        $json = $this->call((string) config('mitra.understand_model'), 'low', 300, $system, implode("\n", $lines), $schema);
+        $n = (int) ($json['data']['same_as'] ?? 0);
+
+        return ['match' => $n >= 1 && $n <= count($candidates) ? $n - 1 : null, 'usage' => $json['usage']];
+    }
+
     /** @return array{data: array, usage: array{model: string, in: int, out: int}} */
     private function call(string $model, string $effort, int $maxTokens, string $system, string $user, array $schema): array
     {
