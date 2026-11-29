@@ -61,6 +61,7 @@ class Ingest
 
         // Marks when the library last changed, so earlier "not in the talks" answers are asked again (see Mitra::ask).
         MitraVideo::query()->update(['updated_at' => now()]);
+        Terms::sync(); // the word index for the new passages
 
         return $stats;
     }

@@ -23,7 +23,7 @@ const TABS = [
   { key: "advanced", label: "Advanced" },
 ];
 
-const BOOLEAN_FIELDS = { banner: ["enabled"], maintenance: ["enabled"], email: ["notifyOnSubmission"], advanced: ["elevenlabsVoiceIsSir"] };
+const BOOLEAN_FIELDS = { banner: ["enabled"], maintenance: ["enabled"], email: ["notifyOnSubmission"], advanced: ["elevenlabsVoiceIsSir", "mitraFastAnswers"] };
 
 function decodeBooleans(settings) {
   const next = structuredClone(settings);
@@ -381,6 +381,13 @@ export default function SettingsPage() {
             <Field label="Gemini API key" hint="Write-only — leave blank to keep the current key. Turns on Dhyana Mitra's meaning search: it finds Sir's passage by meaning, even when a question is in another language than the talk. From Google AI Studio → Get API key.">
               <TextInput type="password" value={settings.advanced?.geminiApiKey ?? ""} onChange={(e) => updateGroup("advanced", { geminiApiKey: e.target.value })} placeholder="••••••••" disabled={!canEdit} />
             </Field>
+            <Toggle
+              checked={!!settings.advanced?.mitraFastAnswers}
+              onChange={(v) => updateGroup("advanced", { mitraFastAnswers: v })}
+              label="Dhyana Mitra: faster answers"
+              description="Writes new answers about twice as fast (Claude's fast mode), at about twice the cost of each new answer. Repeated and reused answers are not affected. If fast mode is busy, answers are written at normal speed."
+              disabled={!canEdit}
+            />
             <Button as="button" size="sm" className="w-fit" onClick={() => save("advanced", "Advanced settings")} disabled={saving || !canEdit} title={canEdit ? undefined : "You don't have permission to edit settings"}>Save</Button>
             <Button
               as="button"

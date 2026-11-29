@@ -49,6 +49,17 @@ Artisan::command('mitra:check {--limit= : Answers to check this run}', function 
     return 0;
 })->purpose("Check Dhyana Mitra's new answers against Sir's passages (runs every minute)");
 
+// Dhyana Mitra's word index: filled after a deploy or ingest (a no-op once complete).
+Schedule::command('mitra:terms')->everyFiveMinutes()->withoutOverlapping(30)
+    ->when(fn () => \Illuminate\Support\Facades\Schema::hasTable('mitra_terms') && ! \App\Services\Mitra\Terms::ready());
+
+Artisan::command('mitra:terms', function () {
+    $n = \App\Services\Mitra\Terms::sync(fn ($m) => $this->line('  '.$m));
+    $this->info("Word index: {$n} passages indexed.");
+
+    return 0;
+})->purpose("Build Dhyana Mitra's word index (runs by itself after a deploy)");
+
 // Send queued emails (bulk replies from the support desk) — shared hosting has no long-running worker.
 Schedule::command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
 

@@ -3,7 +3,10 @@
 namespace App\Services\Mitra;
 
 use App\Models\Mitra\MitraChunk;
+use App\Models\Mitra\MitraVideo;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Finds the passages of Sir's talks that may answer a question: word search (LIKE, scored in PHP) and, when a
@@ -28,8 +31,10 @@ class Retriever
         $meaning = [];
         if ($question !== null && trim($question) !== '' && Embeddings::configured()) {
             try {
-                $allowed = array_fill_keys(MitraChunk::query()->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')
-                    ->where('v.included', true)->pluck('mitra_chunks.id')->all(), true);
+                // The searched passages change only when the library or a Talks switch changes: cached till then.
+                $sig = MitraVideo::max('updated_at').'|'.MitraChunk::max('id').'|'.MitraChunk::count();
+                $allowed = Cache::remember('mitra.allowed.'.md5($sig), 3600, fn () => array_fill_keys(MitraChunk::query()
+                    ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->pluck('mitra_chunks.id')->all(), true));
                 $also = $questionEn !== null && trim($questionEn) !== '' && mb_strtolower(trim($questionEn)) !== mb_strtolower(trim($question))
                     ? Embeddings::question($questionEn) : null;
                 $meaning = Embeddings::nearest($question, $allowed, self::FUSE_DEPTH, $vector, $also);
@@ -74,10 +79,30 @@ class Retriever
         // How many passages each word appears in: a rare word ("ghee", "ಗ್ರಹಣ") says far more than a common one
         // ("mind", "energy"). Candidates come from the rarest words first, so common words cannot crowd them out.
         $base = fn () => MitraChunk::query()->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true);
-        $total = max(1, $base()->count());
-        $df = [];
-        foreach ($kws as $kw) {
-            $df[$kw] = $base()->where('mitra_chunks.search_text', 'like', '%'.$kw.'%')->count();
+        $indexed = Terms::ready();
+        if ($indexed) {
+            // The word index: each count is an index lookup, not a scan of every passage.
+            $terms = fn () => DB::table('mitra_terms')->join('mitra_chunks', 'mitra_chunks.id', '=', 'mitra_terms.chunk_id')
+                ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true);
+            $total = max(1, $base()->count());
+            $df = [];
+            foreach ($kws as $kw) {
+                $df[$kw] = (int) $terms()->where(fn ($q) => Terms::where($q, $kw))->distinct()->count('mitra_terms.chunk_id');
+            }
+        } else {
+            // No index yet (just deployed or re-ingested): one pass over the passages counts every word at once.
+            $sums = ['count(*) as n_total'];
+            $bind = [];
+            foreach (array_values($kws) as $i => $kw) {
+                $sums[] = "sum(case when mitra_chunks.search_text like ? then 1 else 0 end) as n{$i}";
+                $bind[] = '%'.$kw.'%';
+            }
+            $counts = (array) $base()->selectRaw(implode(', ', $sums), $bind)->toBase()->first();
+            $total = max(1, (int) ($counts['n_total'] ?? 0));
+            $df = [];
+            foreach (array_values($kws) as $i => $kw) {
+                $df[$kw] = (int) ($counts["n{$i}"] ?? 0);
+            }
         }
         $df = array_filter($df);
         if ($df === []) {
@@ -95,15 +120,24 @@ class Retriever
         }
         $idf = array_map(fn (int $n) => log(1 + $total / $n) ** 2, $df);
 
-        $candidates = $base()
-            ->where(function ($q) use ($pick) {
+        if ($indexed) {
+            $ids = $terms()->where(function ($q) use ($pick) {
                 foreach ($pick as $kw) {
-                    $q->orWhere('mitra_chunks.search_text', 'like', '%'.$kw.'%');
+                    $q->orWhere(fn ($w) => Terms::where($w, $kw));
                 }
-            })
-            ->select('mitra_chunks.*')
-            ->limit(self::MAX_CANDIDATES * 2)
-            ->get();
+            })->distinct()->limit(self::MAX_CANDIDATES * 2)->pluck('mitra_terms.chunk_id');
+            $candidates = MitraChunk::whereIn('id', $ids)->get();
+        } else {
+            $candidates = $base()
+                ->where(function ($q) use ($pick) {
+                    foreach ($pick as $kw) {
+                        $q->orWhere('mitra_chunks.search_text', 'like', '%'.$kw.'%');
+                    }
+                })
+                ->select('mitra_chunks.*')
+                ->limit(self::MAX_CANDIDATES * 2)
+                ->get();
+        }
 
         return $candidates->map(fn (MitraChunk $c) => ['chunk' => $c, 'score' => self::score($c, $idf)])
             ->filter(fn ($r) => $r['score'] > 0)
