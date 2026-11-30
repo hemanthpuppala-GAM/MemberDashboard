@@ -54,7 +54,11 @@ class MitraController extends Controller
             'question' => ['required', 'string', 'min:2', 'max:'.Mitra::MAX_QUESTION],
             'lang' => ['nullable', Rule::in(self::LANG_CHOICES)],
             'region' => ['nullable', Rule::in(['in', 'us'])],
+            'from' => ['nullable', 'string', 'max:12'], // came to Mitra through this share link
         ]);
+        if (! empty($data['from'])) {
+            Sharer::action($data['from'], $this->visitor($request), 'ask'); // a newcomer asked their own question
+        }
         if (! Mitra::enabled()) {
             return response()->json(['message' => 'Dhyana Mitra is not switched on yet.', 'code' => 'disabled'], 503);
         }
@@ -91,11 +95,25 @@ class MitraController extends Controller
     /** A pass-it-on link was opened. */
     public function shared(Request $request, string $token)
     {
-        $visitor = substr(hash('sha256', $request->ip().'|'.$request->userAgent().'|'.config('app.key')), 0, 32);
-        $share = Sharer::open($token, $visitor);
+        $share = Sharer::open($token, $this->visitor($request));
         abort_unless($share, 404, 'This link has expired or does not exist.');
 
         return response()->json(Mitra::present($share->answer, $share) + ['related' => Mitra::related($share->answer)]);
+    }
+
+    /** Through this share link someone played Guruji's clip or tapped Subscribe (once per device per link). */
+    public function shareEvent(Request $request, string $token)
+    {
+        $data = $request->validate(['action' => ['required', Rule::in(['play', 'subscribe'])]]);
+        Sharer::action($token, $this->visitor($request), $data['action']);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** One-way code for "this device" (address + browser): counts people without knowing who they are. */
+    private function visitor(Request $request): string
+    {
+        return substr(hash('sha256', $request->ip().'|'.$request->userAgent().'|'.config('app.key')), 0, 32);
     }
 
     public function feedback(Request $request, string $code)
@@ -116,7 +134,7 @@ class MitraController extends Controller
             'lang' => ['nullable', 'string', 'max:8'],
         ]);
         $answer = $this->answer($code);
-        $visitor = substr(hash('sha256', $request->ip().'|'.$request->userAgent().'|'.config('app.key')), 0, 32);
+        $visitor = $this->visitor($request);
         // One open report per reason per device; a second tap only updates the note.
         $report = MitraReport::firstOrNew(['answer_id' => $answer->id, 'reason' => $data['reason'], 'visitor' => $visitor, 'resolved_at' => null]);
         $report->fill(['note' => trim((string) ($data['note'] ?? '')) ?: $report->note, 'lang' => $data['lang'] ?? null, 'member_id' => $this->member()?->id]);
@@ -131,11 +149,12 @@ class MitraController extends Controller
         $data = $request->validate([
             'name' => ['nullable', 'string', 'max:40'],
             'parent' => ['nullable', 'string', 'max:12'],
+            'from' => ['nullable', 'string', 'max:12'], // the link that first brought this person to Mitra
             'channel' => ['nullable', 'string', 'max:12'],
             'lang' => ['nullable', Rule::in(Language::LANGS)],
         ]);
         $answer = $this->answer($code);
-        $share = Sharer::create($answer, $data['parent'] ?? null, $data['name'] ?? null, $this->member(), $data['channel'] ?? 'link', $data['lang'] ?? $answer->lang);
+        $share = Sharer::create($answer, $data['parent'] ?? null, $data['name'] ?? null, $this->member(), $data['channel'] ?? 'link', $data['lang'] ?? $answer->lang, $data['from'] ?? null);
 
         return response()->json(['token' => $share->token, 'hops' => $share->hops, 'name' => $share->sharer_name], 201);
     }

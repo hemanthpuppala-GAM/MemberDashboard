@@ -8,7 +8,8 @@ const API_URL = import.meta.env.VITE_API_URL ?? "https://goldenagewisdom.org/sta
  */
 export const mitraApi = {
   config: (lang) => memberFetch(`/mitra/config?lang=${encodeURIComponent(lang || "en")}`),
-  ask: (question, lang) => memberFetch("/mitra/ask", { method: "POST", body: { question, lang } }),
+  ask: (question, lang, from) => memberFetch("/mitra/ask", { method: "POST", body: { question, lang, from: from || undefined } }),
+  shareEvent: (token, action) => memberFetch(`/mitra/s/${encodeURIComponent(token)}/event`, { method: "POST", body: { action } }),
   answer: (code) => memberFetch(`/mitra/answers/${encodeURIComponent(code)}`),
   shared: (token) => memberFetch(`/mitra/s/${encodeURIComponent(token)}`),
   report: (code, payload) => memberFetch(`/mitra/answers/${encodeURIComponent(code)}/report`, { method: "POST", body: payload }),

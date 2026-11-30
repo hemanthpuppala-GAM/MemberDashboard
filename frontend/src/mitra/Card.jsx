@@ -10,8 +10,13 @@ const LEAF = "M60 8C34 30 20 48 20 70c0 22 18 40 40 40s40-18 40-40C100 48 86 30 
  */
 const YT_ORIGIN = "https://www.youtube-nocookie.com";
 
-export default function Card({ a, lang, first, via, swipeHint, channel, onClose, onShare, onVote, onReport, onListen, listening, note }) {
+export default function Card({ a, lang, first, via, swipeHint, channel, onClose, onShare, onVote, onReport, onImpact, onListen, listening, note }) {
   const [why, setWhy] = useState({ open: false, reason: "", note: "", sent: false, busy: false });
+  const played = useRef(false); // the clip really played once (counted for the link that brought this person)
+  const impact = useRef(onImpact);
+  useEffect(() => {
+    impact.current = onImpact;
+  });
   const cat = CATEGORIES[a.category] || CATEGORIES.wisdom;
   const [playing, setPlaying] = useState(false); // the YouTube player is on the card
   const [cur, setCur] = useState(-1);
@@ -41,6 +46,11 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
       if (data?.event !== "infoDelivery" || typeof data.info?.currentTime !== "number") return;
       heard = true;
       const t = data.info.currentTime - clip.start;
+      // The clip really played (not just opened): counts for the share link that brought this person.
+      if (t > 2 && !played.current) {
+        played.current = true;
+        impact.current?.("play");
+      }
       let i = -1;
       caps.forEach((c, k) => {
         if (t >= c.t) i = k;
@@ -128,7 +138,7 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
               {T("fullTalk", lang)}
             </a>
             {subscribeUrl && (
-              <a className="sub" href={subscribeUrl} target="_blank" rel="noopener noreferrer">
+              <a className="sub" href={subscribeUrl} target="_blank" rel="noopener noreferrer" onClick={() => onImpact?.("subscribe")}>
                 ▶ {T("subscribeShort", lang)}
               </a>
             )}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { GitBranch, Link2, Share2, Users, Eye } from "lucide-react";
+import { GitBranch, Link2, Share2, Users, Eye, MessageCircleQuestion, PlayCircle } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import Card from "../../ui/Card";
 import StatCard from "../../ui/StatCard";
@@ -32,6 +32,9 @@ export default function WordOfMouthTab() {
         <StatCard icon={Users} label={`People reached · ${t.opens} page opens`} value={t.reached} />
         <StatCard icon={Share2} label="Passed on by the people who received them" value={t.passed_on} />
         <StatCard icon={GitBranch} label={`Longest chain (hops) · ${t.sharers} members sharing`} value={t.longest_chain} />
+        <StatCard icon={MessageCircleQuestion} label="New askers: came through a shared link, then asked their own question" value={t.new_askers ?? 0} />
+        <StatCard icon={PlayCircle} label={`Guruji's clip played from shares · ${t.subscribes ?? 0} Subscribe taps`} value={t.plays ?? 0} />
+        <StatCard icon={Share2} label="Shares linked automatically (without the Pass it on button)" value={t.auto_linked ?? 0} />
       </div>
 
       <Card title="Last 12 weeks" description="New share links each week, and how many of them were passed on by someone who received one.">
@@ -73,6 +76,7 @@ export default function WordOfMouthTab() {
                   <th className="px-2 py-2">Shared</th>
                   <th className="px-2 py-2">People reached</th>
                   <th className="px-2 py-2">Passed on by others</th>
+                  <th className="px-2 py-2">New askers</th>
                   <th className="px-2 py-2">Longest chain</th>
                   <th className="px-2 py-2">Last shared</th>
                 </tr>
@@ -88,6 +92,7 @@ export default function WordOfMouthTab() {
                     <td className="px-2 py-2.5 tabular-nums">{r.links}</td>
                     <td className="px-2 py-2.5 tabular-nums font-semibold text-[var(--a-text-primary)]">{r.reached}</td>
                     <td className="px-2 py-2.5 tabular-nums">{r.passed_on_by_others}</td>
+                    <td className="px-2 py-2.5 tabular-nums">{r.new_askers ?? 0}</td>
                     <td className="px-2 py-2.5 tabular-nums">{r.longest_chain}</td>
                     <td className="whitespace-nowrap px-2 py-2.5 text-[var(--a-text-muted)]">{when(r.last_shared)}</td>
                   </tr>
@@ -110,6 +115,7 @@ export default function WordOfMouthTab() {
                   <th className="px-2 py-2">Links</th>
                   <th className="px-2 py-2">People reached</th>
                   <th className="px-2 py-2">Passed on</th>
+                  <th className="px-2 py-2">New askers</th>
                   <th className="px-2 py-2">Longest chain</th>
                 </tr>
               </thead>
@@ -123,6 +129,7 @@ export default function WordOfMouthTab() {
                     <td className="px-2 py-2.5 tabular-nums">{r.links}</td>
                     <td className="px-2 py-2.5 tabular-nums font-semibold text-[var(--a-text-primary)]">{r.reached}</td>
                     <td className="px-2 py-2.5 tabular-nums">{r.passes}</td>
+                    <td className="px-2 py-2.5 tabular-nums">{r.new_askers ?? 0}</td>
                     <td className="px-2 py-2.5 tabular-nums">{r.longest_chain}</td>
                   </tr>
                 ))}
@@ -192,7 +199,11 @@ function Node({ n, depth }) {
           )}
         </span>
         <span className="text-[12px] text-[var(--a-text-muted)]">
-          hop {n.hops} · {CHANNEL[n.channel] || n.channel} · reached {n.reached} ({n.opens} opens){n.passes ? ` · passed on ${n.passes}×` : ""} · {when(n.at)}
+          hop {n.hops}
+          {n.auto ? " (brought here by the link above)" : ""} · {CHANNEL[n.channel] || n.channel} · reached {n.reached} ({n.opens} opens)
+          {n.passes ? ` · passed on ${n.passes}×` : ""}
+          {n.new_askers ? ` · ${n.new_askers} asked their own question` : ""}
+          {n.plays ? ` · ${n.plays} played the clip` : ""} · {when(n.at)}
         </span>
       </div>
       {n.children?.length > 0 && (
@@ -222,11 +233,12 @@ export function MemberForwardsCard({ memberId }) {
         <p className="text-[13.5px] text-[var(--a-text-muted)]">No teachings shared yet.</p>
       ) : (
         <div className="flex flex-col gap-3 text-[13.5px]">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {[
               ["Shared", data.links],
               ["People reached", data.reached],
               ["Passed on by others", data.passed_on_by_others],
+              ["New askers", data.new_askers ?? 0],
               ["Longest chain", data.longest_chain],
             ].map(([k, v]) => (
               <div key={k}>
