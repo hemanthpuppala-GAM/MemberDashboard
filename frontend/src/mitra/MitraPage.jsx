@@ -457,36 +457,40 @@ export default function MitraPage() {
     setSheet((s) => (s ? { ...s, copied: true } : s));
     setTimeout(() => setSheet((s) => (s ? { ...s, copied: false } : s)), 1800);
   };
-  // "Story image": a 1080×1920 picture of the answer with the sharer's own QR link (WhatsApp Status, Instagram Story).
+  // "Story image", in two steps so it works on iPhones: make the picture and show it in the sheet, then the
+  // person's own tap opens the share menu (iOS only allows that right after a tap). Long-press saves it too.
   const shareStory = async () => {
     const share = await ensureShare();
     if (!share) return;
     const url = shareUrl(share.token);
     setSheet((s) => (s ? { ...s, story: "making" } : s));
     try {
-      const blob = await makeStoryCard({ a: sheet.a, lang, link: url, sharer: sharerName.trim() });
+      const blob = await Promise.race([
+        makeStoryCard({ a: sheet.a, lang, link: url, sharer: sharerName.trim() }),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("slow")), 20000)),
+      ]);
       const file = new File([blob], "dhyana-mitra.png", { type: "image/png" });
-      // The link rides along as the caption (tappable on WhatsApp Status) and is copied for an Instagram Link sticker.
-      await copy(url).catch(() => {});
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ files: [file], title: "Dhyana Mitra", text: url });
-          setSheet((s) => (s ? { ...s, story: "shared" } : s));
-          return;
-        } catch {
-          /* dismissed: save it instead */
-        }
-      }
-      const href = URL.createObjectURL(blob);
-      const el = document.createElement("a");
-      el.href = href;
-      el.download = "dhyana-mitra.png";
-      el.click();
-      setTimeout(() => URL.revokeObjectURL(href), 4000);
-      setSheet((s) => (s ? { ...s, story: "saved" } : s));
+      const preview = URL.createObjectURL(blob);
+      setSheet((s) => (s ? { ...s, story: "ready", storyFile: file, storyUrl: preview, storyLink: url } : s));
     } catch {
-      setSheet((s) => (s ? { ...s, story: "" } : s));
+      setSheet((s) => (s ? { ...s, story: "failed" } : s));
     }
+  };
+  const canShareFile = (f) => {
+    try {
+      return !!(f && navigator.canShare && navigator.canShare({ files: [f] }));
+    } catch {
+      return false;
+    }
+  };
+  // Runs straight from the tap: nothing slow before navigator.share.
+  const sendStory = () => {
+    const { storyFile: file, storyLink: url } = sheet;
+    copy(url).catch(() => {});
+    navigator
+      .share({ files: [file], title: "Dhyana Mitra", text: url })
+      .then(() => setSheet((s) => (s ? { ...s, story: "shared" } : s)))
+      .catch(() => {});
   };
 
   const shareMore = async () => {
@@ -811,8 +815,32 @@ export default function MitraPage() {
                   🔗 {sheet.copied ? t("copied") : t("copyLink")}
                 </button>
               </div>
-              {sheet.story === "saved" && <p className="igNote">{t("storySaved")}</p>}
-              {(sheet.story === "saved" || sheet.story === "shared") && <p className="igNote">{t("storyTip")}</p>}
+              {(sheet.story === "ready" || sheet.story === "shared") && sheet.storyUrl && (
+                <div className="story-ready">
+                  <img src={sheet.storyUrl} alt={t("storyBtn")} />
+                  <div className="story-actions">
+                    {canShareFile(sheet.storyFile) ? (
+                      <button type="button" className="ok-btn" onClick={sendStory}>
+                        📤 {t("storyShare")}
+                      </button>
+                    ) : (
+                      <a
+                        className="ok-btn"
+                        href={sheet.storyUrl}
+                        download="dhyana-mitra.png"
+                        onClick={() => {
+                          copy(sheet.storyLink).catch(() => {});
+                          setSheet((x) => (x ? { ...x, story: "shared" } : x));
+                        }}
+                      >
+                        ⬇️ {t("storySave")}
+                      </a>
+                    )}
+                    <p className="igNote">{sheet.story === "shared" ? t("storyTip") : t("storyHold")}</p>
+                  </div>
+                </div>
+              )}
+              {sheet.story === "failed" && <p className="igNote">{t("storyFailed")}</p>}
               {sheet.igNote ? <p className="igNote">{t("igNote")}</p> : <p className="igNote">{t("shareMoreHint")}</p>}
               <button className="close" type="button" onClick={() => setSheet(null)}>
                 {t("close")}

@@ -14,10 +14,19 @@ const CREAM = "#fff8e6";
 const SOFT = "#efe4c8";
 const MUTED = "#cfc3a4";
 
-const SCRIPT_FONT = { te: "Noto Sans Telugu", te_latn: "Manrope", kn: "Noto Sans Kannada", ta: "Noto Sans Tamil", hi: "Noto Sans Devanagari", en: "Manrope" };
+const SCRIPT_FONT = {
+  te: "Noto Sans Telugu",
+  te_latn: "Manrope",
+  kn: "Noto Sans Kannada",
+  ta: "Noto Sans Tamil",
+  hi: "Noto Sans Devanagari",
+  en: "Manrope",
+};
 
 function wrap(ctx, text, maxWidth, maxLines) {
-  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const words = String(text || "")
+    .split(/\s+/)
+    .filter(Boolean);
   const lines = [];
   let line = "";
   for (const w of words) {
@@ -31,9 +40,13 @@ function wrap(ctx, text, maxWidth, maxLines) {
     }
   }
   if (lines.length < maxLines && line) lines.push(line);
-  if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length) {
+  if (
+    lines.length === maxLines &&
+    words.join(" ").length > lines.join(" ").length
+  ) {
     let last = lines[maxLines - 1];
-    while (last && ctx.measureText(`${last}…`).width > maxWidth) last = last.slice(0, -1);
+    while (last && ctx.measureText(`${last}…`).width > maxWidth)
+      last = last.slice(0, -1);
     lines[maxLines - 1] = `${last.trimEnd()}…`;
   }
   return lines;
@@ -71,17 +84,26 @@ const loadImage = (src) =>
     i.src = src;
   });
 
-const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const mmss = (s) =>
+  `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
 /** @returns {Promise<Blob>} PNG */
 export async function makeStoryCard({ a, lang, link, sharer }) {
   const face = SCRIPT_FONT[lang] || "Manrope";
   const indic = isIndic(lang);
-  await Promise.all(
-    [`600 84px "Cormorant Garamond"`, `500 40px "Manrope"`, `700 40px "Manrope"`, `600 60px "${face}"`, `400 38px "${face}"`].map((f) =>
-      document.fonts?.load(f).catch(() => null),
+  // Fonts are usually loaded already; never wait more than 3 s for them (a slow phone must not hang here).
+  await Promise.race([
+    Promise.all(
+      [
+        `600 84px "Cormorant Garamond"`,
+        `500 40px "Manrope"`,
+        `700 40px "Manrope"`,
+        `600 60px "${face}"`,
+        `400 38px "${face}"`,
+      ].map((f) => document.fonts?.load(f).catch(() => null)),
     ),
-  );
+    new Promise((r) => setTimeout(r, 3000)),
+  ]);
 
   const c = document.createElement("canvas");
   c.width = W;
@@ -94,7 +116,14 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
   bg.addColorStop(1, "#0b1510");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W * 0.8, H * 0.08, 40, W * 0.8, H * 0.08, 900);
+  const glow = ctx.createRadialGradient(
+    W * 0.8,
+    H * 0.08,
+    40,
+    W * 0.8,
+    H * 0.08,
+    900,
+  );
   glow.addColorStop(0, "rgba(42,74,55,0.9)");
   glow.addColorStop(1, "rgba(42,74,55,0)");
   ctx.fillStyle = glow;
@@ -130,13 +159,23 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
 
   // Label
   ctx.fillStyle = GOLD;
-  ctx.font = indic ? `600 30px "${face}", sans-serif` : `700 24px "Manrope", sans-serif`;
-  ctx.fillText(indic ? T("storyLabel", lang) : T("storyLabel", lang).toUpperCase().split("").join(" "), X, y);
+  ctx.font = indic
+    ? `600 30px "${face}", sans-serif`
+    : `700 24px "Manrope", sans-serif`;
+  ctx.fillText(
+    indic
+      ? T("storyLabel", lang)
+      : T("storyLabel", lang).toUpperCase().split("").join(" "),
+    X,
+    y,
+  );
   y += 70;
 
   // Question
   ctx.fillStyle = CREAM;
-  ctx.font = indic ? `600 62px "${face}", sans-serif` : `600 84px "Cormorant Garamond", Georgia, serif`;
+  ctx.font = indic
+    ? `600 62px "${face}", sans-serif`
+    : `600 84px "Cormorant Garamond", Georgia, serif`;
   const qLines = wrap(ctx, a.question, maxW, 3);
   const qLh = indic ? 84 : 92;
   for (const l of qLines) {
@@ -176,7 +215,11 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
     ctx.stroke();
     ctx.fillStyle = GOLD;
     ctx.font = `600 22px "Manrope", "${face}", sans-serif`;
-    ctx.fillText(wrap(ctx, (a.clip.title || "").toUpperCase(), maxW - 80, 1)[0] || "", X + 40, y + 56);
+    ctx.fillText(
+      wrap(ctx, (a.clip.title || "").toUpperCase(), maxW - 80, 1)[0] || "",
+      X + 40,
+      y + 56,
+    );
     const cx = X + 100;
     const cy = y + bh - 100;
     const pg = ctx.createLinearGradient(cx - 60, cy - 60, cx + 60, cy + 60);
@@ -195,7 +238,11 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.font = `700 38px "${face}", "Manrope", sans-serif`;
-    ctx.fillText(`${T("watch", lang)} · ${mmss((a.clip.end || 0) - (a.clip.start || 0))}`, cx + 90, cy - 4);
+    ctx.fillText(
+      `${T("watch", lang)} · ${mmss((a.clip.end || 0) - (a.clip.start || 0))}`,
+      cx + 90,
+      cy - 4,
+    );
     ctx.fillStyle = MUTED;
     ctx.font = `400 25px "${face}", "Manrope", sans-serif`;
     ctx.fillText(T("storyPlays", lang), cx + 90, cy + 40);
@@ -203,7 +250,11 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
 
   // Footer: QR (the sharer's own link) and how to ask
   const qy = H - 220 - 220;
-  const qr = await QRCode.toDataURL(link, { margin: 1, width: 188, color: { dark: "#14241c", light: "#fff8e6" } });
+  const qr = await QRCode.toDataURL(link, {
+    margin: 1,
+    width: 188,
+    color: { dark: "#14241c", light: "#fff8e6" },
+  });
   const img = await loadImage(qr);
   ctx.fillStyle = CREAM;
   roundRect(ctx, X, qy, 220, 220, 24);
@@ -216,7 +267,11 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
   ctx.fillStyle = MUTED;
   ctx.font = `400 25px "${face}", "Manrope", sans-serif`;
   const host = new URL(link).host;
-  ctx.fillText(fill(T("storyAsk", lang), { site: `${host}/mitra` }), tx, qy + 120);
+  ctx.fillText(
+    fill(T("storyAsk", lang), { site: `${host}/mitra` }),
+    tx,
+    qy + 120,
+  );
   if (sharer) {
     ctx.fillStyle = GOLD;
     ctx.font = `600 25px "${face}", "Manrope", sans-serif`;
