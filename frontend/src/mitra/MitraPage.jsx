@@ -8,6 +8,7 @@ import Card, { LEAF } from "./Card";
 import { mitraApi, shareUrl } from "./api";
 import { useRecorder } from "./useRecorder";
 import { makeStoryCard } from "./storyCard";
+import LOGO from "../assets/logo-coin-tight.png";
 import { BCP, LANG_NAME, T, UI, browserLang, fill, fromApiLang, isIndic } from "./copy";
 import "./mitra.css";
 
@@ -56,12 +57,7 @@ function Leaf({ className, size }) {
 function Brand({ lang }) {
   return (
     <Link className="brand" to="/">
-      <span className="mark">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 2C7 7 4 11 4 15a8 8 0 0 0 16 0c0-4-3-8-8-13Z" fill="#c9a24a" />
-          <path d="M12 6v14" stroke="#14241c" strokeWidth="1.4" />
-        </svg>
-      </span>
+      <img className="mark" src={LOGO} alt="Golden Age" width="40" height="40" />
       <span>
         <span className="name">{isIndic(lang) && lang !== "en" ? { te: "ధ్యాన మిత్ర", ta: "தியான மித்ரா", kn: "ಧ್ಯಾನ ಮಿತ್ರ", hi: "ध्यान मित्र" }[lang] || "Dhyana Mitra" : "Dhyana Mitra"}</span>
         <small>Golden Age Wisdom</small>
@@ -470,10 +466,12 @@ export default function MitraPage() {
     try {
       const blob = await makeStoryCard({ a: sheet.a, lang, link: url, sharer: sharerName.trim() });
       const file = new File([blob], "dhyana-mitra.png", { type: "image/png" });
+      // The link rides along as the caption (tappable on WhatsApp Status) and is copied for an Instagram Link sticker.
+      await copy(url).catch(() => {});
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], title: "Dhyana Mitra" });
-          setSheet((s) => (s ? { ...s, story: "" } : s));
+          await navigator.share({ files: [file], title: "Dhyana Mitra", text: url });
+          setSheet((s) => (s ? { ...s, story: "shared" } : s));
           return;
         } catch {
           /* dismissed: save it instead */
@@ -599,6 +597,7 @@ export default function MitraPage() {
             {showQr && (
               <div className="qr-wrap" role="dialog" aria-modal="true" onClick={() => setShowQr(false)}>
                 <div className="qr-card" onClick={(e) => e.stopPropagation()}>
+                  <img className="qr-logo" src={LOGO} alt="Golden Age" width="64" height="64" />
                   <h3>{t("qrTitle")}</h3>
                   <div className="qr-big">
                     <QRCodeCanvas value={askUrl} size={232} level="M" includeMargin={false} bgColor="#fff8e6" fgColor="#14241c" />
@@ -813,6 +812,7 @@ export default function MitraPage() {
                 </button>
               </div>
               {sheet.story === "saved" && <p className="igNote">{t("storySaved")}</p>}
+              {(sheet.story === "saved" || sheet.story === "shared") && <p className="igNote">{t("storyTip")}</p>}
               {sheet.igNote ? <p className="igNote">{t("igNote")}</p> : <p className="igNote">{t("shareMoreHint")}</p>}
               <button className="close" type="button" onClick={() => setSheet(null)}>
                 {t("close")}

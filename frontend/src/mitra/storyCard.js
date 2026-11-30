@@ -1,5 +1,6 @@
 import QRCode from "qrcode";
 import { T, fill, isIndic } from "./copy";
+import LOGO from "../assets/logo-coin-tight.png";
 
 /**
  * "Save as story": a 1080×1920 image of an answer for WhatsApp Status / Instagram Stories, drawn on the phone
@@ -62,6 +63,14 @@ function leaf(ctx, x, y, s, color) {
   ctx.restore();
 }
 
+const loadImage = (src) =>
+  new Promise((res, rej) => {
+    const i = new Image();
+    i.onload = () => res(i);
+    i.onerror = rej;
+    i.src = src;
+  });
+
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
 /** @returns {Promise<Blob>} PNG */
@@ -98,15 +107,18 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
   const maxW = W - X * 2;
   let y = 230;
 
-  // Brand
-  ctx.fillStyle = "#0b1510";
-  ctx.beginPath();
-  ctx.arc(X + 38, y + 38, 38, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(201,162,74,0.35)";
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  leaf(ctx, X + 20, y + 14, 36, GOLD);
+  // Brand: the Golden Age logo
+  try {
+    const logo = await loadImage(LOGO);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(X + 40, y + 38, 44, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(logo, X - 4, y - 6, 88, 88);
+    ctx.restore();
+  } catch {
+    leaf(ctx, X + 20, y + 14, 36, GOLD);
+  }
   ctx.fillStyle = "#f3ead2";
   ctx.font = `600 46px "Cormorant Garamond", Georgia, serif`;
   ctx.textBaseline = "alphabetic";
@@ -192,12 +204,7 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
   // Footer: QR (the sharer's own link) and how to ask
   const qy = H - 220 - 220;
   const qr = await QRCode.toDataURL(link, { margin: 1, width: 188, color: { dark: "#14241c", light: "#fff8e6" } });
-  const img = await new Promise((res, rej) => {
-    const i = new Image();
-    i.onload = () => res(i);
-    i.onerror = rej;
-    i.src = qr;
-  });
+  const img = await loadImage(qr);
   ctx.fillStyle = CREAM;
   roundRect(ctx, X, qy, 220, 220, 24);
   ctx.fill();

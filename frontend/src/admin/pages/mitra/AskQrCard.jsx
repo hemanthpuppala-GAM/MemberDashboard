@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import { QRCodeCanvas } from "qrcode.react";
 import Card from "../../ui/Card";
 import Button from "../../ui/Button";
+import LOGO from "../../../assets/logo-coin-tight.png";
 
 /**
  * "Scan to ask": Mitra's own QR for posters, Zoom screens and WhatsApp. Scans open Mitra (counted below); the
@@ -28,16 +29,23 @@ export default function AskQrCard({ opens }) {
       x.fillStyle = bg;
       x.fillRect(0, 0, W, H);
       x.textAlign = "center";
+      const logo = await new Promise((res) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = () => res(null);
+        i.src = LOGO;
+      });
+      if (logo) x.drawImage(logo, W / 2 - 60, 20, 120, 120);
       x.fillStyle = "#c9a24a";
       x.font = `600 26px "Manrope", sans-serif`;
-      x.fillText("G O L D E N   A G E   W I S D O M", W / 2, 120);
+      x.fillText("G O L D E N   A G E   W I S D O M", W / 2, 172);
       x.fillStyle = "#fff8e6";
       x.font = `600 86px "Cormorant Garamond", Georgia, serif`;
-      x.fillText("Have a question", W / 2, 240);
-      x.fillText("about meditation?", W / 2, 330);
+      x.fillText("Have a question", W / 2, 262);
+      x.fillText("about meditation?", W / 2, 345);
       x.fillStyle = "#efe4c8";
       x.font = `500 38px "Manrope", sans-serif`;
-      x.fillText("Ask Dhyana Mitra", W / 2, 400);
+      x.fillText("Ask Dhyana Mitra", W / 2, 408);
       const qr = await QRCode.toDataURL(url, { margin: 1, width: 520, color: { dark: "#14241c", light: "#fff8e6" } });
       const img = await new Promise((res, rej) => {
         const i = new Image();

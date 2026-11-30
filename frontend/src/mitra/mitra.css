@@ -47,7 +47,7 @@
 /* ── top bar ── */
 .dm .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-block: calc(14px + env(safe-area-inset-top, 0px)) 6px; }
 .dm .brand { display: flex; align-items: center; gap: 10px; min-width: 0; text-decoration: none; color: inherit; }
-.dm .brand .mark { width: 34px; height: 34px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; flex: none; }
+.dm .brand .mark { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; display: block; }
 .dm .brand .name { font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1; }
 .dm .brand small { display: block; font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold-text); margin-top: 3px; white-space: nowrap; }
 .dm .chip { border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); border-radius: 999px; padding: 6px 10px; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
@@ -225,3 +225,5 @@
 .dm .qr-card h3 { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 600; }
 .dm .qr-card p { margin: 0; color: var(--muted); font-size: 14px; }
 .dm .qr-big { background: #fff8e6; border-radius: 18px; padding: 14px; }
+
+.dm .qr-card .qr-logo { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
