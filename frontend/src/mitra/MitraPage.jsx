@@ -11,7 +11,17 @@ import { makeStoryCard } from "./storyCard";
 import { BCP, LANG_NAME, T, UI, browserLang, fill, fromApiLang, isIndic } from "./copy";
 import "./mitra.css";
 
-const KEYS = { lang: "dm_lang", name: "dm_name", swipe: "dm_swipe" };
+const KEYS = { lang: "dm_lang", name: "dm_name", swipe: "dm_swipe", from: "dm_from" };
+const FROM_DAYS = 30;
+/** The share link that first brought this phone to Mitra (kept 30 days): later questions and shares credit it. */
+const readFrom = () => {
+  try {
+    const v = JSON.parse(read(KEYS.from, "") || "null");
+    return v && v.t && Date.now() - v.at < FROM_DAYS * 864e5 ? v.t : null;
+  } catch {
+    return null;
+  }
+};
 const read = (k, d) => {
   try {
     return localStorage.getItem(k) ?? d;
@@ -136,6 +146,7 @@ export default function MitraPage() {
       setAnswer({ ...a });
       setRelated(rel || []);
       setVia(v || null);
+      if (v?.token && !readFrom()) write(KEYS.from, JSON.stringify({ t: v.token, at: Date.now() }));
       setNotes({});
       setScreen("feed");
       if (pref === "auto") setLang(fromApiLang(a.lang, a.script));
@@ -186,7 +197,7 @@ export default function MitraPage() {
       const t0 = Date.now();
       const wait = () => new Promise((r) => setTimeout(r, Math.max(0, MIN_BREATHE_MS - (Date.now() - t0))));
       try {
-        const res = await mitraApi.ask(q, pref);
+        const res = await mitraApi.ask(q, pref, readFrom());
         await wait();
         if (res.found) openFeed(res, res.related, null);
         else {
@@ -393,7 +404,13 @@ export default function MitraPage() {
   // ── share ──
   const makeShare = useCallback(
     (a, name) =>
-      mitraApi.share(a.code, { name: name || undefined, parent: via && answer?.code === a.code ? via.token : undefined, channel: "link", lang: lang === "te_latn" ? "te" : lang }),
+      mitraApi.share(a.code, {
+        name: name || undefined,
+        parent: via && answer?.code === a.code ? via.token : undefined,
+        from: via && answer?.code === a.code ? undefined : readFrom() || undefined, // chain without the button
+        channel: "link",
+        lang: lang === "te_latn" ? "te" : lang,
+      }),
     [answer, lang, via],
   );
   const openShare = (a) => {
@@ -646,6 +663,10 @@ export default function MitraPage() {
                   onClose={closeFeed}
                   onShare={() => openShare(a)}
                   onVote={(v) => vote(a, v)}
+                  onImpact={(action) => {
+                    const from = via?.token || readFrom();
+                    if (from) mitraApi.shareEvent(from, action).catch(() => {});
+                  }}
                   onReport={(reason, note) => mitraApi.report(a.code, { reason, note: note || undefined, lang: lang === "te_latn" ? "te" : lang })}
                   onListen={() => listen(a)}
                   listening={reading === a.code}

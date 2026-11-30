@@ -61,13 +61,13 @@ export default function ShareLightPage() {
         title="Teachings you passed on"
         description={
           referral?.mitra
-            ? `${referral.mitra.passed_on} shared · opened ${referral.mitra.reached} time${referral.mitra.reached === 1 ? "" : "s"}${referral.mitra.chain > 1 ? ` · passed on through ${referral.mitra.chain} friends` : ""}`
-            : "Forward one of Sir's answers from Dhyana Mitra and it counts here."
+            ? `${referral.mitra.passed_on} shared · reached ${referral.mitra.reached} ${referral.mitra.reached === 1 ? "person" : "people"}${referral.mitra.askers ? ` · ${referral.mitra.askers} started asking Guruji's teachings` : ""}${referral.mitra.chain > 1 ? ` · passed on through ${referral.mitra.chain} friends` : ""}`
+            : "Forward one of Guruji's answers from Dhyana Mitra and it counts here."
         }
       >
         <div className="flex flex-wrap items-center gap-3">
           <IconBadge icon={Sparkles} tone="sacral" size={38} iconSize={16} />
-          <p className="min-w-0 flex-1 text-[13.5px] text-[var(--color-ink-soft)]">Ask Dhyana Mitra in your language, then tap Forward. Every friend who passes it on adds to your chain. No one is tracked, only the links.</p>
+          <p className="min-w-0 flex-1 text-[13.5px] text-[var(--color-ink-soft)]">Ask Dhyana Mitra in your language, then tap Forward. Everyone who opens it, shares it again or starts asking counts for you. No one is tracked, only the links.</p>
           <Button as={Link} to="/mitra">
             Open Dhyana Mitra
           </Button>

@@ -451,6 +451,45 @@ class DhyanaMitraTest extends TestCase
         $this->getJson('/api/v1/admin/mitra/stats')->assertJsonPath('library.qr_opens', 2);
     }
 
+    public function test_chains_build_without_the_button_and_newcomers_who_ask_or_play_are_counted(): void
+    {
+        $this->ingest();
+        $raman = $this->member();
+        $token = $raman->createToken('member')->plainTextToken;
+        $codeA = $this->withToken($token)->ask('dhyanam lo nidra enduku vastundi')->json('code');
+        $t1 = $this->withToken($token)->postJson("/api/v1/mitra/answers/{$codeA}/share", ['name' => 'Raman', 'channel' => 'whatsapp'])->json('token');
+        // Raman sharing again from his own link is not word of mouth: no self-chain.
+        $this->withToken($token)->postJson("/api/v1/mitra/answers/{$codeA}/share", ['from' => $t1])->assertJsonPath('hops', 1);
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders();
+
+        // Aruna opens Raman's link, then asks her own question twice (one person), plays the clip, subscribes.
+        $this->getJson("/api/v1/mitra/s/{$t1}")->assertOk();
+        $codeB = $this->ask('When does fear leave?', ['from' => $t1])->json('code');
+        $this->ask('When does fear leave? please', ['from' => $t1]);
+        $this->postJson("/api/v1/mitra/s/{$t1}/event", ['action' => 'play'])->assertOk();
+        $this->postJson("/api/v1/mitra/s/{$t1}/event", ['action' => 'play'])->assertOk();
+        $this->postJson("/api/v1/mitra/s/{$t1}/event", ['action' => 'subscribe'])->assertOk();
+        $this->postJson("/api/v1/mitra/s/{$t1}/event", ['action' => 'nonsense'])->assertStatus(422);
+        $share = MitraShare::where('token', $t1)->first();
+        $this->assertSame([1, 1, 1], [$share->askers, $share->plays, $share->subscribes]);
+
+        // She shares a different answer with WhatsApp, no "Pass it on": still chained to Raman's link.
+        $b = $this->postJson("/api/v1/mitra/answers/{$codeB}/share", ['from' => $t1, 'channel' => 'whatsapp'])->assertCreated();
+        $b->assertJsonPath('hops', 2);
+        $this->assertTrue((bool) MitraShare::where('token', $b->json('token'))->value('auto_parent'));
+
+        $this->withToken($token)->getJson('/api/v1/member/referral')->assertJsonPath('mitra.askers', 1);
+        $this->app['auth']->forgetGuards();
+        $this->flushHeaders();
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $this->getJson('/api/v1/admin/mitra/sharing')->assertOk()
+            ->assertJsonPath('totals.new_askers', 1)->assertJsonPath('totals.plays', 1)->assertJsonPath('totals.subscribes', 1)
+            ->assertJsonPath('totals.auto_linked', 1)
+            ->assertJsonPath('top_sharers.0.name', 'Raman Kumar')->assertJsonPath('top_sharers.0.new_askers', 1)
+            ->assertJsonPath('top_sharers.0.passed_on_by_others', 1)->assertJsonPath('top_sharers.0.longest_chain', 2);
+    }
+
     public function test_feedback_counts_votes(): void
     {
         $this->ingest();

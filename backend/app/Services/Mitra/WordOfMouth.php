@@ -26,7 +26,7 @@ class WordOfMouth
     public function __construct()
     {
         $this->shares = MitraShare::query()
-            ->get(['id', 'answer_id', 'parent_id', 'member_id', 'sharer_name', 'hops', 'channel', 'lang', 'opens', 'unique_opens', 'passes', 'created_at'])
+            ->get(['id', 'answer_id', 'parent_id', 'auto_parent', 'member_id', 'sharer_name', 'hops', 'channel', 'lang', 'opens', 'unique_opens', 'passes', 'askers', 'plays', 'subscribes', 'created_at'])
             ->keyBy('id');
         foreach ($this->shares as $s) {
             if ($s->parent_id && isset($this->shares[$s->parent_id])) {
@@ -98,6 +98,8 @@ class WordOfMouth
                 'reached' => $this->sum($below, 'unique_opens'),
                 'opens' => $this->sum($below, 'opens'),
                 'passed_on_by_others' => count($below) - $mine->count(),
+                'new_askers' => $this->sum($below, 'askers'),
+                'plays' => $this->sum($below, 'plays'),
                 'longest_chain' => $this->deepest($below),
                 'last_shared' => $mine->max('created_at')?->toIso8601String(),
             ];
@@ -114,6 +116,8 @@ class WordOfMouth
                 'opens' => $this->sum($ids, 'opens'),
                 'reached' => $this->sum($ids, 'unique_opens'),
                 'passes' => $links->whereNotNull('parent_id')->count(),
+                'new_askers' => $this->sum($ids, 'askers'),
+                'plays' => $this->sum($ids, 'plays'),
                 'longest_chain' => $this->deepest($ids),
             ];
         })->sortByDesc('reached')->values()->take(20);
@@ -130,6 +134,10 @@ class WordOfMouth
                 'opens' => (int) $s->sum('opens'),
                 'reached' => (int) $s->sum('unique_opens'),
                 'passed_on' => $s->whereNotNull('parent_id')->count(),
+                'auto_linked' => $s->where('auto_parent', true)->count(), // chained without the button
+                'new_askers' => (int) $s->sum('askers'),
+                'plays' => (int) $s->sum('plays'),
+                'subscribes' => (int) $s->sum('subscribes'),
                 'longest_chain' => (int) $s->max('hops'),
                 'sharers' => $s->whereNotNull('member_id')->pluck('member_id')->unique()->count(),
                 'visitor_links' => $s->whereNull('member_id')->count(),
@@ -162,6 +170,7 @@ class WordOfMouth
                 'id' => $x->id, 'sharer' => $x->sharer_name ?: ($x->member_id ? ($names[$x->member_id] ?? 'A member') : 'Someone'),
                 'member_id' => $x->member_id, 'hops' => (int) $x->hops, 'channel' => $x->channel, 'lang' => $x->lang,
                 'opens' => (int) $x->opens, 'reached' => (int) $x->unique_opens, 'passes' => (int) $x->passes,
+                'new_askers' => (int) $x->askers, 'plays' => (int) $x->plays, 'auto' => (bool) $x->auto_parent,
                 'at' => $x->created_at?->toIso8601String(), 'children' => $kids,
             ];
         };
@@ -195,6 +204,8 @@ class WordOfMouth
             'reached' => $this->sum($below, 'unique_opens'),
             'opens' => $this->sum($below, 'opens'),
             'passed_on_by_others' => count($below) - $mine->count(),
+            'new_askers' => $this->sum($below, 'askers'),
+            'plays' => $this->sum($below, 'plays'),
             'longest_chain' => $this->deepest($below),
             'last_shared' => $mine->max('created_at')?->toIso8601String(),
             'top' => $top->map(fn ($r) => $r + ['code' => $q[$r['answer_id']]->code ?? null, 'question' => ($q[$r['answer_id']] ?? null)?->question_native ?: ($q[$r['answer_id']]->question ?? '')])->values(),
