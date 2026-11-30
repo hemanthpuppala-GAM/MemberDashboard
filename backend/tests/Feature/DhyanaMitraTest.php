@@ -491,6 +491,28 @@ class DhyanaMitraTest extends TestCase
             ->assertJsonPath('top_sharers.0.passed_on_by_others', 1)->assertJsonPath('top_sharers.0.longest_chain', 2);
     }
 
+    public function test_off_topic_is_double_checked_against_the_talks(): void
+    {
+        $dir = sys_get_temp_dir().'/mitra-index-'.uniqid();
+        config(['services.gemini.embed_dims' => 8, 'mitra.index_dir' => $dir]);
+        Embeddings::flush();
+        $this->ingest();
+        Setting::updateOrCreate(['key' => 'advanced.gemini_api_key'], ['value' => 'gm-secret']);
+        $this->fakeEmbeddings();
+        $this->artisan('mitra:embed')->assertExitCode(0);
+
+        // Stored as off topic before this fix: asked again, it is checked against the talks and answered.
+        $old = MitraAnswer::create(['question' => 'politics aside, when does dread leave?', 'question_norm' => MitraAnswer::normalize('politics aside, when does dread leave?'), 'lang' => 'en', 'script' => 'native', 'found' => false, 'reason' => 'offtopic']);
+        // The first step calls it off topic ("politics"), but Guruji has spoken on exactly this: it is answered.
+        $this->assertNotSame($old->code, $this->ask('politics aside, when does dread leave?')->assertCreated()->assertJsonPath('found', true)->assertJsonPath('reason', 'answered')->json('code'));
+        // Truly unrelated stays politely declined.
+        $this->ask('which stock market share to buy')->assertCreated()->assertJsonPath('reason', 'offtopic');
+
+        array_map('unlink', glob("{$dir}/*") ?: []);
+        @rmdir($dir);
+        Embeddings::flush();
+    }
+
     public function test_feedback_counts_votes(): void
     {
         $this->ingest();
