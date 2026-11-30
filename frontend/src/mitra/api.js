@@ -12,6 +12,7 @@ export const mitraApi = {
   answer: (code) => memberFetch(`/mitra/answers/${encodeURIComponent(code)}`),
   shared: (token) => memberFetch(`/mitra/s/${encodeURIComponent(token)}`),
   report: (code, payload) => memberFetch(`/mitra/answers/${encodeURIComponent(code)}/report`, { method: "POST", body: payload }),
+  qrOpen: () => memberFetch("/mitra/qr-open", { method: "POST" }),
   feedback: (code, vote) => memberFetch(`/mitra/answers/${encodeURIComponent(code)}/feedback`, { method: "POST", body: { vote } }),
   share: (code, payload) => memberFetch(`/mitra/answers/${encodeURIComponent(code)}/share`, { method: "POST", body: payload }),
   team: (payload) => memberFetch("/mitra/team", { method: "POST", body: payload }),

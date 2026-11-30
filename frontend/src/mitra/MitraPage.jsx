@@ -7,6 +7,7 @@ import { useSupportNumbers } from "../ask/support";
 import Card, { LEAF } from "./Card";
 import { mitraApi, shareUrl } from "./api";
 import { useRecorder } from "./useRecorder";
+import { makeStoryCard } from "./storyCard";
 import { BCP, LANG_NAME, T, UI, browserLang, fill, fromApiLang, isIndic } from "./copy";
 import "./mitra.css";
 
@@ -103,6 +104,18 @@ export default function MitraPage() {
   useEffect(() => {
     document.title = "Dhyana Mitra · Golden Age Wisdom";
   }, []);
+  // Opened by scanning the "Scan to ask" QR: count it once, then tidy the address.
+  useEffect(() => {
+    const qs = new URLSearchParams(window.location.search);
+    if (qs.get("src") === "qr") {
+      mitraApi.qrOpen().catch(() => {});
+      qs.delete("src");
+      window.history.replaceState(null, "", window.location.pathname + (qs.toString() ? `?${qs}` : ""));
+    }
+  }, []);
+  const askUrl = `${window.location.origin}${import.meta.env.BASE_URL}mitra?src=qr`;
+  const [showQr, setShowQr] = useState(false);
+
   useEffect(() => {
     mitraApi.config(lang === "te_latn" ? "te" : lang).then(setConfig).catch(() => setConfig({ enabled: true, speech: false, samples: [] }));
   }, [lang]);
@@ -431,6 +444,36 @@ export default function MitraPage() {
     setSheet((s) => (s ? { ...s, copied: true } : s));
     setTimeout(() => setSheet((s) => (s ? { ...s, copied: false } : s)), 1800);
   };
+  // "Story image": a 1080×1920 picture of the answer with the sharer's own QR link (WhatsApp Status, Instagram Story).
+  const shareStory = async () => {
+    const share = await ensureShare();
+    if (!share) return;
+    const url = shareUrl(share.token);
+    setSheet((s) => (s ? { ...s, story: "making" } : s));
+    try {
+      const blob = await makeStoryCard({ a: sheet.a, lang, link: url, sharer: sharerName.trim() });
+      const file = new File([blob], "dhyana-mitra.png", { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: "Dhyana Mitra" });
+          setSheet((s) => (s ? { ...s, story: "" } : s));
+          return;
+        } catch {
+          /* dismissed: save it instead */
+        }
+      }
+      const href = URL.createObjectURL(blob);
+      const el = document.createElement("a");
+      el.href = href;
+      el.download = "dhyana-mitra.png";
+      el.click();
+      setTimeout(() => URL.revokeObjectURL(href), 4000);
+      setSheet((s) => (s ? { ...s, story: "saved" } : s));
+    } catch {
+      setSheet((s) => (s ? { ...s, story: "" } : s));
+    }
+  };
+
   const shareMore = async () => {
     const share = await ensureShare();
     if (!share) return;
@@ -531,8 +574,25 @@ export default function MitraPage() {
                   ))}
                 </div>
               </div>
+              <button className="qr-link" type="button" onClick={() => setShowQr(true)}>
+                ▦ {t("qrBtn")}
+              </button>
             </div>
             <div className="foot">{t("footer")}</div>
+            {showQr && (
+              <div className="qr-wrap" role="dialog" aria-modal="true" onClick={() => setShowQr(false)}>
+                <div className="qr-card" onClick={(e) => e.stopPropagation()}>
+                  <h3>{t("qrTitle")}</h3>
+                  <div className="qr-big">
+                    <QRCodeCanvas value={askUrl} size={232} level="M" includeMargin={false} bgColor="#fff8e6" fgColor="#14241c" />
+                  </div>
+                  <p>{t("qrSub")}</p>
+                  <button className="lite-btn" type="button" onClick={() => setShowQr(false)}>
+                    {t("close")}
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         )}
 
@@ -724,10 +784,14 @@ export default function MitraPage() {
                 <button type="button" className="ig" onClick={shareMore}>
                   📸 {t("shareMore")}
                 </button>
+                <button type="button" onClick={shareStory} disabled={sheet.story === "making"}>
+                  🖼️ {sheet.story === "making" ? t("storyMaking") : t("storyBtn")}
+                </button>
                 <button type="button" onClick={copyLink}>
                   🔗 {sheet.copied ? t("copied") : t("copyLink")}
                 </button>
               </div>
+              {sheet.story === "saved" && <p className="igNote">{t("storySaved")}</p>}
               {sheet.igNote ? <p className="igNote">{t("igNote")}</p> : <p className="igNote">{t("shareMoreHint")}</p>}
               <button className="close" type="button" onClick={() => setSheet(null)}>
                 {t("close")}

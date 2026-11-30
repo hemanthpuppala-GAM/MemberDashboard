@@ -12,6 +12,7 @@ import Toggle from "../../ui/Toggle";
 import { api } from "../../../lib/api";
 import { usePermissions } from "../../usePermissions";
 import WordOfMouthTab from "./WordOfMouthTab";
+import AskQrCard from "./AskQrCard";
 
 const TABS = [
   { key: "overview", label: "Overview", icon: BarChart3 },
@@ -97,6 +98,7 @@ function Overview({ stats, onOpen }) {
         <StatCard icon={BarChart3} label="Model tokens (in + out)" value={`${Math.round((t.tokens_in + t.tokens_out) / 1000)}k`} />
       </div>
       <MeaningSearch status={stats.library.meaning_search} passages={stats.library.passages} />
+      <AskQrCard opens={stats.library.qr_opens} />
       <ModelTest />
       <Card title="Last 14 days" description="Questions asked each day, and how many were answered from the talks.">
         <div className="h-56">

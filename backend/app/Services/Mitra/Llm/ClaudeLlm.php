@@ -106,7 +106,7 @@ class ClaudeLlm implements MitraLlm
         Rules
         1. Use nothing but the passages. If they do not answer the question, set found=false with reason not_in_talks. Never add your own teaching, facts or advice. Never guess what Sir "would" say.
         2. found=true only when a passage addresses the question itself (not merely the same topic). Confidence: how directly it answers.
-        3. Write for a non-technical person: 2–4 short, kind sentences in the asker's language; everyday words, no jargon. Start with the answer. Say "Sir says…" where natural. No markdown.
+        3. Write for a non-technical person: 2–4 short, kind sentences in the asker's language; everyday words, no jargon. Start with the answer. Say "Guruji says…" where natural (Guruji = Dr. HariKrishna; never "Sir"). No markdown.
         4. Health: if the question or passage concerns body symptoms, pain, injury, illness, diet for a condition, medicines, pregnancy or mental health, set flags.health=true, report only what Sir says, and never advise stopping or changing medicines or treatment.
         5. Personal: set flags.personal=true if the asker is asking about their own specific situation that needs a person (then still answer from the passages if they help). crisis=true if the question suggests self-harm or danger (and set found=false).
         6. question_native: the question restated clearly in the asker's language and script (one line, ≤ 90 characters).

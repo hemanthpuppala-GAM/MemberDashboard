@@ -14,6 +14,7 @@ use App\Models\People\Member;
 use App\Models\Settings\Setting;
 use App\Models\Support\Ticket;
 use App\Services\Mitra\Embeddings;
+use App\Services\Mitra\Naming;
 use App\Services\Mitra\Speech;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -431,6 +432,23 @@ class DhyanaMitraTest extends TestCase
         $this->getJson('/api/v1/admin/mitra/answers?check=reported')->assertJsonPath('total', 0);
         $this->assertSame(0, MitraReport::whereNull('resolved_at')->count());
         $this->postJson('/api/v1/mitra/answers/nosuchcode/report', ['reason' => 'wrong'])->assertNotFound();
+    }
+
+    public function test_guruji_is_named_the_same_for_everyone_and_qr_opens_are_counted(): void
+    {
+        $this->ingest();
+        $code = $this->ask('dhyanam lo nidra enduku vastundi')->json('code');
+        MitraAnswer::where('code', $code)->update(['summary_native' => 'Sir says sleep is natural. Sir also says keep practising.', 'summary_en' => "Sir's answer: sleep is natural."]);
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertOk()
+            ->assertJsonPath('summary', 'Guruji Dr. HariKrishna says sleep is natural. Guruji also says keep practising.')
+            ->assertJsonPath('summary_en', "Guruji Dr. HariKrishna's answer: sleep is natural.");
+        $this->assertSame('గురూజీ డా. హరికృష్ణ చెప్పారు. సర్వం సహజం.', Naming::publicize('సర్ చెప్పారు. సర్వం సహజం.'));
+        $this->assertSame('Sirsasana and Guruji', Naming::publicize('Sirsasana and Sir', false));
+
+        $this->postJson('/api/v1/mitra/qr-open')->assertOk();
+        $this->postJson('/api/v1/mitra/qr-open')->assertOk();
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $this->getJson('/api/v1/admin/mitra/stats')->assertJsonPath('library.qr_opens', 2);
     }
 
     public function test_feedback_counts_votes(): void

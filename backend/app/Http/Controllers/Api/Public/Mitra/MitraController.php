@@ -14,6 +14,7 @@ use App\Services\Mitra\Mitra;
 use App\Services\Mitra\Sharer;
 use App\Services\Mitra\Speech;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use RuntimeException;
@@ -22,6 +23,15 @@ use RuntimeException;
 class MitraController extends Controller
 {
     private const LANG_CHOICES = ['auto', 'en', 'te', 'te_latn', 'ta', 'kn', 'hi'];
+
+    /** Someone opened Mitra by scanning the "Scan to ask" QR (counted for Admin → Dhyana Mitra). */
+    public function qrOpen()
+    {
+        Cache::add('mitra.qr_opens', 0);
+        Cache::increment('mitra.qr_opens');
+
+        return response()->json(['ok' => true]);
+    }
 
     public function config(Request $request)
     {
