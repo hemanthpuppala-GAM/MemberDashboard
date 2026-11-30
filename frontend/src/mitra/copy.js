@@ -92,6 +92,17 @@ export const UI = {
   shareTitle: { en: "Forward this teaching", te: "ఈ బోధనను పంపండి", te_latn: "Ee bodhananu pampandi", ta: "இந்தப் போதனையைப் பகிருங்கள்", kn: "ಈ ಬೋಧನೆಯನ್ನು ಹಂಚಿ", hi: "यह शिक्षा आगे भेजें" },
   copyLink: { en: "Copy link", te: "లింక్ కాపీ", te_latn: "Link copy", ta: "இணைப்பை நகலெடு", kn: "ಲಿಂಕ್ ಕಾಪಿ", hi: "लिंक कॉपी करें" },
   copied: { en: "Copied ✓", te: "కాపీ అయింది ✓", te_latn: "Copy ayindi ✓", ta: "நகலெடுக்கப்பட்டது ✓", kn: "ಕಾಪಿ ಆಯಿತು ✓", hi: "कॉपी हो गया ✓" },
+  storyBtn: { en: "Story image", te: "స్టోరీ చిత్రం", te_latn: "Story chitram", ta: "ஸ்டோரி படம்", kn: "ಸ್ಟೋರಿ ಚಿತ್ರ", hi: "स्टोरी चित्र" },
+  storyMaking: { en: "Making the image…", te: "చిత్రం తయారవుతోంది…", te_latn: "Chitram tayaravutondi…", ta: "படம் தயாராகிறது…", kn: "ಚಿತ್ರ ತಯಾರಾಗುತ್ತಿದೆ…", hi: "चित्र बन रहा है…" },
+  storySaved: { en: "Image saved. Post it on your WhatsApp Status or Instagram Story 🙏", te: "చిత్రం సేవ్ అయింది. మీ వాట్సాప్ స్టేటస్ లేదా ఇన్‌స్టాగ్రామ్ స్టోరీలో పెట్టండి 🙏", te_latn: "Chitram save ayindi. Mee WhatsApp Status leda Instagram Story lo pettandi 🙏", ta: "படம் சேமிக்கப்பட்டது. உங்கள் வாட்ஸ்அப் ஸ்டேட்டஸ் அல்லது இன்ஸ்டாகிராம் ஸ்டோரியில் பகிருங்கள் 🙏", kn: "ಚಿತ್ರ ಉಳಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ವಾಟ್ಸಾಪ್ ಸ್ಟೇಟಸ್ ಅಥವಾ ಇನ್‌ಸ್ಟಾಗ್ರಾಮ್ ಸ್ಟೋರಿಯಲ್ಲಿ ಹಾಕಿ 🙏", hi: "चित्र सेव हो गया। इसे अपने व्हाट्सऐप स्टेटस या इंस्टाग्राम स्टोरी पर लगाएँ 🙏" },
+  storyLabel: { en: "Guruji answers", te: "గురూజీ సమాధానం", te_latn: "Guruji samadhanam", ta: "குருஜியின் பதில்", kn: "ಗುರೂಜಿ ಉತ್ತರ", hi: "गुरुजी का उत्तर" },
+  storyCredit: { en: "— Guruji Dr. HariKrishna, in his talk", te: "— గురూజీ డా. హరికృష్ణ, ప్రసంగంలో", te_latn: "— Guruji Dr. HariKrishna, prasangamlo", ta: "— குருஜி டாக்டர் ஹரிகிருஷ்ணா, உரையில்", kn: "— ಗುರೂಜಿ ಡಾ. ಹರಿಕೃಷ್ಣ, ಪ್ರವಚನದಲ್ಲಿ", hi: "— गुरुजी डॉ. हरिकृष्ण, प्रवचन में" },
+  storyPlays: { en: "Plays on Guruji's YouTube channel", te: "గురూజీ యూట్యూబ్ ఛానల్‌లో ప్లే అవుతుంది", te_latn: "Guruji YouTube channel lo play avutundi", ta: "குருஜியின் யூடியூப் சேனலில் ஓடும்", kn: "ಗುರೂಜಿ ಯೂಟ್ಯೂಬ್ ಚಾನಲ್‌ನಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ", hi: "गुरुजी के यूट्यूब चैनल पर चलेगा" },
+  storyScan: { en: "Scan or tap to watch Guruji", te: "స్కాన్ చేసి గురూజీని చూడండి", te_latn: "Scan chesi Guruji ni chudandi", ta: "ஸ்கேன் செய்து குருஜியைப் பாருங்கள்", kn: "ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಗುರೂಜಿಯನ್ನು ನೋಡಿ", hi: "स्कैन करके गुरुजी को देखें" },
+  storyAsk: { en: "Ask your own question: {site}", te: "మీ ప్రశ్న అడగండి: {site}", te_latn: "Mee prashna adagandi: {site}", ta: "உங்கள் கேள்வியைக் கேளுங்கள்: {site}", kn: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಕೇಳಿ: {site}", hi: "अपना प्रश्न पूछें: {site}" },
+  qrBtn: { en: "QR to ask", te: "అడగడానికి QR", te_latn: "Adagadaniki QR", ta: "கேட்க QR", kn: "ಕೇಳಲು QR", hi: "पूछने का QR" },
+  qrTitle: { en: "Scan to ask Dhyana Mitra", te: "ధ్యాన మిత్రను అడగడానికి స్కాన్ చేయండి", te_latn: "Dhyana Mitra nu adagadaniki scan cheyandi", ta: "தியான மித்ராவிடம் கேட்க ஸ்கேன் செய்யுங்கள்", kn: "ಧ್ಯಾನ ಮಿತ್ರನನ್ನು ಕೇಳಲು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ", hi: "ध्यान मित्र से पूछने के लिए स्कैन करें" },
+  qrSub: { en: "Show this to anyone: they scan it with their phone camera and ask in their own language.", te: "దీన్ని ఎవరికైనా చూపించండి: వారు ఫోన్ కెమెరాతో స్కాన్ చేసి తమ భాషలో అడగవచ్చు.", te_latn: "Deenni evarikaina chupinchandi: varu phone camera tho scan chesi tama bhasha lo adagavachu.", ta: "இதை யாருக்கும் காட்டுங்கள்: அவர்கள் போன் கேமராவால் ஸ்கேன் செய்து தங்கள் மொழியில் கேட்கலாம்.", kn: "ಇದನ್ನು ಯಾರಿಗಾದರೂ ತೋರಿಸಿ: ಅವರು ಫೋನ್ ಕ್ಯಾಮೆರಾದಿಂದ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ತಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಕೇಳಬಹುದು.", hi: "इसे किसी को भी दिखाएँ: वे फ़ोन कैमरे से स्कैन करके अपनी भाषा में पूछ सकते हैं।" },
   shareMore: { en: "More…", te: "మరిన్ని…", te_latn: "Marinni…", ta: "மேலும்…", kn: "ಇನ್ನಷ್ಟು…", hi: "और…" },
   shareMoreHint: { en: "Instagram, WhatsApp Status, SMS, email: your phone's own share menu.", te: "Instagram, WhatsApp Status, SMS, ఇమెయిల్: మీ ఫోన్ షేర్ మెనూ.", te_latn: "Instagram, WhatsApp Status, SMS, email: mee phone share menu.", ta: "Instagram, WhatsApp Status, SMS, மின்னஞ்சல்: உங்கள் ஃபோனின் பகிர்வு மெனு.", kn: "Instagram, WhatsApp Status, SMS, ಇಮೇಲ್: ನಿಮ್ಮ ಫೋನಿನ ಶೇರ್ ಮೆನು.", hi: "Instagram, WhatsApp Status, SMS, ईमेल: आपके फ़ोन का शेयर मेनू।" },
   igNote: { en: "Link copied. Open Instagram, start a Story or a DM, and paste it.", te: "లింక్ కాపీ అయింది. Instagram తెరిచి, Story లేదా DM లో పేస్ట్ చేయండి.", te_latn: "Link copy ayindi. Instagram terichi, Story leda DM lo paste cheyandi.", ta: "இணைப்பு நகலெடுக்கப்பட்டது. Instagram திறந்து Story அல்லது DM-இல் ஒட்டுங்கள்.", kn: "ಲಿಂಕ್ ಕಾಪಿ ಆಯಿತು. Instagram ತೆರೆದು Story ಅಥವಾ DM ನಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ.", hi: "लिंक कॉपी हो गया। Instagram खोलकर Story या DM में पेस्ट करें।" },
@@ -137,8 +148,38 @@ export const UI = {
 export function T(key, lang) {
   const o = UI[key];
   if (!o) return key;
-  if (Array.isArray(o[lang])) return o[lang];
-  return o[lang] ?? (lang === "te_latn" ? (o.en ?? o.te) : o.en);
+  if (Array.isArray(o[lang])) return o[lang].map((x) => publicize(x));
+  return publicize(o[lang] ?? (lang === "te_latn" ? (o.en ?? o.te) : o.en));
+}
+
+/**
+ * How Mitra names Dr. HariKrishna, the same for everyone: "Guruji Dr. HariKrishna" the first time in an answer,
+ * "Guruji" after that and on every button and label. The wording above says "Sir"; this turns it into the common
+ * name. One honorific only (no "garu"/"ji" on top). Mirrors App\Services\Mitra\Naming on the server.
+ */
+const FORMS = [
+  [/\bSir\b/gu, "Guruji Dr. HariKrishna", "Guruji"],
+  [/సర్(?=[\s\p{P}\u200C]|$)/gu, "గురూజీ డా. హరికృష్ణ", "గురూజీ"],
+  [/ಸರ್(?=[\s\p{P}\u200C]|$)/gu, "ಗುರೂಜಿ ಡಾ. ಹರಿಕೃಷ್ಣ", "ಗುರೂಜಿ"],
+  [/सर(?=[\s\p{P}\u200C]|$)/gu, "गुरुजी डॉ. हरिकृष्ण", "गुरुजी"],
+  [/சாரின்|சாருடைய/gu, "குருஜி டாக்டர் ஹரிகிருஷ்ணாவின்", "குருஜியின்"],
+  [/சார்(?=[\s\p{P}\u200C]|$)/gu, "குருஜி டாக்டர் ஹரிகிருஷ்ணா", "குருஜி"],
+];
+
+export function publicize(text, full = false) {
+  if (typeof text !== "string" || !text) return text;
+  let named = !full;
+  let out = text;
+  for (const [re, long, short] of FORMS) {
+    out = out.replace(re, () => {
+      if (!named) {
+        named = true;
+        return long;
+      }
+      return short;
+    });
+  }
+  return out;
 }
 
 export const fill = (s, values) => String(s).replace(/\{(\w+)\}/g, (_, k) => (values[k] ?? ""));

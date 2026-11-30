@@ -123,6 +123,7 @@ class Speech
         }
         $lang = in_array($lang, Language::LANGS, true) ? $lang : $answer->lang;
         $text = $lang === 'en' ? ($answer->summary_en ?: $answer->summary_native) : ($lang === $answer->lang ? $answer->summary_native : $answer->summary_en);
+        $text = Naming::publicize($text); // read aloud with his name, as on the card
         $text = mb_substr(trim((string) $text), 0, 700);
         if ($text === '') {
             return null;

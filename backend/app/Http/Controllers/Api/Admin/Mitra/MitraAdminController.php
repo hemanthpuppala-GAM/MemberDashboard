@@ -17,6 +17,7 @@ use App\Services\Mitra\Speech;
 use App\Services\Mitra\WordOfMouth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
@@ -78,6 +79,7 @@ class MitraAdminController extends Controller
                 'passages' => MitraChunk::count(),
                 'qa_rows' => MitraChunk::where('source', 'qa')->count(),
                 'meaning_search' => Embeddings::status(),
+                'qr_opens' => (int) Cache::get('mitra.qr_opens', 0), // opened by scanning the "Scan to ask" QR
             ],
             'top' => MitraAnswer::where('found', true)->where('status', '!=', 'hidden')->orderByDesc('asks')->limit(8)->get()->map(fn ($a) => $this->row($a))->values(),
             'gaps_recent' => MitraAnswer::where('found', false)->whereIn('reason', ['not_in_talks', 'unclear'])->where('status', '!=', 'hidden')->orderByDesc('id')->limit(12)->get()->map(fn ($a) => $this->row($a))->values(),
