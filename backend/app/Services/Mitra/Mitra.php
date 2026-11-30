@@ -210,6 +210,7 @@ class Mitra
         $since = self::meaningSince();
         $pool = [];
         MitraAnswer::query()->whereNotIn('id', $rejected)->where('found', true)
+            ->whereDoesntHave('reports', fn ($r) => $r->whereNull('resolved_at')) // reported 👎: not spread to other wordings till the team looks
             ->when($since, fn ($q) => $q->where(fn ($w) => $w->whereIn('status', ['approved', 'checked'])->orWhere('created_at', '>=', $since)))->where('status', '!=', 'hidden')->where('lang', $lang)->where('script', $script)
             ->whereNotNull('q_vector')->select(['id', 'question', 'question_en', 'q_vector', 'status'])
             ->chunkById(500, function ($rows) use (&$pool, $vector) {

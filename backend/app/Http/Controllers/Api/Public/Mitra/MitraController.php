@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Public\Mitra;
 
 use App\Http\Controllers\Controller;
 use App\Models\Mitra\MitraAnswer;
+use App\Models\Mitra\MitraReport;
 use App\Models\People\Member;
 use App\Models\Support\Ticket;
 use App\Services\Mitra\CapReached;
@@ -94,6 +95,25 @@ class MitraController extends Controller
         $answer->increment($data['vote']);
 
         return response()->json(['up' => (int) $answer->up, 'down' => (int) $answer->down]);
+    }
+
+    /** 👎 → "What's wrong?": the team sees it in Admin → Dhyana Mitra → Answers → Reported. */
+    public function report(Request $request, string $code)
+    {
+        $data = $request->validate([
+            'reason' => ['required', Rule::in(MitraReport::REASONS)],
+            'note' => ['nullable', 'string', 'max:500'],
+            'lang' => ['nullable', 'string', 'max:8'],
+        ]);
+        $answer = $this->answer($code);
+        $visitor = substr(hash('sha256', $request->ip().'|'.$request->userAgent().'|'.config('app.key')), 0, 32);
+        // One open report per reason per device; a second tap only updates the note.
+        $report = MitraReport::firstOrNew(['answer_id' => $answer->id, 'reason' => $data['reason'], 'visitor' => $visitor, 'resolved_at' => null]);
+        $report->fill(['note' => trim((string) ($data['note'] ?? '')) ?: $report->note, 'lang' => $data['lang'] ?? null, 'member_id' => $this->member()?->id]);
+        $report->created_at ??= now();
+        $report->save();
+
+        return response()->json(['ok' => true], 201);
     }
 
     public function share(Request $request, string $code)

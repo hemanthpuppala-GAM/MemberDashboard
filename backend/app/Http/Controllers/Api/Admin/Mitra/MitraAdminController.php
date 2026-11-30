@@ -55,6 +55,7 @@ class MitraAdminController extends Controller
                 'improved' => $all->clone()->where('check_verdict', 'improved')->count(),
                 'flagged' => $all->clone()->where('check_verdict', 'partial')->where('status', 'new')->count(),
                 'hidden_by_checker' => $all->clone()->where('check_verdict', 'wrong')->count(),
+                'reported' => $all->clone()->whereHas('reports', fn ($r) => $r->whereNull('resolved_at'))->count(),
                 'today' => (int) MitraAnswer::where('updated_at', '>=', $today)->sum('asks'),
                 'this_week' => (int) MitraAnswer::where('updated_at', '>=', $week)->sum('asks'),
                 'up' => (int) $all->clone()->sum('up'),
@@ -97,7 +98,9 @@ class MitraAdminController extends Controller
         if ($request->filled('lang')) {
             $q->where('lang', $request->query('lang'));
         }
-        if ($request->query('check') === 'flagged') {
+        if ($request->query('check') === 'reported') {
+            $q->whereHas('reports', fn ($r) => $r->whereNull('resolved_at')); // 👎 "What's wrong?" not yet looked at
+        } elseif ($request->query('check') === 'flagged') {
             $q->where('check_verdict', 'partial')->where('status', 'new'); // the checker could not fix it: a person should look
         } elseif ($request->query('check') === 'hidden') {
             $q->where('check_verdict', 'wrong');
@@ -142,6 +145,8 @@ class MitraAdminController extends Controller
             $answer->reviewed_at = Carbon::now();
         }
         $answer->save();
+        // The team has looked at it (approved, hid or corrected it): its open 👎 reports are resolved.
+        $answer->reports()->whereNull('resolved_at')->update(['resolved_at' => now()]);
         ActivityLog::create(['user_id' => auth('sanctum')->id(), 'action' => 'reviewed dhyana mitra answer', 'target_type' => 'MitraAnswer', 'target_id' => $answer->id, 'meta' => ['status' => $answer->status], 'ip_address' => request()->ip()]);
 
         return response()->json($this->row($answer->refresh(), true));
@@ -224,6 +229,7 @@ class MitraAdminController extends Controller
             'flags' => $a->flags ?? [], 'status' => $a->status, 'asks' => $a->asks, 'up' => $a->up, 'down' => $a->down, 'shares' => $a->shares()->count(),
             'clip' => $a->clip_video ? ['video' => $a->clip_video, 'start' => $a->clip_start, 'end' => $a->clip_end, 'title' => $a->clip_title, 'url' => "https://www.youtube.com/watch?v={$a->clip_video}&t={$a->clip_start}s"] : null,
             'summary_en' => $a->summary_en, 'ticket' => $a->ticket_id ? $a->ticket?->ref : null, 'created_at' => $a->created_at?->toIso8601String(),
+            'reports' => $a->reports()->orderByDesc('id')->limit(20)->get()->map(fn ($r) => ['id' => $r->id, 'reason' => $r->reason, 'note' => $r->note, 'lang' => $r->lang, 'open' => $r->resolved_at === null, 'at' => $r->created_at?->toIso8601String()])->values(),
             'check' => $a->checked_at ? ['verdict' => $a->check_verdict, 'note' => $a->check_note, 'at' => $a->checked_at->toIso8601String()] : null,
             'aliases' => $a->aliases()->whereNull('rejected_at')->orderByDesc('asks')->limit(20)->get()->map(fn (MitraAnswerAlias $x) => ['id' => $x->id, 'question' => $x->question, 'asks' => $x->asks, 'similarity' => $x->similarity])->values(),
         ];

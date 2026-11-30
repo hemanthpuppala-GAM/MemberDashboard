@@ -586,6 +586,7 @@ export default function MitraPage() {
                   onClose={closeFeed}
                   onShare={() => openShare(a)}
                   onVote={(v) => vote(a, v)}
+                  onReport={(reason, note) => mitraApi.report(a.code, { reason, note: note || undefined, lang: lang === "te_latn" ? "te" : lang })}
                   onListen={() => listen(a)}
                   listening={reading === a.code}
                   note={notes[a.code]}
