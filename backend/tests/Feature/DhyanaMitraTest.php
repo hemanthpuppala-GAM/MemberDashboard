@@ -221,6 +221,7 @@ class DhyanaMitraTest extends TestCase
         Setting::updateOrCreate(['key' => 'advanced.gemini_api_key'], ['value' => 'gm-secret']);
         $this->fakeEmbeddings();
         $before = $this->ask('When does fear leave?')->json('code'); // answered with word search only
+        MitraAnswer::where('code', $before)->update(['status' => 'checked']); // passed the automatic checker: still refreshed
         $this->travel(1)->minutes();
         $this->artisan('mitra:embed')->assertExitCode(0);
 
