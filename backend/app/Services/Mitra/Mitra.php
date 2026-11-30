@@ -71,7 +71,8 @@ class Mitra
         }
         // Answered before meaning search went on and never approved: answer it again with the better search.
         $since = self::meaningSince();
-        if ($cached && $cached->found && $cached->status === 'new' && $since && $cached->created_at < $since) {
+        // Only answers the team approved are kept; "new" and automatically "checked" ones follow the ranking of the day.
+        if ($cached && $cached->found && in_array($cached->status, ['new', 'checked'], true) && $since && $cached->created_at < $since) {
             $cached = null;
         }
         if ($cached) {
@@ -211,7 +212,7 @@ class Mitra
         $pool = [];
         MitraAnswer::query()->whereNotIn('id', $rejected)->where('found', true)
             ->whereDoesntHave('reports', fn ($r) => $r->whereNull('resolved_at')) // reported 👎: not spread to other wordings till the team looks
-            ->when($since, fn ($q) => $q->where(fn ($w) => $w->whereIn('status', ['approved', 'checked'])->orWhere('created_at', '>=', $since)))->where('status', '!=', 'hidden')->where('lang', $lang)->where('script', $script)
+            ->when($since, fn ($q) => $q->where(fn ($w) => $w->where('status', 'approved')->orWhere('created_at', '>=', $since)))->where('status', '!=', 'hidden')->where('lang', $lang)->where('script', $script)
             ->whereNotNull('q_vector')->select(['id', 'question', 'question_en', 'q_vector', 'status'])
             ->chunkById(500, function ($rows) use (&$pool, $vector) {
                 foreach ($rows as $r) {
