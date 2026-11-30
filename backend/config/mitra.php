@@ -28,6 +28,12 @@ return [
     'daily_cap' => (int) env('MITRA_DAILY_CAP', 400),
     // Passages shown to the model per question.
     'passages' => (int) env('MITRA_PASSAGES', 8),
+    // Ranking preference (a nudge, not a wall: a clearly better passage elsewhere still wins). Guruji teaches mostly
+    // in Telugu; edited videos before past live streams, which are rawer. Keys: "{language}.{format}" or "{language}".
+    'preference' => [
+        'te.video' => 1.5, 'te.short' => 1.5, 'te.stream' => 1.35, 'te' => 1.35,
+        'kn.video' => 1.1, 'en.video' => 1.1,
+    ],
     'index_dir' => env('MITRA_INDEX_DIR'),                        // meaning-search index (default storage/app/mitra)
 
     'languages' => ['en', 'te', 'ta', 'kn', 'hi'],

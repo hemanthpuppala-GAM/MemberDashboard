@@ -40,7 +40,7 @@ class Retriever
             }
         }
         if ($meaning === []) {
-            return self::passages($words, $limit);
+            return self::passages(self::prefer($words), $limit);
         }
 
         // Both searches vote (reciprocal rank fusion): a passage near the top of either list ranks high, and one
@@ -59,8 +59,8 @@ class Retriever
             $chunks[$c->id] = $c;
         }
         arsort($fused);
-        $scored = collect($fused)->filter(fn ($s, $id) => isset($chunks[$id]))
-            ->map(fn ($s, $id) => ['chunk' => $chunks[$id], 'score' => round($s * 1000, 2)])->values();
+        $scored = self::prefer(collect($fused)->filter(fn ($s, $id) => isset($chunks[$id]))
+            ->map(fn ($s, $id) => ['chunk' => $chunks[$id], 'score' => round($s * 1000, 2)])->values());
 
         return self::passages($scored, $limit);
     }
@@ -77,6 +77,26 @@ class Retriever
 
         return Cache::remember('mitra.allowed.'.md5($sig), 3600, fn () => array_fill_keys(MitraChunk::query()
             ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->pluck('mitra_chunks.id')->all(), true));
+    }
+
+    /**
+     * Guruji's preferred sources first: Telugu, and edited videos before past live streams (config mitra.preference).
+     * A multiplier on the score, so a clearly better passage in another language or a stream still comes first.
+     */
+    private static function prefer(Collection $scored): Collection
+    {
+        $weights = (array) config('mitra.preference', []);
+        if ($weights === [] || $scored->isEmpty()) {
+            return $scored;
+        }
+        $videos = MitraVideo::whereIn('id', $scored->map(fn ($r) => $r['chunk']->video_id)->unique()->values())->get(['id', 'language', 'format'])->keyBy('id');
+        $w = function (MitraChunk $c) use ($videos, $weights): float {
+            $v = $videos[$c->video_id] ?? null;
+
+            return $v ? (float) ($weights["{$v->language}.{$v->format}"] ?? $weights[$v->language] ?? 1.0) : 1.0;
+        };
+
+        return $scored->map(fn ($r) => ['chunk' => $r['chunk'], 'score' => $r['score'] * $w($r['chunk'])])->sortByDesc('score')->values();
     }
 
     /** Word search alone, best first. */

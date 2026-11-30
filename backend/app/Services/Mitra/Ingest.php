@@ -25,6 +25,7 @@ class Ingest
     {
         $log ??= fn (string $m) => null;
         $overrides = is_file("{$path}/videos.json") ? (json_decode((string) file_get_contents("{$path}/videos.json"), true) ?: []) : [];
+        self::$formats = is_file("{$path}/formats.json") ? (json_decode((string) file_get_contents("{$path}/formats.json"), true) ?: []) : [];
         $stats = ['videos' => 0, 'chunks' => 0, 'qa' => 0, 'skipped' => []];
 
         foreach (glob("{$path}/transcripts/*.json") ?: [] as $file) {
@@ -66,6 +67,9 @@ class Ingest
         return $stats;
     }
 
+    /** @var array<string, string> video id => video | stream | short (database/mitra/formats.json) */
+    private static array $formats = [];
+
     private static function video(string $code, string $title, string $lang, string $kind, array $over, int $duration, int $segments): MitraVideo
     {
         $title = trim(preg_replace('/\s+/u', ' ', $over['title'] ?? $title) ?? $title);
@@ -76,6 +80,7 @@ class Ingest
             'url' => "https://www.youtube.com/watch?v={$code}",
             'language' => $over['language'] ?? $lang,
             'kind' => $kind,
+            'format' => $over['format'] ?? (self::$formats[$code] ?? $video->format),
             'type' => in_array($type, MitraVideo::TYPES, true) ? $type : 'other',
             'speaker' => $over['speaker'] ?? MitraVideo::speakerFor($type),
             'duration_s' => max($video->duration_s ?? 0, $duration),

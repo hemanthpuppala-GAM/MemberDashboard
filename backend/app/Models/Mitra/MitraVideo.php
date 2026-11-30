@@ -12,7 +12,7 @@ class MitraVideo extends Model
 
     public const SPEAKERS = ['sir', 'member', 'mixed', 'unknown'];
 
-    protected $fillable = ['code', 'title', 'url', 'language', 'kind', 'type', 'speaker', 'included', 'duration_s', 'segments', 'notes'];
+    protected $fillable = ['code', 'title', 'url', 'language', 'kind', 'format', 'type', 'speaker', 'included', 'duration_s', 'segments', 'notes'];
 
     protected function casts(): array
     {
