@@ -10,7 +10,8 @@ const LEAF = "M60 8C34 30 20 48 20 70c0 22 18 40 40 40s40-18 40-40C100 48 86 30 
  */
 const YT_ORIGIN = "https://www.youtube-nocookie.com";
 
-export default function Card({ a, lang, first, via, swipeHint, channel, onClose, onShare, onVote, onListen, listening, note }) {
+export default function Card({ a, lang, first, via, swipeHint, channel, onClose, onShare, onVote, onReport, onListen, listening, note }) {
+  const [why, setWhy] = useState({ open: false, reason: "", note: "", sent: false, busy: false });
   const cat = CATEGORIES[a.category] || CATEGORIES.wisdom;
   const [playing, setPlaying] = useState(false); // the YouTube player is on the card
   const [cur, setCur] = useState(-1);
@@ -180,15 +181,61 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
         <button type="button" className={a.myVote === "up" ? "on" : ""} onClick={() => onVote("up")} aria-label="helpful">
           👍
         </button>
-        <button type="button" className={a.myVote === "down" ? "on" : ""} onClick={() => onVote("down")} aria-label="not helpful">
+        <button
+          type="button"
+          className={a.myVote === "down" ? "on" : ""}
+          onClick={() => {
+            onVote("down");
+            setWhy((w) => ({ ...w, open: !w.sent }));
+          }}
+          aria-label="not helpful"
+        >
           👎
         </button>
         <button type="button" className="primary" onClick={onShare}>
           📤 {first && via ? T("passOn", lang) : T("forward", lang)}
         </button>
       </div>
+      {why.open && !why.sent && onReport && (
+        <div className="why">
+          <p className="why-title">{T("whatsWrong", lang)}</p>
+          <div className="why-chips">
+            {[
+              ["wrong", "rWrong"],
+              ["missed_point", "rMissed"],
+              ["clip_time", "rClip"],
+              ["other", "rOther"],
+            ].map(([k, label]) => (
+              <button key={k} type="button" className={why.reason === k ? "on" : ""} onClick={() => setWhy((w) => ({ ...w, reason: k }))}>
+                {T(label, lang)}
+              </button>
+            ))}
+          </div>
+          {why.reason && (
+            <>
+              <textarea rows={2} maxLength={500} placeholder={T("reportNote", lang)} value={why.note} onChange={(e) => setWhy((w) => ({ ...w, note: e.target.value }))} />
+              <button
+                type="button"
+                className="why-send"
+                disabled={why.busy}
+                onClick={async () => {
+                  setWhy((w) => ({ ...w, busy: true }));
+                  try {
+                    await onReport(why.reason, why.note.trim());
+                    setWhy((w) => ({ ...w, sent: true, open: false, busy: false }));
+                  } catch {
+                    setWhy((w) => ({ ...w, busy: false }));
+                  }
+                }}
+              >
+                {why.busy ? "…" : T("reportSend", lang)}
+              </button>
+            </>
+          )}
+        </div>
+      )}
       <div className="note" aria-live="polite">
-        {note || ""}
+        {why.sent ? T("reported", lang) : note || ""}
       </div>
 
       {first && via && (

@@ -208,3 +208,12 @@
 @media (prefers-reduced-motion: reduce) {
   .dm .leaf-btn svg, .dm .breathe-leaf, .dm .leaf-btn::before, .dm .bars i, .dm .swipe .hand { animation: none !important; }
 }
+
+/* 👎 → "What's wrong?" */
+.dm .card .why { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.06); }
+.dm .card .why-title { margin: 0; font-weight: 600; }
+.dm .card .why-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dm .card .why-chips button { border: 1px solid rgba(255, 255, 255, 0.25); background: transparent; color: inherit; border-radius: 999px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+.dm .card .why-chips button.on { background: var(--gold, #c9a24a); color: #14241c; border-color: transparent; }
+.dm .card .why textarea { width: 100%; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.2); color: inherit; padding: 8px; font: inherit; font-size: 13px; resize: vertical; }
+.dm .card .why-send { align-self: flex-start; border: 0; border-radius: 999px; padding: 7px 14px; background: var(--gold, #c9a24a); color: #14241c; font: inherit; font-weight: 600; cursor: pointer; }

@@ -66,6 +66,11 @@ class MitraAnswer extends Model
         return mb_substr(trim($q), 0, 190);
     }
 
+    public function reports(): HasMany
+    {
+        return $this->hasMany(MitraReport::class, 'answer_id');
+    }
+
     public function aliases(): HasMany
     {
         return $this->hasMany(MitraAnswerAlias::class, 'answer_id');

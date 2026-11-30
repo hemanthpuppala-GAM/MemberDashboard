@@ -22,6 +22,7 @@ const TABS = [
 const LANG = { en: "English", te: "Telugu", ta: "Tamil", kn: "Kannada", hi: "Hindi" };
 const REASON = { answered: "Answered", not_in_talks: "Not in the talks", offtopic: "Off topic", crisis: "Crisis", unclear: "Unclear", cap: "Daily cap" };
 const STATUS_TONE = { new: "neutral", checked: "info", approved: "success", hidden: "danger" };
+const REPORT = { wrong: "❌ Wrong answer", missed_point: "🎯 Missed Sir's point", clip_time: "⏱️ Clip starts in the wrong place", other: "✏️ Something else" };
 const CHECK = { good: "Passed the checker", improved: "Improved by the checker (answered again with more passages)", partial: "Flagged by the checker: misses Sir's main point", wrong: "Hidden by the checker: not supported by the passages" };
 const input = "w-full rounded-lg border border-[var(--a-border)] bg-[var(--a-bg-surface)] px-3 py-2 text-[13.5px] text-[var(--a-text-primary)]";
 const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -89,7 +90,7 @@ function Overview({ stats, onOpen }) {
         <StatCard icon={MessageSquareText} label={`Questions asked · ${t.distinct} distinct${t.reused ? ` · ${t.reused} reused by meaning` : ""}`} value={t.questions} spark={stats.days.map((d) => d.asked)} />
         <StatCard icon={Sparkles} label={`Answered from the talks · ${rate}%`} value={t.answered} spark={stats.days.map((d) => d.answered)} />
         <StatCard icon={CheckCircle2} label={`Approved by the team · ${t.checked} checked automatically (${t.improved} improved) · ${t.flagged} flagged · ${t.hidden_by_checker} hidden`} value={t.approved} />
-        <StatCard icon={HelpCircle} label="Gaps (not in the talks yet)" value={t.gaps} />
+        <StatCard icon={HelpCircle} label={`Gaps (not in the talks yet) · ${t.reported ?? 0} reported 👎 to look at`} value={t.gaps} />
         <StatCard icon={Share2} label={`Pass-it-on links · opened ${t.share_opens} times · longest chain ${t.longest_chain}`} value={t.shares} />
         <StatCard icon={ThumbsUp} label={`Helpful 👍 · ${t.down} not helpful`} value={t.up} />
         <StatCard icon={Film} label={`Talks searched · ${stats.library.passages} passages, ${stats.library.qa_rows} Q&A rows`} value={`${stats.library.included}/${stats.library.videos}`} />
@@ -236,6 +237,7 @@ function Answers({ onOpen }) {
         </select>
         <select className={`${input} w-auto`} value={filters.check} onChange={set("check")}>
           <option value="">Any check result</option>
+          <option value="reported">Reported by people (👎)</option>
           <option value="flagged">Flagged for the team</option>
           <option value="hidden">Hidden by the checker</option>
         </select>
@@ -364,6 +366,25 @@ function AnswerDrawer({ row, onClose, onSaved }) {
             <div className="text-[var(--a-text-primary)]">{a.question}</div>
             {a.question_en && <div className="text-[var(--a-text-muted)]">{a.question_en}</div>}
           </div>
+          {a.reports?.length > 0 && (
+            <div className="rounded-lg bg-[var(--a-warning-soft,#fff4e0)] px-3 py-2 text-[12.5px] text-[var(--a-text-primary)]">
+              <strong>Reported by people (👎):</strong>
+              <ul className="mt-1 flex flex-col gap-0.5">
+                {a.reports.map((r) => (
+                  <li key={r.id} className={r.open ? "" : "opacity-60"}>
+                    {REPORT[r.reason] || r.reason}
+                    {r.note && <> · "{r.note}"</>}
+                    <span className="text-[var(--a-text-muted)]">
+                      {" "}
+                      · {new Date(r.at).toLocaleDateString()}
+                      {r.open ? "" : " · resolved"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-1 text-[var(--a-text-muted)]">Approving, hiding or saving a correction marks these as resolved.</div>
+            </div>
+          )}
           {a.check && (
             <p className={`rounded-lg px-3 py-2 text-[12.5px] ${a.check.verdict === "partial" || a.check.verdict === "wrong" ? "bg-[var(--a-warning-soft,#fff4e0)] text-[var(--a-text-primary)]" : "bg-[var(--a-bg-surface-2)] text-[var(--a-text-muted)]"}`}>
               <strong>{CHECK[a.check.verdict] || a.check.verdict}.</strong> {a.check.note}

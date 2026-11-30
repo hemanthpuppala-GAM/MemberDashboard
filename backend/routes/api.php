@@ -120,6 +120,7 @@ Route::prefix('v1')->group(function () {
         Route::post('/ask', [MitraController::class, 'ask'])->middleware('throttle:10,1,mitra-ask');
         Route::get('/answers/{code}', [MitraController::class, 'show']);
         Route::post('/answers/{code}/feedback', [MitraController::class, 'feedback'])->middleware('throttle:30,1,mitra-vote');
+        Route::post('/answers/{code}/report', [MitraController::class, 'report'])->middleware('throttle:10,1,mitra-report');
         Route::post('/answers/{code}/share', [MitraController::class, 'share'])->middleware('throttle:20,1,mitra-share');
         Route::get('/answers/{code}/audio', [MitraController::class, 'audio'])->middleware('throttle:30,1,mitra-audio');
         Route::get('/s/{token}', [MitraController::class, 'shared']);

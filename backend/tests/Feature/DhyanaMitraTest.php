@@ -7,6 +7,7 @@ use App\Models\Auth\User;
 use App\Models\Mitra\MitraAnswer;
 use App\Models\Mitra\MitraAudio;
 use App\Models\Mitra\MitraChunk;
+use App\Models\Mitra\MitraReport;
 use App\Models\Mitra\MitraShare;
 use App\Models\Mitra\MitraVideo;
 use App\Models\People\Member;
@@ -405,6 +406,31 @@ class DhyanaMitraTest extends TestCase
 
         $this->getJson('/api/v1/mitra/s/nosuchtoken')->assertNotFound();
         $this->postJson("/api/v1/mitra/answers/{$code}/share", ['parent' => 'nosuchtoken'])->assertCreated()->assertJsonPath('hops', 1);
+    }
+
+    public function test_thumbs_down_whats_wrong_reaches_the_team_and_stops_reuse_till_reviewed(): void
+    {
+        $this->ingest();
+        $code = $this->ask('dhyanam lo nidra enduku vastundi')->json('code');
+        $this->postJson("/api/v1/mitra/answers/{$code}/report", ['reason' => 'nonsense'])->assertStatus(422);
+        $this->postJson("/api/v1/mitra/answers/{$code}/report", ['reason' => 'clip_time', 'note' => 'Sir starts at 1:10', 'lang' => 'te'])->assertCreated();
+        $this->postJson("/api/v1/mitra/answers/{$code}/report", ['reason' => 'clip_time', 'note' => 'Sir starts at 1:12'])->assertCreated(); // same phone: updated
+        $this->postJson("/api/v1/mitra/answers/{$code}/report", ['reason' => 'missed_point'])->assertCreated();
+        $this->assertSame(2, MitraReport::count());
+        $this->assertSame('Sir starts at 1:12', MitraReport::where('reason', 'clip_time')->value('note'));
+
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $this->getJson('/api/v1/admin/mitra/stats')->assertJsonPath('totals.reported', 1);
+        $list = $this->getJson('/api/v1/admin/mitra/answers?check=reported')->assertOk()->assertJsonPath('total', 1)->assertJsonPath('data.0.code', $code);
+        $this->assertCount(2, $list->json('data.0.reports'));
+        $this->assertTrue($list->json('data.0.reports.0.open'));
+
+        // The team corrects the clip: the reports are resolved and the answer leaves the Reported list.
+        $id = MitraAnswer::where('code', $code)->value('id');
+        $this->patchJson("/api/v1/admin/mitra/answers/{$id}", ['clip_start' => 70, 'clip_end' => 130])->assertOk();
+        $this->getJson('/api/v1/admin/mitra/answers?check=reported')->assertJsonPath('total', 0);
+        $this->assertSame(0, MitraReport::whereNull('resolved_at')->count());
+        $this->postJson('/api/v1/mitra/answers/nosuchcode/report', ['reason' => 'wrong'])->assertNotFound();
     }
 
     public function test_feedback_counts_votes(): void
