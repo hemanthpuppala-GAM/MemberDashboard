@@ -71,6 +71,11 @@ class Mitra
         }
         // Answered before meaning search went on and never approved: answer it again with the better search.
         $since = self::meaningSince();
+        // A stored "off topic" reply is re-checked against the talks (the first step used to refuse Guruji's wider
+        // subjects, such as tensor rings): if the talks are close, the question is answered properly this time.
+        if ($cached && $cached->reason === 'offtopic' && ($v = Embeddings::question($text)) !== null && self::closeToTalks($text, $v)) {
+            $cached = null;
+        }
         // Only answers the team approved are kept; "new" and automatically "checked" ones follow the ranking of the day.
         if ($cached && $cached->found && in_array($cached->status, ['new', 'checked'], true) && $since && $cached->created_at < $since) {
             $cached = null;
@@ -125,6 +130,11 @@ class Mitra
 
         if ($u['intent'] === 'crisis') {
             return MitraAnswer::create($base + ['found' => false, 'reason' => 'crisis', 'category' => 'personal', 'flags' => ['health' => false, 'personal' => true, 'crisis' => true], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut]);
+        }
+        // "Off topic" is double-checked against the talks: Guruji teaches far beyond meditation (pyramids, tensor
+        // rings, crystals, other dimensions…). If a passage is this close in meaning, it is his topic after all.
+        if ($u['intent'] === 'offtopic' && $vector !== null && self::closeToTalks($text, $vector)) {
+            $u['intent'] = 'teaching';
         }
         if (in_array($u['intent'], ['offtopic', 'chitchat'], true)) {
             return MitraAnswer::create($base + ['found' => false, 'reason' => 'offtopic', 'flags' => ['health' => false, 'personal' => false, 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut]);
@@ -252,6 +262,23 @@ class Mitra
         $answer->increment('asks');
 
         return $answer->refresh();
+    }
+
+    /** A question this close in meaning to some passage is about something Guruji has spoken on (measured: his
+     * topics 0.70–0.73; cricket, horoscopes, stocks, trivia 0.53–0.66). */
+    private const TOPIC_FLOOR = 0.69;
+
+    private static function closeToTalks(string $text, string $vector): bool
+    {
+        try {
+            $near = Embeddings::nearest($text, Retriever::allowed(), 1, $vector);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
+
+        return $near !== [] && reset($near) >= self::TOPIC_FLOOR;
     }
 
     /** How close in meaning a passage must be to be offered as "may help" when no answer can be written. */
