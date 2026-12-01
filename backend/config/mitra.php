@@ -19,6 +19,9 @@ return [
     // Automatic checker (mitra:check, every minute in the background): reads each new answer against its passages;
     // passes become "checked", misses are answered once more with more passages, wrong ones are hidden.
     'auto_check' => (bool) env('MITRA_AUTO_CHECK', true),
+    // A one-to-three-word question the first step called off topic is still answered when it is nearly as close in
+    // meaning as a full question and one of its words is in at least this many of Guruji's passages (Mitra::closeToTalks).
+    'short_topic_passages' => (int) env('MITRA_SHORT_TOPIC_PASSAGES', 3),
     'check_model' => env('MITRA_CHECK_MODEL', 'claude-opus-5-5'),
     'check_effort' => env('MITRA_CHECK_EFFORT', 'low'),
     'check_batch' => (int) env('MITRA_CHECK_BATCH', 4),        // answers checked per run
