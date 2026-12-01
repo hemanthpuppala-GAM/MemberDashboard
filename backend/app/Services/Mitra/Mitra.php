@@ -284,8 +284,35 @@ class Mitra
             return false;
         }
 
-        return $near !== [] && reset($near) >= self::TOPIC_FLOOR;
+        if ($near === []) {
+            return false;
+        }
+        $sim = (float) reset($near);
+        if ($sim >= self::TOPIC_FLOOR) {
+            return true;
+        }
+
+        // A bare word or two ("pyramid", "aura", "anti aging") scores lower in meaning than a full question. Such a
+        // question is his topic when it is nearly as close AND one of its words is in his talks a few times (but is
+        // not a common word): measured, "pyramid" 0.68 and 20 passages, "aura" 27; cricket, bitcoin, horoscope 0;
+        // modi, astrology 1.
+        $words = Terms::tokenize($text);
+        if ($sim < self::SHORT_FLOOR || count($words) > 3) {
+            return false;
+        }
+        foreach ($words as $w) {
+            if (mb_strlen($w) >= 3) {
+                $n = Terms::passagesWith($w);
+                if ($n >= (int) config('mitra.short_topic_passages', 3) && $n <= 400) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
+
+    private const SHORT_FLOOR = 0.65;
 
     /** How close in meaning a passage must be to be offered as "may help" when no answer can be written. */
     private const SUGGEST_FLOOR = 0.68;

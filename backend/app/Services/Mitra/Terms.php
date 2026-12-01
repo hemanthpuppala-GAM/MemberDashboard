@@ -34,6 +34,18 @@ class Terms
         return MitraChunk::max('id').'|'.MitraChunk::count();
     }
 
+    /** In how many passages of the searched talks a word appears (the matching rules of word search). */
+    public static function passagesWith(string $word): int
+    {
+        if (! self::ready()) {
+            return 0;
+        }
+
+        return (int) DB::table('mitra_terms')->join('mitra_chunks', 'mitra_chunks.id', '=', 'mitra_terms.chunk_id')
+            ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)
+            ->where(fn ($q) => self::where($q, $word))->distinct()->count('mitra_terms.chunk_id');
+    }
+
     public static function ready(): bool
     {
         return Cache::get(self::KEY) === self::signature();

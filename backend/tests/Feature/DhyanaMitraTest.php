@@ -160,7 +160,7 @@ class DhyanaMitraTest extends TestCase
                 $t = mb_strtolower($r['content']['parts'][0]['text']);
                 $has = fn (array $ws) => array_reduce($ws, fn ($c, $w) => $c || str_contains($t, $w), false);
 
-                return ['values' => [$has(['sleep', 'asleep', 'నిద్ర']) ? 1 : 0, $has(['fear', 'dread', 'భయం']) ? 1 : 0, $has(['stock', 'market']) ? 1 : 0, 0, 0, 0, 0, 0.2]];
+                return ['values' => [$has(['sleep', 'asleep', 'నిద్ర']) ? 1 : 0, $has(['fear', 'dread', 'భయం']) ? 1 : 0, $has(['stock', 'market']) ? 1 : 0, 0, $has(['cricket']) ? 1.13 : 0, 0, 0, 0.2]];
             }, $request['requests']);
 
             return Http::response(['embeddings' => $vectors]);
@@ -507,6 +507,27 @@ class DhyanaMitraTest extends TestCase
         $this->assertNotSame($old->code, $this->ask('politics aside, when does dread leave?')->assertCreated()->assertJsonPath('found', true)->assertJsonPath('reason', 'answered')->json('code'));
         // Truly unrelated stays politely declined.
         $this->ask('which stock market share to buy')->assertCreated()->assertJsonPath('reason', 'offtopic');
+
+        array_map('unlink', glob("{$dir}/*") ?: []);
+        @rmdir($dir);
+        Embeddings::flush();
+    }
+
+    public function test_a_word_or_two_on_his_topic_is_answered_even_when_its_meaning_score_is_lower(): void
+    {
+        $dir = sys_get_temp_dir().'/mitra-index-'.uniqid();
+        config(['services.gemini.embed_dims' => 8, 'mitra.index_dir' => $dir]);
+        Embeddings::flush();
+        $this->ingest();
+        Setting::updateOrCreate(['key' => 'advanced.gemini_api_key'], ['value' => 'gm-secret']);
+        $this->fakeEmbeddings();
+        $this->artisan('mitra:embed')->assertExitCode(0);
+        config(['mitra.short_topic_passages' => 1]); // the test library is small: "sleep" is in one passage
+
+        // Called off topic by the first step and only 0.67 close in meaning (below the bar for a full question), but
+        // it is two words and "sleep" is in several of his passages: answered. A full sentence that close is not.
+        $this->ask('cricket and sleep, what is the score today?')->assertCreated()->assertJsonPath('reason', 'offtopic');
+        $this->ask('cricket sleep')->assertCreated()->assertJsonPath('found', true);
 
         array_map('unlink', glob("{$dir}/*") ?: []);
         @rmdir($dir);
