@@ -20,6 +20,34 @@ const TABS = [
   { key: "talks", label: "Talks", icon: Film },
   { key: "sharing", label: "Word of mouth", icon: Share2 },
 ];
+/** The nightly topic check (php artisan mitra:topics): Guruji's subjects asked every night, failures listed. */
+function TopicCheck({ check }) {
+  if (!check) {
+    return (
+      <Card title="Nightly topic check" description="Every night at 2:13 am Mitra is asked about 120 of Guruji's subjects (pyramid, karma, RAS, kundalini…). The first results appear after tonight's run." />
+    );
+  }
+  const ok = check.failures.length === 0;
+  return (
+    <Card
+      title={`Nightly topic check · ${check.answered} of ${check.total} answered`}
+      description={`Last run ${new Date(check.ran_at).toLocaleString()}. Guruji's subjects are asked every night at 2:13 am; a topic that stops getting an answer shows up here. Topics: database/mitra/topics.txt.`}
+    >
+      {ok ? (
+        <p className="text-[13.5px] text-[var(--a-text-muted)]">✅ Every topic was answered from the talks.</p>
+      ) : (
+        <ul className="flex flex-col gap-1 text-[13.5px]">
+          {check.failures.map((f) => (
+            <li key={f.topic}>
+              <span className="font-medium">{f.topic}</span> <span className="text-[var(--a-text-muted)]">· {REASON[f.reason] || f.reason}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
 const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const LANG = { en: "English", te: "Telugu", ta: "Tamil", kn: "Kannada", hi: "Hindi" };
 const REASON = { answered: "Answered", not_in_talks: "Not in the talks", offtopic: "Off topic", crisis: "Crisis", unclear: "Unclear", cap: "Daily cap" };
@@ -102,6 +130,7 @@ function Overview({ stats, onOpen }) {
           value={stats.spend ? inr(stats.spend.total.inr) : "—"}
         />
       </div>
+      <TopicCheck check={stats.topic_check} />
       <MeaningSearch status={stats.library.meaning_search} passages={stats.library.passages} />
       <AskQrCard opens={stats.library.qr_opens} />
       <ModelTest />

@@ -15,6 +15,7 @@ use App\Services\Mitra\Llm\LlmUnavailable;
 use App\Services\Mitra\Mitra;
 use App\Services\Mitra\Speech;
 use App\Services\Mitra\Spend;
+use App\Services\Mitra\TopicCheck;
 use App\Services\Mitra\WordOfMouth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -72,6 +73,7 @@ class MitraAdminController extends Controller
                 'reused' => (int) MitraAnswerAlias::whereNull('rejected_at')->sum('asks'),
             ],
             'spend' => Spend::summary(),
+            'topic_check' => TopicCheck::last(),
             'days' => $days,
             'by_lang' => $byLang,
             'by_category' => $byCat,

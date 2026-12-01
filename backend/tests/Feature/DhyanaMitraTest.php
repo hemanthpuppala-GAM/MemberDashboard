@@ -582,6 +582,30 @@ class DhyanaMitraTest extends TestCase
             ->assertJsonPath('spend.total.usd', 4.68)->assertJsonPath('spend.total.inr', 412);
     }
 
+    public function test_the_nightly_topic_check_lists_topics_without_an_answer_and_is_not_counted(): void
+    {
+        $this->ingest();
+        $file = tempnam(sys_get_temp_dir(), 'topics');
+        file_put_contents($file, "# a comment\ndhyanam lo nidra enduku vastundi\n\nwhat is my horoscope for tomorrow\n");
+        config(['mitra.topics_path' => $file]);
+
+        $this->artisan('mitra:topics')->expectsOutputToContain('Topic check: 1 of 2 answered')->assertExitCode(0);
+        $this->artisan('mitra:topics')->assertExitCode(0); // a second night reuses the stored answers
+        $this->assertSame(0, (int) MitraAnswer::sum('asks'), 'the check is not counted as questions asked');
+
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $this->getJson('/api/v1/admin/mitra/stats')->assertOk()
+            ->assertJsonPath('topic_check.total', 2)->assertJsonPath('topic_check.answered', 1)
+            ->assertJsonPath('topic_check.failures.0.topic', 'what is my horoscope for tomorrow')
+            ->assertJsonPath('topic_check.failures.0.reason', 'offtopic')
+            ->assertJsonPath('totals.questions', 0);
+        // A real asker still counts as usual.
+        $this->app['auth']->forgetGuards();
+        $this->ask('dhyanam lo nidra enduku vastundi');
+        $this->assertSame(1, (int) MitraAnswer::sum('asks'));
+        @unlink($file);
+    }
+
     public function test_feedback_counts_votes(): void
     {
         $this->ingest();

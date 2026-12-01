@@ -49,6 +49,18 @@ Artisan::command('mitra:check {--limit= : Answers to check this run}', function 
     return 0;
 })->purpose("Check Dhyana Mitra's new answers against Sir's passages (runs every minute)");
 
+// Dhyana Mitra's nightly topic check (2:13 am India time): asks every topic in database/mitra/topics.txt and records
+// the ones that got no answer, for Admin → Dhyana Mitra. Stored answers are reused, so most nights cost almost nothing.
+Schedule::command('mitra:topics')->dailyAt('02:13')->timezone('Asia/Kolkata')->withoutOverlapping(120)
+    ->when(fn () => \App\Services\Mitra\Mitra::enabled() && config('mitra.llm') !== 'fake');
+
+Artisan::command('mitra:topics', function () {
+    $r = \App\Services\Mitra\TopicCheck::run(fn ($m) => $this->line('  '.$m));
+    $this->info("Topic check: {$r['answered']} of {$r['total']} answered.");
+
+    return 0;
+})->purpose('Ask Dhyana Mitra every topic in database/mitra/topics.txt and record the ones without an answer');
+
 // Dhyana Mitra's word index: filled after a deploy or ingest (a no-op once complete).
 Schedule::command('mitra:terms')->everyFiveMinutes()->withoutOverlapping(30)
     ->when(fn () => \Illuminate\Support\Facades\Schema::hasTable('mitra_terms') && ! \App\Services\Mitra\Terms::ready());
