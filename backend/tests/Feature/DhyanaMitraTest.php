@@ -18,6 +18,7 @@ use App\Services\Mitra\Naming;
 use App\Services\Mitra\Speech;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
@@ -563,6 +564,22 @@ class DhyanaMitraTest extends TestCase
         array_map('unlink', glob("{$dir}/*") ?: []);
         @rmdir($dir);
         Embeddings::flush();
+    }
+
+    public function test_admin_sees_what_mitra_has_spent_in_rupees(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-15 10:00', 'Asia/Kolkata'));
+        $row = fn (string $q, int $calls, int $in, int $out, string $at) => MitraAnswer::forceCreate(['question' => $q, 'question_norm' => MitraAnswer::normalize($q), 'lang' => 'en', 'script' => 'native', 'found' => $calls >= 2, 'reason' => $calls >= 2 ? 'answered' : 'offtopic', 'llm_calls' => $calls, 'tokens_in' => $in, 'tokens_out' => $out, 'created_at' => Carbon::parse($at, 'Asia/Kolkata')->utc(), 'updated_at' => now()]);
+        $row('written today', 3, 10000, 2000, '2026-12-15 01:00');       // after midnight India time (still the 14th in UTC)
+        $row('off topic today', 1, 1000, 200, '2026-12-15 02:00');        // first step only: Haiku rates
+        $row('written this month', 2, 100000, 10000, '2026-12-02 12:00');
+        $row('written last month', 2, 1000000, 0, '2026-11-20 12:00');
+        // today: 10k×$4 + 2k×$20 = $0.08, plus 1k×$0.10 + 200×$0.50 = $0.0002 → $0.08 (₹7)
+        Sanctum::actingAs($this->admin(), [], 'sanctum');
+        $this->getJson('/api/v1/admin/mitra/stats')->assertOk()
+            ->assertJsonPath('spend.today.usd', 0.08)->assertJsonPath('spend.today.inr', 7)
+            ->assertJsonPath('spend.month.usd', 0.68)->assertJsonPath('spend.month.inr', 60)
+            ->assertJsonPath('spend.total.usd', 4.68)->assertJsonPath('spend.total.inr', 412);
     }
 
     public function test_feedback_counts_votes(): void

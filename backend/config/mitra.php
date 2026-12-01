@@ -27,6 +27,15 @@ return [
     'check_batch' => (int) env('MITRA_CHECK_BATCH', 4),        // answers checked per run
     'retry_passages' => (int) env('MITRA_RETRY_PASSAGES', 12),  // passages for the second try
 
+    // List prices (US$ per million tokens) for the spend line in Admin → Dhyana Mitra (Spend::summary), and the rupee
+    // rate it is shown at. Update when Anthropic's prices or the exchange rate change.
+    'prices' => [
+        'answer' => ['in' => (float) env('MITRA_PRICE_ANSWER_IN', 4), 'out' => (float) env('MITRA_PRICE_ANSWER_OUT', 20)],             // Claude Opus 5.5
+        'understand' => ['in' => (float) env('MITRA_PRICE_UNDERSTAND_IN', 0.10), 'out' => (float) env('MITRA_PRICE_UNDERSTAND_OUT', 0.50)], // Claude Haiku 5.5
+    ],
+    'usd_inr' => (float) env('MITRA_USD_INR', 88),
+    'spend_timezone' => env('MITRA_SPEND_TIMEZONE', 'Asia/Kolkata'),
+
     // Spend guard: at most this many model-answered questions per day (cached repeats are free).
     'daily_cap' => (int) env('MITRA_DAILY_CAP', 400),
     // Passages shown to the model per question.
