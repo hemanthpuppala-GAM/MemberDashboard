@@ -49,6 +49,20 @@ class Mitra
     }
 
     /** @throws CapReached when today's model budget is spent */
+    /** The nightly topic check asks like a person would, but is not counted as a question asked (TopicCheck). */
+    private static bool $quiet = false;
+
+    /** @template T @param callable(): T $fn @return T */
+    public static function quietly(callable $fn): mixed
+    {
+        self::$quiet = true;
+        try {
+            return $fn();
+        } finally {
+            self::$quiet = false;
+        }
+    }
+
     public static function ask(string $text, ?string $langChoice, ?Member $member, ?string $ip, ?string $region = null): MitraAnswer
     {
         $text = mb_substr(trim(preg_replace('/\s+/u', ' ', $text) ?? $text), 0, self::MAX_QUESTION);
@@ -86,7 +100,7 @@ class Mitra
             $cached = null;
         }
         if ($cached) {
-            $cached->increment('asks');
+            self::$quiet || $cached->increment('asks');
 
             return $cached->refresh();
         }
@@ -100,8 +114,10 @@ class Mitra
             $alias = null;
         }
         if ($alias) {
-            $alias->increment('asks');
-            $alias->answer->increment('asks');
+            if (! self::$quiet) {
+                $alias->increment('asks');
+                $alias->answer->increment('asks');
+            }
 
             return $alias->answer->refresh();
         }
@@ -136,6 +152,7 @@ class Mitra
             'question' => $text, 'question_norm' => $norm, 'question_en' => $u['question_en'], 'lang' => $lang, 'script' => $script,
             'member_id' => $member?->id, 'ip_hash' => $ip ? substr(hash('sha256', $ip.config('app.key')), 0, 32) : null,
             'model' => $u['usage']['model'],
+            'asks' => self::$quiet ? 0 : 1,
             'q_vector' => $vector,
         ];
 
@@ -267,10 +284,10 @@ class Mitra
         $alias = MitraAnswerAlias::firstOrNew(['question_norm' => $norm, 'lang' => $lang, 'script' => $script]);
         if (! $alias->exists || $alias->rejected_at) {
             // (A wording unlinked from one answer may still match another one.)
-            $alias->fill(['answer_id' => $answer->id, 'question' => mb_substr($text, 0, 500), 'similarity' => $hit['similarity'], 'asks' => 1, 'rejected_at' => null,
+            $alias->fill(['answer_id' => $answer->id, 'question' => mb_substr($text, 0, 500), 'similarity' => $hit['similarity'], 'asks' => self::$quiet ? 0 : 1, 'rejected_at' => null,
                 'tokens_in' => $check['usage']['in'], 'tokens_out' => $check['usage']['out']])->save();
         }
-        $answer->increment('asks');
+        self::$quiet || $answer->increment('asks');
 
         return $answer->refresh();
     }
