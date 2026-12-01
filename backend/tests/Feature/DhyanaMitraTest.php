@@ -513,6 +513,33 @@ class DhyanaMitraTest extends TestCase
         Embeddings::flush();
     }
 
+    public function test_a_linked_wording_follows_the_refresh_after_the_talks_change(): void
+    {
+        $dir = sys_get_temp_dir().'/mitra-index-'.uniqid();
+        config(['services.gemini.embed_dims' => 8, 'mitra.index_dir' => $dir]);
+        Embeddings::flush();
+        $this->ingest();
+        Setting::updateOrCreate(['key' => 'advanced.gemini_api_key'], ['value' => 'gm-secret']);
+        $this->fakeEmbeddings();
+        $this->artisan('mitra:embed')->assertExitCode(0);
+        $this->travel(1)->minutes();
+
+        $first = $this->ask('When does fear leave?')->json('code');
+        $this->assertSame($first, $this->ask('When will this dread go away?')->json('code')); // linked by meaning
+        // The talks change (e.g. new talks indexed): the linked wording is answered afresh, not from the old answer.
+        $this->travel(1)->minutes();
+        $meta = json_decode((string) file_get_contents("{$dir}/vectors.json"), true);
+        $meta['since'] = now()->toIso8601String();
+        file_put_contents("{$dir}/vectors.json", json_encode($meta));
+        Embeddings::flush();
+        $this->travel(1)->minutes();
+        $this->assertNotSame($first, $this->ask('When will this dread go away?')->json('code'));
+
+        array_map('unlink', glob("{$dir}/*") ?: []);
+        @rmdir($dir);
+        Embeddings::flush();
+    }
+
     public function test_feedback_counts_votes(): void
     {
         $this->ingest();
