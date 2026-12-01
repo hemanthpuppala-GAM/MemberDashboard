@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BarChart3, CheckCircle2, EyeOff, Film, FlaskConical, HelpCircle, MessageSquareText, Share2, Sparkles, ThumbsUp } from "lucide-react";
+import { BarChart3, CheckCircle2, EyeOff, Film, FlaskConical, HelpCircle, IndianRupee, MessageSquareText, Share2, Sparkles, ThumbsUp } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import toast from "react-hot-toast";
 import Card from "../../ui/Card";
@@ -20,6 +20,7 @@ const TABS = [
   { key: "talks", label: "Talks", icon: Film },
   { key: "sharing", label: "Word of mouth", icon: Share2 },
 ];
+const inr = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 const LANG = { en: "English", te: "Telugu", ta: "Tamil", kn: "Kannada", hi: "Hindi" };
 const REASON = { answered: "Answered", not_in_talks: "Not in the talks", offtopic: "Off topic", crisis: "Crisis", unclear: "Unclear", cap: "Daily cap" };
 const STATUS_TONE = { new: "neutral", checked: "info", approved: "success", hidden: "danger" };
@@ -95,7 +96,11 @@ function Overview({ stats, onOpen }) {
         <StatCard icon={Share2} label={`Pass-it-on links · opened ${t.share_opens} times · longest chain ${t.longest_chain}`} value={t.shares} />
         <StatCard icon={ThumbsUp} label={`Helpful 👍 · ${t.down} not helpful`} value={t.up} />
         <StatCard icon={Film} label={`Talks searched · ${stats.library.passages} passages, ${stats.library.qa_rows} Q&A rows`} value={`${stats.library.included}/${stats.library.videos}`} />
-        <StatCard icon={BarChart3} label="Model tokens (in + out)" value={`${Math.round((t.tokens_in + t.tokens_out) / 1000)}k`} />
+        <StatCard
+          icon={IndianRupee}
+          label={stats.spend ? `Spent on AI answers · today ${inr(stats.spend.today.inr)} · this month ${inr(stats.spend.month.inr)} · estimate at list prices ($1 = ₹${stats.spend.usd_inr}); exact figures in the Anthropic Console` : `Model tokens: ${Math.round((t.tokens_in + t.tokens_out) / 1000)}k`}
+          value={stats.spend ? inr(stats.spend.total.inr) : "—"}
+        />
       </div>
       <MeaningSearch status={stats.library.meaning_search} passages={stats.library.passages} />
       <AskQrCard opens={stats.library.qr_opens} />

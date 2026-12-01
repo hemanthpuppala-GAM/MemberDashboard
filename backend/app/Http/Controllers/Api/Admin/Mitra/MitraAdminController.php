@@ -14,6 +14,7 @@ use App\Services\Mitra\Embeddings;
 use App\Services\Mitra\Llm\LlmUnavailable;
 use App\Services\Mitra\Mitra;
 use App\Services\Mitra\Speech;
+use App\Services\Mitra\Spend;
 use App\Services\Mitra\WordOfMouth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -70,6 +71,7 @@ class MitraAdminController extends Controller
                 // Questions answered by reusing an earlier answer asked in other words (no new answer written).
                 'reused' => (int) MitraAnswerAlias::whereNull('rejected_at')->sum('asks'),
             ],
+            'spend' => Spend::summary(),
             'days' => $days,
             'by_lang' => $byLang,
             'by_category' => $byCat,
