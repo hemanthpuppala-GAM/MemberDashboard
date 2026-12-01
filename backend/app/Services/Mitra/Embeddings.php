@@ -163,7 +163,12 @@ class Embeddings
             rename(self::indexPath().'.tmp', self::indexPath());
             // `since`: when meaning search first went on (kept across rebuilds). Answers written before it, with the
             // weaker word search, are answered afresh unless the team approved them (Mitra::ask).
-            file_put_contents(self::metaPath(), json_encode(['sig' => $sig, 'ids' => $ids, 'dims' => $dims, 'model' => self::model(), 'built_at' => now()->toIso8601String(), 'since' => $meta['since'] ?? $meta['built_at'] ?? now()->toIso8601String()]));
+            // When what the talks say changed (talks added or re-transcribed, not merely re-numbered), answers written
+            // before it are refreshed when next asked (unless the team approved them): `since` moves to now.
+            $content = sha1(implode(',', array_unique(array_column($rows, 1))));
+            $since = is_array($meta) && ($meta['content'] ?? null) !== $content ? now()->toIso8601String()
+                : ($meta['since'] ?? $meta['built_at'] ?? now()->toIso8601String());
+            file_put_contents(self::metaPath(), json_encode(['sig' => $sig, 'content' => $content, 'ids' => $ids, 'dims' => $dims, 'model' => self::model(), 'built_at' => now()->toIso8601String(), 'since' => $since]));
             self::$index = null;
             $rebuilt = true;
             $log('index written: '.count($ids).' passages');
