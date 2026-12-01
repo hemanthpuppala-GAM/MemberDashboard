@@ -547,6 +547,8 @@ class DhyanaMitraTest extends TestCase
 
         $first = $this->ask('When does fear leave?')->json('code');
         $this->assertSame($first, $this->ask('When will this dread go away?')->json('code')); // linked by meaning
+        $refused = $this->ask('which stock market share to buy')->assertJsonPath('reason', 'offtopic')->json('code');
+        $this->assertSame($refused, $this->ask('which stock market share to buy')->json('code'));
         // The talks change (e.g. new talks indexed): the linked wording is answered afresh, not from the old answer.
         $this->travel(1)->minutes();
         $meta = json_decode((string) file_get_contents("{$dir}/vectors.json"), true);
@@ -555,6 +557,8 @@ class DhyanaMitraTest extends TestCase
         Embeddings::flush();
         $this->travel(1)->minutes();
         $this->assertNotSame($first, $this->ask('When will this dread go away?')->json('code'));
+        // A stored refusal is asked afresh too (the change may be what lets it be answered).
+        $this->assertNotSame($refused, $this->ask('which stock market share to buy')->json('code'));
 
         array_map('unlink', glob("{$dir}/*") ?: []);
         @rmdir($dir);

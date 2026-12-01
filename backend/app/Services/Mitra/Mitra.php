@@ -76,6 +76,11 @@ class Mitra
         if ($cached && $cached->reason === 'offtopic' && ($v = Embeddings::question($text)) !== null && self::closeToTalks($text, $v)) {
             $cached = null;
         }
+        // Any stored "no answer" (off topic, not in the talks, unclear) from before the latest change is asked afresh:
+        // the change may be exactly what lets it be answered. Crisis replies stay.
+        if ($cached && ! $cached->found && $cached->reason !== 'crisis' && $cached->status !== 'approved' && $since && $cached->created_at < $since) {
+            $cached = null;
+        }
         // Only answers the team approved are kept; "new" and automatically "checked" ones follow the ranking of the day.
         if ($cached && $cached->found && in_array($cached->status, ['new', 'checked'], true) && $since && $cached->created_at < $since) {
             $cached = null;
