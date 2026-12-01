@@ -88,6 +88,12 @@ class Mitra
         // The same wording was matched by meaning before: serve that answer at once.
         $alias = MitraAnswerAlias::where('question_norm', $norm)->where('lang', $lang)->where('script', $script)->whereNull('rejected_at')
             ->whereHas('answer', fn ($q) => $q->where('status', '!=', 'hidden')->where('found', true))->first();
+        // The same refresh rule as above: a wording linked to an answer written before the latest change (and not
+        // approved by the team) is unlinked, so it is answered afresh.
+        if ($alias && $since && $alias->answer->status !== 'approved' && $alias->answer->created_at < $since) {
+            $alias->delete();
+            $alias = null;
+        }
         if ($alias) {
             $alias->increment('asks');
             $alias->answer->increment('asks');
