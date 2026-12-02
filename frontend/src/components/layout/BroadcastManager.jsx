@@ -15,7 +15,11 @@ export const BROADCAST_SLOT_ATTR = "data-gaw-broadcast-slot";
  * the app's base path (/staging/preview/) and land on the server's 404, so in-site paths go
  * through the router. Full URLs (https://, wa.me, Zoom…) open in a new tab.
  */
+/** Text in an Indian script: no letter-spacing on it (site.css .gaw-bc-indic), which would break its joined letters. */
+const INDIC = /[\u0900-\u0DFF]/;
+
 function CtaLink({ url, className, children, onClick }) {
+  if (typeof children === "string" && INDIC.test(children)) className = `${className} gaw-bc-indic`;
   const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   let u = String(url || "").trim();
   const sameSite = u.startsWith(window.location.origin);
