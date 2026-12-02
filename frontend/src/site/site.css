@@ -185,7 +185,7 @@
 .gaw-bc-site .gaw-bc-banner {
   background: #0e1a14;
   border-top: 1px solid rgba(232, 207, 131, 0.16);
-  font-family: "Manrope", sans-serif;
+  font-family: "Manrope", "Noto Sans Telugu", "Noto Sans Kannada", sans-serif;
 }
 .gaw-bc-site .gaw-bc-banner > span {
   color: #f6f1e6;
@@ -193,7 +193,7 @@
 }
 .gaw-bc-site .gaw-bc-ticker {
   background: linear-gradient(90deg, #e8cf83, #c9a24a);
-  font-family: "Manrope", sans-serif;
+  font-family: "Manrope", "Noto Sans Telugu", "Noto Sans Kannada", sans-serif;
 }
 .gaw-bc-site .gaw-bc-ticker,
 .gaw-bc-site .gaw-bc-ticker * {
@@ -211,6 +211,12 @@
   font-size: 11px;
   font-weight: 700;
 }
+/* Letter-spacing pulls Telugu/Kannada letters apart (it breaks their joined letters): none for Indian scripts. */
+.gaw-bc-site a.gaw-bc-cta.gaw-bc-indic,
+.gaw-bc-site a.gaw-bc-cta.gaw-bc-indic:hover {
+  letter-spacing: 0;
+  font-size: 12px;
+}
 .gaw-bc-site .gaw-bc-x {
   display: inline-flex;
   align-items: center;
@@ -225,7 +231,7 @@
 .gaw-bc-site .gaw-bc-popup {
   background: linear-gradient(160deg, #fffdf8 0%, #f3ead3 100%);
   border: 1px solid rgba(201, 162, 74, 0.45);
-  font-family: "Manrope", sans-serif;
+  font-family: "Manrope", "Noto Sans Telugu", "Noto Sans Kannada", sans-serif;
 }
 .gaw-bc-site .gaw-bc-popup .gaw-bc-title {
   font-family: "Cormorant Garamond", serif;
