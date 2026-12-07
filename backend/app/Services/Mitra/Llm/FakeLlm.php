@@ -60,7 +60,7 @@ class FakeLlm implements MitraLlm
         $usage = ['model' => 'fake', 'in' => 0, 'out' => 0];
         if ($passages === []) {
             return ['found' => false, 'reason' => 'not_in_talks', 'category' => null, 'confidence' => 0, 'flags' => ['health' => false, 'personal' => false, 'crisis' => false],
-                'question_native' => $u['question'] ?? null, 'summary_native' => null, 'summary_latin' => null, 'summary_en' => null, 'captions' => [], 'clip' => null, 'usage' => $usage];
+                'question_native' => $u['question'] ?? null, 'summary_native' => null, 'summary_latin' => null, 'summary_en' => null, 'captions' => [], 'clip' => null, 'also' => null, 'usage' => $usage];
         }
         $p = $passages[0];
         $text = preg_replace('/^(Q:.*\n)?A:\s*/u', '', $p['text']) ?? $p['text'];
@@ -84,6 +84,15 @@ class FakeLlm implements MitraLlm
             'summary_en' => 'In short: '.$summary,
             'captions' => $caps,
             'clip' => ['passage' => 0, 'start' => $p['start'], 'end' => min($p['end'], $p['start'] + 90)],
+            'also' => (function () use ($passages, $p) {
+                foreach ($passages as $i => $q) {
+                    if (($q['title'] ?? '') !== ($p['title'] ?? '')) {
+                        return ['passage' => $i, 'start' => $q['start'], 'end' => min($q['end'], $q['start'] + 60)];
+                    }
+                }
+
+                return null;
+            })(),
             'usage' => $usage,
         ];
     }

@@ -49,6 +49,7 @@ export const UI = {
   sirExplains: { en: "In his talk, Sir explains", te: "తన ప్రసంగంలో సర్ చెప్పినది", te_latn: "Tana prasanganlo Sir cheppinadi", ta: "தன் உரையில் சார் விளக்குவது", kn: "ತಮ್ಮ ಪ್ರವಚನದಲ್ಲಿ ಸರ್ ವಿವರಿಸಿದ್ದು", hi: "अपने प्रवचन में सर बताते हैं" },
   watch: { en: "Watch Sir explain", te: "సర్ వివరణ చూడండి", te_latn: "Sir vivarana chudandi", ta: "சார் விளக்கத்தைப் பாருங்கள்", kn: "ಸರ್ ವಿವರಣೆ ನೋಡಿ", hi: "सर की व्याख्या देखें" },
   startsAt: { en: "starts at", te: "ప్రారంభం", te_latn: "prarambham", ta: "தொடக்கம்", kn: "ಆರಂಭ", hi: "शुरू" },
+  alsoIn: { en: "Also in Guruji’s talks:", te: "గురూజీ ఇంకో ప్రసంగంలో కూడా:", te_latn: "Guruji inko prasangam lo kuda:", ta: "குருஜியின் மற்றொரு உரையிலும்:", kn: "ಗುರೂಜಿಯವರ ಇನ್ನೊಂದು ಪ್ರವಚನದಲ್ಲೂ:", hi: "गुरुजी के एक और प्रवचन में भी:" },
   fullTalk: { en: "Watch the full talk on YouTube ↗", te: "పూర్తి ప్రసంగం యూట్యూబ్‌లో చూడండి ↗", te_latn: "Purti prasangam YouTube lo chudandi ↗", ta: "முழு உரையை யூடியூபில் பாருங்கள் ↗", kn: "ಪೂರ್ಣ ಪ್ರವಚನ ಯೂಟ್ಯೂಬ್‌ನಲ್ಲಿ ನೋಡಿ ↗", hi: "पूरा प्रवचन यूट्यूब पर देखें ↗" },
   subscribe: { en: "Subscribe to Sir's channel", te: "సర్ ఛానల్‌ను సబ్‌స్క్రైబ్ చేయండి", te_latn: "Sir channel nu subscribe cheyandi", ta: "சார் சேனலை சப்ஸ்கிரைப் செய்யுங்கள்", kn: "ಸರ್ ಚಾನೆಲ್ ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿ", hi: "सर का चैनल सब्सक्राइब करें" },
   subscribeShort: { en: "Subscribe", te: "సబ్‌స్క్రైబ్", te_latn: "Subscribe", ta: "சப்ஸ்கிரைப்", kn: "ಸಬ್‌ಸ್ಕ್ರೈಬ್", hi: "सब्सक्राइब" },

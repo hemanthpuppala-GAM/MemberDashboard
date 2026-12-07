@@ -80,7 +80,7 @@ class AnswerChecker
         }
 
         if ($retry !== null) {
-            $keep = array_intersect_key($retry, array_flip(['found', 'reason', 'category', 'confidence', 'flags', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'sources', 'clip_video', 'clip_start', 'clip_end', 'clip_title', 'clip_lang', 'model']));
+            $keep = array_intersect_key($retry, array_flip(['found', 'reason', 'category', 'confidence', 'flags', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'sources', 'clip_video', 'clip_start', 'clip_end', 'clip_title', 'clip_lang', 'also', 'model']));
             $a->fill($keep);
             self::finish($a, 'checked', 'improved', 'First answer: '.$first['verdict'].' ('.$first['why'].'). Answered again with more passages.', $calls, $tokensIn, $tokensOut);
 
