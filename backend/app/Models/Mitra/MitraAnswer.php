@@ -20,7 +20,7 @@ class MitraAnswer extends Model
 
     protected $fillable = [
         'code', 'question', 'question_norm', 'question_native', 'question_en', 'lang', 'script', 'found', 'reason', 'category',
-        'confidence', 'flags', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip_video', 'clip_start', 'clip_end',
+        'confidence', 'flags', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip_video', 'clip_start', 'clip_end', 'also',
         'clip_title', 'clip_lang', 'sources', 'status', 'asks', 'llm_calls', 'model', 'tokens_in', 'tokens_out', 'member_id', 'ip_hash', 'ticket_id', 'q_vector', 'check_verdict', 'check_note', 'checked_at',
     ];
 
@@ -35,6 +35,7 @@ class MitraAnswer extends Model
             'checked_at' => 'datetime',
             'flags' => 'array',
             'captions' => 'array',
+            'also' => 'array',
             'sources' => 'array',
             'reviewed_at' => 'datetime',
         ];

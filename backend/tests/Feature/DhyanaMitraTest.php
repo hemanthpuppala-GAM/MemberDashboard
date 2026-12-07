@@ -606,6 +606,27 @@ class DhyanaMitraTest extends TestCase
         @unlink($file);
     }
 
+    public function test_an_answer_can_point_to_a_second_talk(): void
+    {
+        $this->ingest();
+        // Both fixture talks speak of sleep in meditation; switch the second one on so the question matches two talks.
+        $this->travel(1)->minutes();
+        MitraVideo::where('code', 'TESTVID0002')->update(['included' => true, 'updated_at' => now()]);
+        foreach (['dhyanam lo nidra enduku vastundi', 'ధ్యానంలో నిద్ర ఎందుకు వస్తుంది'] as $q) {
+            $r = $this->ask($q)->assertCreated();
+            $also = $r->json('also');
+            if ($also !== null) {
+                $this->assertNotSame($r->json('clip.video'), $also['video'], 'the second talk is never the clip\'s own video');
+                $this->assertStringContainsString("watch?v={$also['video']}&t={$also['start']}s", $also['url']);
+                $this->assertNotEmpty($also['title']);
+                $this->assertSame($also, $this->getJson('/api/v1/mitra/answers/'.$r->json('code'))->json('also'), 'kept with the saved answer');
+
+                return;
+            }
+        }
+        $this->fail('No fixture question matched passages from two talks');
+    }
+
     public function test_feedback_counts_votes(): void
     {
         $this->ingest();

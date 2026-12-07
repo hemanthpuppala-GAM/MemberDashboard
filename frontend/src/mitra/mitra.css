@@ -119,6 +119,9 @@
 .dm .clip-links { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 6px; font-size: 12px; color: var(--reel-muted); }
 .dm .clip-links a { color: var(--gold-light); text-decoration: none; font-weight: 600; }
 .dm .clip-links a.sub { flex: none; border: 1px solid rgba(232, 207, 131, 0.45); border-radius: 999px; padding: 4px 10px; }
+.dm a.also { display: block; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(232, 207, 131, 0.35); background: rgba(232, 207, 131, 0.08); color: var(--reel-text, #f6f1e6); font-size: 13px; line-height: 1.45; text-decoration: none; }
+.dm a.also span { color: var(--gold-light); font-weight: 600; }
+.dm a.also b { font-weight: 600; }
 .dm .press-play { margin: 8px 0 0; font-size: 12.5px; color: var(--gold-light); }
 .dm .sub-btn { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; text-decoration: none; line-height: 1.2; padding-block: 8px; }
 .dm .sub-btn small { font-size: 11.5px; color: var(--reel-muted); font-weight: 500; }

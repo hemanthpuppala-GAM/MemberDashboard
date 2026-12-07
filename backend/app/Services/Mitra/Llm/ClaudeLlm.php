@@ -88,8 +88,9 @@ class ClaudeLlm implements MitraLlm
                 'summary_en' => ['type' => 'string'],
                 'captions' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['t' => ['type' => 'integer'], 'text' => ['type' => 'string']], 'required' => ['t', 'text'], 'additionalProperties' => false]],
                 'clip' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer'], 'start' => ['type' => 'integer'], 'end' => ['type' => 'integer']], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
+                'also' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer'], 'start' => ['type' => 'integer'], 'end' => ['type' => 'integer']], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
             ],
-            'required' => ['found', 'reason', 'category', 'confidence', 'flags', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip'],
+            'required' => ['found', 'reason', 'category', 'confidence', 'flags', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip', 'also'],
             'additionalProperties' => false,
         ];
 
@@ -111,9 +112,10 @@ class ClaudeLlm implements MitraLlm
         5. Personal: set flags.personal=true if the asker is asking about their own specific situation that needs a person (then still answer from the passages if they help). crisis=true if the question suggests self-harm or danger (and set found=false).
         6. question_native: the question restated clearly in the asker's language and script (one line, ≤ 90 characters).
         7. captions: 3–6 short lines, in the asker's language (native script), following what Sir says in the chosen clip in order; t = seconds from the clip start (ascending, first 0–5).
-        8. clip: Guruji teaches mainly in Telugu. If a passage spoken in Telugu answers the question well, take the clip (and base the answer) from it, even when a passage in another language is a little fuller; use another language only when no Telugu passage really answers it. Passages are listed in order of preference (Telugu talks and edited videos first); among equally good ones, take the earlier. The passage number (0-based) and the tight start/end in whole seconds, inside that passage's time range, where Sir addresses the question — 20 to 150 seconds long. When found=false, give passage 0 and start=end=0.
+        8. clip: Guruji teaches mainly in Telugu. If a passage spoken in Telugu answers the question well, take the clip (and base the answer) from it, even when a passage in another language is a little fuller (that one can be "also", rule 11); use another language only when no Telugu passage really answers it. Passages are listed in order of preference (Telugu talks and edited videos first); among equally good ones, take the earlier. The passage number (0-based) and the tight start/end in whole seconds, inside that passage's time range, where Sir addresses the question — 20 to 150 seconds long. When found=false, give passage 0 and start=end=0.
         9. category: wisdom (understanding, life, spirituality), practice (how to meditate, posture, sleep in meditation, time, place), experience (sensations, visions, energy, kundalini), health (body or mind symptoms), personal.
         10. summary_en: the same answer in simple English.
+        11. also: a passage from a DIFFERENT talk (another title or video than the clip's) where Sir also clearly speaks to this question itself, in other words or from another angle, so the asker can hear him there too. The tight start/end where he does, inside that passage, 20 to 150 seconds. Not a passage that only shares the topic. None, or found=false: passage -1 and start=end=0. The answer text may mention what he adds there in one short sentence ("In another talk, Guruji also says…").
 
         Reply language: {$script}.
         SYS;
@@ -146,6 +148,8 @@ class ClaudeLlm implements MitraLlm
             'summary_en' => trim((string) ($out['summary_en'] ?? '')) ?: null,
             'captions' => array_slice(array_values(array_filter(array_map(fn ($c) => ['t' => max(0, (int) ($c['t'] ?? 0)), 'text' => trim((string) ($c['text'] ?? ''))], $out['captions'] ?? []), fn ($c) => $c['text'] !== '')), 0, 6),
             'clip' => $found && is_array($clip) ? ['passage' => max(0, (int) $clip['passage']), 'start' => max(0, (int) $clip['start']), 'end' => max(0, (int) $clip['end'])] : null,
+            'also' => $found && is_array($out['also'] ?? null) && (int) $out['also']['passage'] >= 0 && (int) $out['also']['passage'] < count($passages)
+                ? ['passage' => (int) $out['also']['passage'], 'start' => max(0, (int) $out['also']['start']), 'end' => max(0, (int) $out['also']['end'])] : null,
             'usage' => $json['usage'],
         ];
     }

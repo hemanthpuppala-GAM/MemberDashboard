@@ -212,6 +212,7 @@ class Mitra
         if ($u['intent'] === 'health' || $a['category'] === 'health') {
             $row['flags']['health'] = true;
         }
+        $row['also'] = null;
         if ($a['found'] && $a['clip']) {
             $p = $passages[$a['clip']['passage']] ?? $passages[0];
             // The clip must stay inside the passage Sir was quoted from, and be 20–180 s long.
@@ -219,6 +220,12 @@ class Mitra
             $end = min($p['end'] + 15, max($a['clip']['end'], $start + 20));
             $end = min($end, $start + 180);
             $row += ['clip_video' => $p['chunk']->code, 'clip_start' => $start, 'clip_end' => $end, 'clip_title' => $p['chunk']->video->title, 'clip_lang' => $p['chunk']->video->language];
+            // "Also in Guruji's talks": a second passage, only from another video, kept inside its passage.
+            $q = ($a['also'] ?? null) ? ($passages[$a['also']['passage']] ?? null) : null;
+            if ($q && $q['chunk']->code !== $p['chunk']->code) {
+                $aStart = max($q['start'], min($a['also']['start'], $q['end'] - 20));
+                $row['also'] = ['video' => $q['chunk']->code, 'start' => (int) $aStart, 'title' => $q['chunk']->video->title, 'lang' => $q['chunk']->video->language];
+            }
         }
         if ($a['found'] && ! $a['summary_native']) {
             $row['found'] = false;
@@ -442,6 +449,13 @@ class Mitra
                 'title' => $a->clip_title,
                 'lang' => $a->clip_lang,
                 'url' => "https://www.youtube.com/watch?v={$a->clip_video}&t={$a->clip_start}s",
+            ] : null,
+            'also' => $a->found && $a->clip_video && ! empty($a->also['video']) ? [
+                'video' => $a->also['video'],
+                'start' => (int) $a->also['start'],
+                'title' => $a->also['title'] ?? null,
+                'lang' => $a->also['lang'] ?? null,
+                'url' => "https://www.youtube.com/watch?v={$a->also['video']}&t={$a->also['start']}s",
             ] : null,
             'reviewed' => $a->status === 'approved',
             'voice' => Speech::voiceKind($a), // sir | generic | null (read-aloud off)

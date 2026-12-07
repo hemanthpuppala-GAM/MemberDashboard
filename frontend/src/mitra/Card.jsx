@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, SPOKEN, T, fill, isIndic } from "./copy";
 
+/** A YouTube title without its emojis and "| Dr Hari Krishna | Golden Age…" tail: "Human Evolution". */
+const shortTitle = (t) =>
+  String(t || "")
+    .split("|")[0]
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\u200d|\ufe0f/g, "")
+    .replace(/\s+/g, " ")
+    .trim() || t;
+
 const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const LEAF = "M60 8C34 30 20 48 20 70c0 22 18 40 40 40s40-18 40-40C100 48 86 30 60 8Z";
 
@@ -133,6 +142,11 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
             </button>
           )}
           {playing && <p className="press-play">{T("pressPlay", lang)}</p>}
+          {a.also && (
+            <a className="also" href={a.also.url} target="_blank" rel="noopener noreferrer">
+              <span>{T("alsoIn", lang)}</span> <b>{shortTitle(a.also.title)}</b> · {fmt(a.also.start)} ↗
+            </a>
+          )}
           <div className="clip-links">
             <a href={clip.url} target="_blank" rel="noopener noreferrer">
               {T("fullTalk", lang)}
