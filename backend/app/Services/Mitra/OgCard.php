@@ -21,7 +21,7 @@ class OgCard
     private const H = 630;
 
     /** Bump to redraw every cached picture. */
-    private const VERSION = 1;
+    private const VERSION = 2;
 
     public static function answerFor(string $kind, string $id): ?MitraAnswer
     {
@@ -39,7 +39,7 @@ class OgCard
         if ($a) {
             $p = Mitra::present($a);
             $title = self::clip((string) ($p['question'] ?? ''), 110);
-            $desc = self::clip((string) ($p['summary'] ?? ''), 200);
+            $desc = self::invite($a);
             $image = rtrim($imageBase, '/').'/'.$a->code.'.png?v='.self::version($a);
         } else {
             $title = 'Dhyana Mitra · Ask Guruji Dr. HariKrishna';
@@ -61,6 +61,28 @@ class OgCard
             .'<meta property="og:image:alt" content="'.$e("Guruji Dr. HariKrishna's answer · Dhyana Mitra").'">'
             .'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'.$e($image).'">'
             .'</head><body><a href="'.$e($url).'">'.$e($title).'</a></body></html>';
+    }
+
+    /** The short line under the picture, in the asker's language: "Watch Guruji explain · 2 min · Ask your own question". */
+    private static function invite(MitraAnswer $a): string
+    {
+        $t = [
+            'en' => ['Watch Guruji explain', '{n} min', 'Ask your own question'],
+            'te' => ['గురూజీ వివరణ చూడండి', '{n} ని.', 'మీ ప్రశ్న అడగండి'],
+            'te_latn' => ['Guruji vivarana chudandi', '{n} ni.', 'Mee prashna adagandi'],
+            'kn' => ['ಗುರೂಜಿಯವರ ವಿವರಣೆ ನೋಡಿ', '{n} ನಿ.', 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಕೇಳಿ'],
+            'ta' => ['குருஜியின் விளக்கத்தைப் பாருங்கள்', '{n} நிமி.', 'உங்கள் கேள்வியைக் கேளுங்கள்'],
+            'hi' => ['गुरुजी का समझाना देखें', '{n} मिनट', 'अपना सवाल पूछें'],
+        ];
+        $key = $a->lang === 'te' && $a->script === 'latin' ? 'te_latn' : ($t[$a->lang] ?? null ? $a->lang : 'en');
+        [$watch, $min, $ask] = $t[$key];
+        $parts = [$watch];
+        if ($a->clip_end > $a->clip_start) {
+            $parts[] = str_replace('{n}', (string) max(1, (int) round(($a->clip_end - $a->clip_start) / 60)), $min);
+        }
+        $parts[] = $ask;
+
+        return '▶ '.implode(' · ', $parts);
     }
 
     private static function clip(string $s, int $n): string
@@ -142,27 +164,23 @@ class OgCard
             self::logo($im, $tx + intdiv($tw, 2) - 150, $ty + intdiv($th, 2) - 150, 300);
         }
 
-        // Right column: who answers, and how to ask.
+        // Right column: few words, room to breathe.
         $x = 748;
-        self::logo($im, $x, 96, 92);
-        imagettftext($im, 44, 0, $x + 108, 140, $cream, $serif, 'Dhyana Mitra');
-        imagettftext($im, 15, 0, $x + 110, 172, $gold, $font, 'G O L D E N   A G E   W I S D O M');
-        $size = self::fit($serif, 36, 'answers in his own words', self::W - $x - 40);
-        imagettftext($im, $size, 0, $x, 262, $cream, $serif, 'Guruji Dr. HariKrishna');
-        imagettftext($im, $size, 0, $x, 262 + (int) round($size * 1.3), $cream, $serif, 'answers in his own words');
-        imageline($im, $x, 340, $x + 80, 340, $gold);
+        self::logo($im, $x, 120, 84);
+        imagettftext($im, 42, 0, $x + 100, 162, $cream, $serif, 'Dhyana Mitra');
+        imagettftext($im, 14, 0, $x + 102, 192, $gold, $font, 'G O L D E N   A G E   W I S D O M');
+        $size = self::fit($serif, 40, 'Guruji Dr. HariKrishna', self::W - $x - 48);
+        imagettftext($im, $size, 0, $x, 300, $cream, $serif, 'Guruji Dr. HariKrishna');
+        imagettftext($im, (int) round($size * 0.8), 0, $x, 300 + (int) round($size * 1.25), $mist, $serif, 'in his own words');
         imagesetthickness($im, 3);
-        imageline($im, $x, 341, $x + 80, 341, $gold);
+        imageline($im, $x, 386, $x + 72, 386, $gold);
         imagesetthickness($im, 1);
-        imagettftext($im, 22, 0, $x, 392, $mist, $font, 'Tap to watch the clip');
-        imagettftext($im, 22, 0, $x, 428, $mist, $font, 'and ask your own question');
-        imagettftext($im, 22, 0, $x, 464, $mist, $font, 'in Telugu, Kannada, Hindi,');
-        imagettftext($im, 22, 0, $x, 500, $mist, $font, 'Tamil or English.');
+        imagettftext($im, 24, 0, $x, 438, $gold, $font, 'Ask your own question');
 
         // Footer band.
         $band = imagecolorallocatealpha($im, 0xD9, 0xB4, 0x5A, 110);
-        imagefilledrectangle($im, 0, self::H - 72, self::W, self::H, $band);
-        imagettftext($im, 20, 0, 56, self::H - 28, $cream, $font, 'Free daily meditation · a non-profit meditation service · goldenagewisdom.org');
+        imagefilledrectangle($im, 0, self::H - 64, self::W, self::H, $band);
+        imagettftext($im, 19, 0, 56, self::H - 24, $cream, $font, 'Free daily meditation, together across the world · goldenagewisdom.org');
 
         return $im;
     }
