@@ -21,7 +21,7 @@ class OgCard
     private const H = 630;
 
     /** Bump to redraw every cached picture. */
-    private const VERSION = 2;
+    private const VERSION = 3;
 
     public static function answerFor(string $kind, string $id): ?MitraAnswer
     {
@@ -180,7 +180,7 @@ class OgCard
         // Footer band.
         $band = imagecolorallocatealpha($im, 0xD9, 0xB4, 0x5A, 110);
         imagefilledrectangle($im, 0, self::H - 64, self::W, self::H, $band);
-        imagettftext($im, 19, 0, 56, self::H - 24, $cream, $font, 'Free daily meditation, together across the world · goldenagewisdom.org');
+        imagettftext($im, 21, 0, 56, self::H - 23, $cream, $font, 'A free, non-profit meditation service  ·  daily meditation, together across the world');
 
         return $im;
     }

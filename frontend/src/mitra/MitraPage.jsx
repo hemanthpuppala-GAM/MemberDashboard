@@ -433,14 +433,14 @@ export default function MitraPage() {
   const shareText = (a, link) => {
     const one = (s) => String(s || "").replace(/\s+/g, " ").replace(/\*/g, "").trim();
     const mins = a.clip ? Math.max(1, Math.round(((a.clip.end || 0) - (a.clip.start || 0)) / 60)) : 0;
-    const events = `${window.location.origin}${import.meta.env.BASE_URL}events`;
+    const home = `${window.location.origin}${import.meta.env.BASE_URL}`; // the front page shows every daily sit and the Zoom link
     const name = sharerName.trim();
     return [
       // The card above the message already shows the question as its bold title, so the message opens with his words.
       `> ${one(a.summary)}`,
       `▶️ *${t("waHear")}*${mins ? ` · ${fill(t("waMin"), { n: mins })}` : ""}\n${link}`,
-      `🕉️ ${t("waDaily")}\n${events}`,
-      `${name ? `${fill(t("waSignoff"), { name })}\n` : ""}_${t("waOrg")}_`,
+      `🕉️ ${t("waDaily")}\n${home}`,
+      `🌿 *${t("waOrg")}*${name ? `\n${fill(t("waSignoff"), { name })}` : ""}`,
     ].join("\n\n");
   };
   const link = sheet?.share ? shareUrl(sheet.share.token) : "";
