@@ -427,9 +427,21 @@ export default function MitraPage() {
       return sheet.share;
     }
   };
+  // The WhatsApp message: the question in bold, Guruji's words as a quote block, ONE link (the share link: its preview
+  // is this answer's card, it plays the clip and counts for Word of mouth), the free daily sits, and a personal sign-off.
   const shareText = (a, link) => {
-    const by = sharerName.trim() ? `\n\n${fill(t("sharedBy"), { name: sharerName.trim() })}` : "";
-    return `🌳 Dhyana Mitra · Golden Age Wisdom\n\n${a.question}\n\n${a.summary}${a.clip ? `\n\n▶ ${t("watch")}: ${a.clip.url}` : ""}\n\n${link}${by}`;
+    const one = (s) => String(s || "").replace(/\s+/g, " ").replace(/\*/g, "").trim();
+    const mins = a.clip ? Math.max(1, Math.round(((a.clip.end || 0) - (a.clip.start || 0)) / 60)) : 0;
+    const events = `${window.location.origin}${import.meta.env.BASE_URL}events`;
+    const name = sharerName.trim();
+    return [
+      `🌳 *${t("waBrand")}* · Golden Age Wisdom`,
+      `❓ *${one(a.question)}*`,
+      `> ${one(a.summary)}`,
+      `▶️ *${t("waHear")}*${mins ? ` · ${fill(t("waMin"), { n: mins })}` : ""}\n${link}`,
+      `🕉️ *${t("waDaily")}*\n${t("waJoin")}\n${events}`,
+      `_${t("waOrg")}_${name ? `\n${fill(t("waSignoff"), { name })}` : ""}`,
+    ].join("\n\n");
   };
   const link = sheet?.share ? shareUrl(sheet.share.token) : "";
   const copy = async (text) => {

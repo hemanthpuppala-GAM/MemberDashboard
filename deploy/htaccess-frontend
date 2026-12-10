@@ -3,6 +3,10 @@
   RewriteEngine On
   # Don't touch the backend or real files
   RewriteRule ^(backend|staging/backend)/ - [L]
+  # Link previews: a shared Dhyana Mitra answer, fetched by WhatsApp/Facebook/Telegram… (never by people), gets that
+  # answer's own title, words and picture from og.php.
+  RewriteCond %{HTTP_USER_AGENT} (whatsapp|facebookexternalhit|facebot|twitterbot|telegrambot|slackbot|linkedinbot|discordbot|skypeuripreview|pinterest|redditbot|applebot|embedly|vkshare|bingpreview|googlebot|snapchat|viber|line/) [NC]
+  RewriteRule ^mitra/(s|a)/([A-Za-z0-9]{4,40})/?$ og.php?k=$1&id=$2 [L]
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]

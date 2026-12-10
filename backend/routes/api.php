@@ -126,6 +126,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/answers/{code}/share', [MitraController::class, 'share'])->middleware('throttle:20,1,mitra-share');
         Route::get('/answers/{code}/audio', [MitraController::class, 'audio'])->middleware('throttle:30,1,mitra-audio');
         Route::get('/s/{token}', [MitraController::class, 'shared']);
+        Route::get('/og/{kind}/{id}', [MitraController::class, 'og'])->middleware('throttle:120,1,mitra-og');
+        Route::get('/og-image/{code}.png', [MitraController::class, 'ogImage'])->middleware('throttle:120,1,mitra-og-img');
         Route::post('/team', [MitraController::class, 'team'])->middleware('throttle:5,1,mitra-team');
         Route::post('/transcribe', [MitraController::class, 'transcribe'])->middleware('throttle:20,1,mitra-voice');
     });

@@ -627,6 +627,30 @@ class DhyanaMitraTest extends TestCase
         $this->fail('No fixture question matched passages from two talks');
     }
 
+    public function test_a_shared_answer_gets_its_own_link_preview_without_counting_an_open(): void
+    {
+        $this->ingest();
+        Http::fake(['i.ytimg.com/*' => Http::response('', 404)]); // no thumbnail: the logo card
+        $code = $this->ask('dhyanam lo nidra enduku vastundi')->json('code');
+        $token = $this->postJson("/api/v1/mitra/answers/{$code}/share", ['name' => 'Hemanth'])->json('token');
+        $opens = (int) MitraShare::where('token', $token)->value('opens');
+
+        $html = $this->get("/api/v1/mitra/og/s/{$token}?url=".urlencode("https://goldenagewisdom.org/mitra/s/{$token}"))->assertOk()->getContent();
+        $answer = $this->getJson("/api/v1/mitra/answers/{$code}")->json();
+        $this->assertStringContainsString('<meta property="og:title" content="'.e($answer['question']), $html);
+        $this->assertStringContainsString('og:url" content="https://goldenagewisdom.org/mitra/s/'.$token.'"', $html);
+        $this->assertMatchesRegularExpression('#og:image" content="[^"]+/api/v1/mitra/og-image/'.$code.'\.png\?v=#', $html);
+        $this->assertSame($opens, (int) MitraShare::where('token', $token)->value('opens'), 'a crawler is not an open');
+        // Another site's address is not echoed back.
+        $this->assertStringNotContainsString('evil.example', $this->get("/api/v1/mitra/og/a/{$code}?url=".urlencode('https://evil.example/x'))->getContent());
+
+        $png = $this->get("/api/v1/mitra/og-image/{$code}.png")->assertOk();
+        $this->assertSame('image/png', $png->headers->get('Content-Type'));
+        $this->get('/api/v1/mitra/og-image/default.png')->assertOk();
+        // An unknown link gets the general Dhyana Mitra preview.
+        $this->assertStringContainsString('Ask Guruji Dr. HariKrishna', $this->get('/api/v1/mitra/og/s/nosuchtoken')->getContent());
+    }
+
     public function test_feedback_counts_votes(): void
     {
         $this->ingest();
