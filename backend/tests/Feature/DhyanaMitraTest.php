@@ -639,14 +639,15 @@ class DhyanaMitraTest extends TestCase
         $answer = $this->getJson("/api/v1/mitra/answers/{$code}")->json();
         $this->assertStringContainsString('<meta property="og:title" content="'.e($answer['question']), $html);
         $this->assertStringContainsString('og:url" content="https://goldenagewisdom.org/mitra/s/'.$token.'"', $html);
-        $this->assertMatchesRegularExpression('#og:image" content="[^"]+/api/v1/mitra/og-image/'.$code.'\.png\?v=#', $html);
+        $this->assertMatchesRegularExpression('#og:image" content="[^"]+/api/v1/mitra/og-image/'.$code.'\.jpg\?v=#', $html);
         $this->assertSame($opens, (int) MitraShare::where('token', $token)->value('opens'), 'a crawler is not an open');
         // Another site's address is not echoed back.
         $this->assertStringNotContainsString('evil.example', $this->get("/api/v1/mitra/og/a/{$code}?url=".urlencode('https://evil.example/x'))->getContent());
 
-        $png = $this->get("/api/v1/mitra/og-image/{$code}.png")->assertOk();
-        $this->assertSame('image/png', $png->headers->get('Content-Type'));
-        $this->get('/api/v1/mitra/og-image/default.png')->assertOk();
+        $jpg = $this->get("/api/v1/mitra/og-image/{$code}.jpg")->assertOk();
+        $this->assertSame('image/jpeg', $jpg->headers->get('Content-Type'));
+        $this->assertLessThan(300 * 1024, filesize($jpg->getFile()->getPathname()), 'small enough for WhatsApp');
+        $this->get('/api/v1/mitra/og-image/default.jpg')->assertOk();
         // An unknown link gets the general Dhyana Mitra preview.
         $this->assertStringContainsString('Ask Guruji Dr. HariKrishna', $this->get('/api/v1/mitra/og/s/nosuchtoken')->getContent());
     }

@@ -21,7 +21,7 @@ class OgCard
     private const H = 630;
 
     /** Bump to redraw every cached picture. */
-    private const VERSION = 4;
+    private const VERSION = 5;
 
     public static function answerFor(string $kind, string $id): ?MitraAnswer
     {
@@ -40,11 +40,11 @@ class OgCard
             $p = Mitra::present($a);
             $title = self::clip((string) ($p['question'] ?? ''), 110);
             $desc = self::invite($a);
-            $image = rtrim($imageBase, '/').'/'.$a->code.'.png?v='.self::version($a);
+            $image = rtrim($imageBase, '/').'/'.$a->code.'.jpg?v='.self::version($a);
         } else {
             $title = 'Dhyana Mitra · Ask Guruji Dr. HariKrishna';
             $desc = "Answers from Guruji Dr. HariKrishna's own talks, with the video clip. Free daily meditation.";
-            $image = rtrim($imageBase, '/').'/default.png?v='.self::VERSION;
+            $image = rtrim($imageBase, '/').'/default.jpg?v='.self::VERSION;
         }
         $e = fn (string $s) => htmlspecialchars($s, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 
@@ -105,12 +105,12 @@ class OgCard
         }
         $dir = storage_path('app/mitra/og');
         @mkdir($dir, 0775, true);
-        $path = $dir.'/'.($a ? $a->code.'-'.self::version($a) : 'default-'.self::VERSION).'.png';
+        $path = $dir.'/'.($a ? $a->code.'-'.self::version($a) : 'default-'.self::VERSION).'.jpg';
         if (is_file($path)) {
             return $path;
         }
         $img = self::draw($a);
-        imagepng($img, $path.'.tmp', 6);
+        imagejpeg($img, $path.'.tmp', 84); // JPEG: WhatsApp skips preview pictures over ~300 KB
         imagedestroy($img);
         rename($path.'.tmp', $path);
 

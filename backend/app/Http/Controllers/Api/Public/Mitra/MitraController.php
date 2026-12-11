@@ -118,7 +118,7 @@ class MitraController extends Controller
         $path = OgCard::image($answer);
         abort_unless($path, 404);
 
-        return response()->file($path, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=604800']);
+        return response()->file($path, ['Content-Type' => 'image/jpeg', 'Cache-Control' => 'public, max-age=604800']);
     }
 
     /** A pass-it-on link was opened. */
