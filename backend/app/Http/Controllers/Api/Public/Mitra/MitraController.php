@@ -11,6 +11,7 @@ use App\Services\Mitra\CapReached;
 use App\Services\Mitra\Language;
 use App\Services\Mitra\Llm\LlmUnavailable;
 use App\Services\Mitra\Mitra;
+use App\Services\Mitra\OgCard;
 use App\Services\Mitra\Sharer;
 use App\Services\Mitra\Speech;
 use Illuminate\Http\Request;
@@ -90,6 +91,34 @@ class MitraController extends Controller
         $answer = $this->answer($code);
 
         return response()->json(Mitra::present($answer) + ['related' => Mitra::related($answer)]);
+    }
+
+    /**
+     * The link preview for a shared answer (read by WhatsApp & co. through the site's og.php, never by people).
+     * Not counted as an open. ?url= is the address that was shared (only goldenagewisdom.org addresses are kept).
+     */
+    public function og(Request $request, string $kind, string $id)
+    {
+        abort_unless(in_array($kind, ['s', 'a'], true) && preg_match('/^[A-Za-z0-9]{4,40}$/', $id), 404);
+        $url = (string) $request->query('url', '');
+        if (! preg_match('#^https://(www\.)?goldenagewisdom\.org/[A-Za-z0-9/_\-.]*$#', $url)) {
+            $url = 'https://goldenagewisdom.org/mitra/'.$kind.'/'.$id;
+        }
+
+        return response(OgCard::html(OgCard::answerFor($kind, $id), $url, url('/api/v1/mitra/og-image')), 200, [
+            'Content-Type' => 'text/html; charset=utf-8',
+            'Cache-Control' => 'public, max-age=600',
+        ]);
+    }
+
+    /** The preview picture: Guruji's clip with a gold ▶ and the Dhyana Mitra name (drawn once, then cached). */
+    public function ogImage(string $code)
+    {
+        $answer = $code === 'default' ? null : OgCard::answerFor('a', $code);
+        $path = OgCard::image($answer);
+        abort_unless($path, 404);
+
+        return response()->file($path, ['Content-Type' => 'image/png', 'Cache-Control' => 'public, max-age=604800']);
     }
 
     /** A pass-it-on link was opened. */

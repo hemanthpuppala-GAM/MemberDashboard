@@ -427,9 +427,21 @@ export default function MitraPage() {
       return sheet.share;
     }
   };
+  // The WhatsApp message, simple on purpose: Guruji's words as a quote (the card above it shows the question), ONE link (the share link: its
+  // preview is this answer's own card, it plays the clip and counts for Word of mouth), one line inviting to the free
+  // daily sits, and a personal sign-off. The card already carries the Dhyana Mitra name.
   const shareText = (a, link) => {
-    const by = sharerName.trim() ? `\n\n${fill(t("sharedBy"), { name: sharerName.trim() })}` : "";
-    return `🌳 Dhyana Mitra · Golden Age Wisdom\n\n${a.question}\n\n${a.summary}${a.clip ? `\n\n▶ ${t("watch")}: ${a.clip.url}` : ""}\n\n${link}${by}`;
+    const one = (s) => String(s || "").replace(/\s+/g, " ").replace(/\*/g, "").trim();
+    const mins = a.clip ? Math.max(1, Math.round(((a.clip.end || 0) - (a.clip.start || 0)) / 60)) : 0;
+    const home = `${window.location.origin}${import.meta.env.BASE_URL}`; // the front page shows every daily sit and the Zoom link
+    const name = sharerName.trim();
+    return [
+      // The card above the message already shows the question as its bold title, so the message opens with his words.
+      `> ${one(a.summary)}`,
+      `▶️ *${t("waHear")}*${mins ? ` · ${fill(t("waMin"), { n: mins })}` : ""}\n${link}`,
+      `🕉️ ${t("waDaily")}\n${home}`,
+      `🌿 *${t("waOrg")}*${name ? `\n${fill(t("waSignoff"), { name })}` : ""}`,
+    ].join("\n\n");
   };
   const link = sheet?.share ? shareUrl(sheet.share.token) : "";
   const copy = async (text) => {
