@@ -433,7 +433,7 @@ export default function MitraPage() {
   const shareText = (a, link) => {
     const one = (s) => String(s || "").replace(/\s+/g, " ").replace(/\*/g, "").trim();
     const mins = a.clip ? Math.max(1, Math.round(((a.clip.end || 0) - (a.clip.start || 0)) / 60)) : 0;
-    const home = `${window.location.origin}${import.meta.env.BASE_URL}`; // the front page shows every daily sit and the Zoom link
+    const home = "https://goldenagewisdom.org/"; // always the live front page (every daily sit + Zoom link), even from staging
     const name = sharerName.trim();
     return [
       // The card above the message already shows the question as its bold title, so the message opens with his words,
