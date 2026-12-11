@@ -21,7 +21,7 @@ class OgCard
     private const H = 630;
 
     /** Bump to redraw every cached picture. */
-    private const VERSION = 3;
+    private const VERSION = 4;
 
     public static function answerFor(string $kind, string $id): ?MitraAnswer
     {
@@ -137,6 +137,11 @@ class OgCard
 
         // Guruji's clip: the YouTube thumbnail, 16:9, with a gold frame and a ▶.
         $thumb = $a && $a->clip_video ? self::thumbnail($a->clip_video) : null;
+        // Live-stream thumbnails are often a black Zoom screen: then a photo of Guruji, with the same ▶.
+        if ($a && $a->clip_video && (! $thumb || self::isDark($thumb))) {
+            $thumb && imagedestroy($thumb);
+            $thumb = @imagecreatefromjpeg(resource_path('mitra/og/guruji.jpg')) ?: null;
+        }
         [$tx, $ty, $tw, $th] = [56, 96, 640, 360];
         if ($thumb) {
             imagefilledrectangle($im, $tx - 6, $ty - 6, $tx + $tw + 5, $ty + $th + 5, $goldSoft);
@@ -196,6 +201,24 @@ class OgCard
         }
 
         return 14;
+    }
+
+    /** Mostly black or nearly so (average brightness of a sample grid below ~18%). */
+    private static function isDark(\GdImage $img): bool
+    {
+        $w = imagesx($img);
+        $h = imagesy($img);
+        $sum = 0;
+        $n = 0;
+        for ($i = 1; $i < 20; $i++) {
+            for ($j = 1; $j < 12; $j++) {
+                $rgb = imagecolorat($img, (int) ($w * $i / 20), (int) ($h * $j / 12));
+                $sum += (($rgb >> 16) & 0xFF) * 0.299 + (($rgb >> 8) & 0xFF) * 0.587 + ($rgb & 0xFF) * 0.114;
+                $n++;
+            }
+        }
+
+        return $sum / $n < 45;
     }
 
     private static function logo(\GdImage $im, int $x, int $y, int $size): void
