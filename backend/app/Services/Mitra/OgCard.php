@@ -21,7 +21,7 @@ class OgCard
     private const H = 630;
 
     /** Bump to redraw every cached picture. */
-    private const VERSION = 5;
+    private const VERSION = 6;
 
     public static function answerFor(string $kind, string $id): ?MitraAnswer
     {
@@ -123,69 +123,68 @@ class OgCard
         $serif = resource_path('mitra/og/CormorantGaramond.ttf');
         $im = imagecreatetruecolor(self::W, self::H);
         imagealphablending($im, true);
-        // Deep green, a little lighter at the top.
-        for ($y = 0; $y < self::H; $y++) {
-            $t = $y / self::H;
-            $c = imagecolorallocate($im, (int) (0x18 - 0x0B * $t), (int) (0x2C - 0x14 * $t), (int) (0x22 - 0x0F * $t));
-            imageline($im, 0, $y, self::W, $y, $c);
-        }
         $gold = imagecolorallocate($im, 0xD9, 0xB4, 0x5A);
-        $goldSoft = imagecolorallocate($im, 0xC9, 0xA2, 0x4A);
         $cream = imagecolorallocate($im, 0xF6, 0xF1, 0xE6);
-        $mist = imagecolorallocate($im, 0xC9, 0xD6, 0xCC);
         $green = imagecolorallocate($im, 0x14, 0x24, 0x1C);
 
-        // Guruji's clip: the YouTube thumbnail, 16:9, with a gold frame and a ▶.
+        // The whole card is Guruji's clip (its YouTube thumbnail; a photo of Guruji when that is a dark Zoom screen
+        // or unreachable). Without an answer: the deep green with the logo.
         $thumb = $a && $a->clip_video ? self::thumbnail($a->clip_video) : null;
-        // Live-stream thumbnails are often a black Zoom screen: then a photo of Guruji, with the same ▶.
         if ($a && $a->clip_video && (! $thumb || self::isDark($thumb))) {
             $thumb && imagedestroy($thumb);
             $thumb = @imagecreatefromjpeg(resource_path('mitra/og/guruji.jpg')) ?: null;
         }
-        [$tx, $ty, $tw, $th] = [56, 96, 640, 360];
         if ($thumb) {
-            imagefilledrectangle($im, $tx - 6, $ty - 6, $tx + $tw + 5, $ty + $th + 5, $goldSoft);
+            // Cover-fit into 1200×630 (crop the middle).
             $sw = imagesx($thumb);
             $sh = imagesy($thumb);
-            // Crop to 16:9 (hqdefault has black bars top and bottom).
-            $cropH = (int) round($sw * 9 / 16);
-            imagecopyresampled($im, $thumb, $tx, $ty, 0, (int) max(0, ($sh - $cropH) / 2), $tw, $th, $sw, min($sh, $cropH));
+            $scale = max(self::W / $sw, self::H / $sh);
+            $cw = (int) round(self::W / $scale);
+            $ch = (int) round(self::H / $scale);
+            imagecopyresampled($im, $thumb, 0, 0, (int) (($sw - $cw) / 2), (int) (($sh - $ch) / 2), self::W, self::H, $cw, $ch);
             imagedestroy($thumb);
-            $cx = $tx + intdiv($tw, 2);
-            $cy = $ty + intdiv($th, 2);
-            $shade = imagecolorallocatealpha($im, 0, 0, 0, 80);
-            imagefilledellipse($im, $cx, $cy, 132, 132, $shade);
-            imagefilledellipse($im, $cx, $cy, 116, 116, $gold);
-            imagefilledpolygon($im, [$cx - 16, $cy - 26, $cx + 30, $cy, $cx - 16, $cy + 26], $green);
-            if ($a->clip_end > $a->clip_start) {
-                $d = $a->clip_end - $a->clip_start;
-                $label = sprintf('%d:%02d', intdiv($d, 60), $d % 60);
-                $bg = imagecolorallocatealpha($im, 0, 0, 0, 30);
-                imagefilledrectangle($im, $tx + $tw - 108, $ty + $th - 52, $tx + $tw - 14, $ty + $th - 14, $bg);
-                imagettftext($im, 22, 0, $tx + $tw - 96, $ty + $th - 23, $cream, $font, $label);
-            }
         } else {
-            // No clip (or YouTube unreachable): the logo, large, in place of the picture.
-            self::logo($im, $tx + intdiv($tw, 2) - 150, $ty + intdiv($th, 2) - 150, 300);
+            for ($y = 0; $y < self::H; $y++) {
+                $t = $y / self::H;
+                imageline($im, 0, $y, self::W, $y, imagecolorallocate($im, (int) (0x18 - 0x0B * $t), (int) (0x2C - 0x14 * $t), (int) (0x22 - 0x0F * $t)));
+            }
+            self::logo($im, intdiv(self::W, 2) - 140, 90, 280);
         }
 
-        // Right column: few words, room to breathe.
-        $x = 748;
-        self::logo($im, $x, 120, 84);
-        imagettftext($im, 42, 0, $x + 100, 162, $cream, $serif, 'Dhyana Mitra');
-        imagettftext($im, 14, 0, $x + 102, 192, $gold, $font, 'G O L D E N   A G E   W I S D O M');
-        $size = self::fit($serif, 40, 'Guruji Dr. HariKrishna', self::W - $x - 48);
-        imagettftext($im, $size, 0, $x, 300, $cream, $serif, 'Guruji Dr. HariKrishna');
-        imagettftext($im, (int) round($size * 0.8), 0, $x, 300 + (int) round($size * 1.25), $mist, $serif, 'in his own words');
-        imagesetthickness($im, 3);
-        imageline($im, $x, 386, $x + 72, 386, $gold);
-        imagesetthickness($im, 1);
-        imagettftext($im, 24, 0, $x, 438, $gold, $font, 'Ask your own question');
+        // Bottom: a dark fade so the name reads on any picture.
+        for ($y = self::H - 250; $y < self::H; $y++) {
+            $t = ($y - (self::H - 250)) / 250;
+            imageline($im, 0, $y, self::W, $y, imagecolorallocatealpha($im, 8, 16, 12, (int) round(127 - 122 * min(1, $t * 1.3))));
+        }
 
-        // Footer band.
-        $band = imagecolorallocatealpha($im, 0xD9, 0xB4, 0x5A, 110);
-        imagefilledrectangle($im, 0, self::H - 64, self::W, self::H, $band);
-        imagettftext($im, 21, 0, 56, self::H - 23, $cream, $font, 'A free, non-profit meditation service  ·  daily meditation, together across the world');
+        if ($thumb !== null || ($a && $a->clip_video)) {
+            // The gold ▶ in the middle.
+            $cx = intdiv(self::W, 2);
+            $cy = intdiv(self::H, 2) - 30;
+            imagefilledellipse($im, $cx, $cy, 150, 150, imagecolorallocatealpha($im, 0, 0, 0, 85));
+            imagefilledellipse($im, $cx, $cy, 132, 132, $gold);
+            imagefilledpolygon($im, [$cx - 18, $cy - 30, $cx + 34, $cy, $cx - 18, $cy + 30], $green);
+        }
+
+        // Non-profit, highlighted: a gold pill at the top left.
+        $pill = 'A free, non-profit meditation service';
+        $box = imagettfbbox(20, 0, $font, $pill);
+        $pw = $box[2] - $box[0] + 44;
+        imagefilledrectangle($im, 36, 32, 36 + $pw, 80, $gold);
+        imagefilledellipse($im, 36, 56, 48, 48, $gold);
+        imagefilledellipse($im, 36 + $pw, 56, 48, 48, $gold);
+        imagettftext($im, 20, 0, 50, 64, $green, $font, $pill);
+
+        // Bottom left: the logo and the name; bottom right: the clip's length.
+        self::logo($im, 40, self::H - 128, 84);
+        imagettftext($im, 46, 0, 140, self::H - 72, $cream, $serif, 'Dhyana Mitra');
+        imagettftext($im, 19, 0, 143, self::H - 36, $gold, $font, 'GURUJI DR. HARIKRISHNA  ·  IN HIS OWN WORDS');
+        if ($a && $a->clip_end > $a->clip_start) {
+            $d = $a->clip_end - $a->clip_start;
+            $label = sprintf('%d:%02d', intdiv($d, 60), $d % 60);
+            imagefilledrectangle($im, self::W - 132, self::H - 84, self::W - 40, self::H - 40, imagecolorallocatealpha($im, 0, 0, 0, 40));
+            imagettftext($im, 24, 0, self::W - 118, self::H - 51, $cream, $font, $label);
+        }
 
         return $im;
     }
@@ -221,13 +220,25 @@ class OgCard
         return $sum / $n < 45;
     }
 
+    /** The Golden Age coin, cut to a circle (the file has dark corners). */
     private static function logo(\GdImage $im, int $x, int $y, int $size): void
     {
         $logo = @imagecreatefrompng(resource_path('mitra/og/logo.png'));
-        if ($logo) {
-            imagecopyresampled($im, $logo, $x, $y, 0, 0, $size, $size, imagesx($logo), imagesy($logo));
-            imagedestroy($logo);
+        if (! $logo) {
+            return;
         }
+        $tmp = imagecreatetruecolor($size, $size);
+        imagecopyresampled($tmp, $logo, 0, 0, 0, 0, $size, $size, imagesx($logo), imagesy($logo));
+        imagedestroy($logo);
+        $r = $size / 2;
+        for ($i = 0; $i < $size; $i++) {
+            for ($j = 0; $j < $size; $j++) {
+                if (($i + 0.5 - $r) ** 2 + ($j + 0.5 - $r) ** 2 <= ($r - 0.5) ** 2) {
+                    imagesetpixel($im, $x + $i, $y + $j, imagecolorat($tmp, $i, $j));
+                }
+            }
+        }
+        imagedestroy($tmp);
     }
 
     private static function thumbnail(string $video): ?\GdImage
