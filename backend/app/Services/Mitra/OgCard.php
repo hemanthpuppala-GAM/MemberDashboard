@@ -67,12 +67,12 @@ class OgCard
     private static function invite(MitraAnswer $a): string
     {
         $t = [
-            'en' => ['Watch Guruji explain', '{n} min', 'Ask your own question'],
-            'te' => ['గురూజీ వివరణ చూడండి', '{n} ని.', 'మీ ప్రశ్న అడగండి'],
-            'te_latn' => ['Guruji vivarana chudandi', '{n} ni.', 'Mee prashna adagandi'],
-            'kn' => ['ಗುರೂಜಿಯವರ ವಿವರಣೆ ನೋಡಿ', '{n} ನಿ.', 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಕೇಳಿ'],
-            'ta' => ['குருஜியின் விளக்கத்தைப் பாருங்கள்', '{n} நிமி.', 'உங்கள் கேள்வியைக் கேளுங்கள்'],
-            'hi' => ['गुरुजी का समझाना देखें', '{n} मिनट', 'अपना सवाल पूछें'],
+            'en' => ['Watch Guruji explain', '{n} min', 'Ask Dhyana Mitra anything'],
+            'te' => ['గురూజీ వివరణ చూడండి', '{n} ని.', 'ధ్యాన మిత్రను ఏదైనా అడగండి'],
+            'te_latn' => ['Guruji vivarana chudandi', '{n} ni.', 'Dhyana Mitra ni edaina adagandi'],
+            'kn' => ['ಗುರೂಜಿಯವರ ವಿವರಣೆ ನೋಡಿ', '{n} ನಿ.', 'ಧ್ಯಾನ ಮಿತ್ರನನ್ನು ಏನಾದರೂ ಕೇಳಿ'],
+            'ta' => ['குருஜியின் விளக்கத்தைப் பாருங்கள்', '{n} நிமி.', 'தியான மித்ராவிடம் எதையும் கேளுங்கள்'],
+            'hi' => ['गुरुजी का समझाना देखें', '{n} मिनट', 'ध्यान मित्र से कुछ भी पूछें'],
         ];
         $key = $a->lang === 'te' && $a->script === 'latin' ? 'te_latn' : ($t[$a->lang] ?? null ? $a->lang : 'en');
         [$watch, $min, $ask] = $t[$key];
