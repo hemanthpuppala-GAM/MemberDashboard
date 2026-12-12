@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { ResponsiveContainer, AreaChart, Area } from "recharts";
 import Card from "./Card";
 
-export default function StatCard({ icon: Icon, label, value, trend, spark, to }) {
+export default function StatCard({ icon: Icon, label, value, trend, spark, to, action }) {
   const positive = trend != null && trend >= 0;
   const content = (
     <Card
@@ -15,6 +15,7 @@ export default function StatCard({ icon: Icon, label, value, trend, spark, to })
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--a-accent-muted)] text-[var(--a-accent)]">
           <Icon size={18} strokeWidth={2.25} />
         </div>
+        {action}
         {trend != null && (
           <span
             className={`inline-flex items-center gap-0.5 text-[12px] font-semibold ${

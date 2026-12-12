@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BarChart3, CheckCircle2, EyeOff, Film, FlaskConical, HelpCircle, IndianRupee, MessageSquareText, Share2, Sparkles, ThumbsUp } from "lucide-react";
+import { BarChart3, CheckCircle2, Eye, EyeOff, Film, FlaskConical, HelpCircle, IndianRupee, MessageSquareText, Share2, Sparkles, ThumbsUp } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import toast from "react-hot-toast";
 import Card from "../../ui/Card";
@@ -110,7 +110,27 @@ function MeaningSearch({ status, passages }) {
   );
 }
 
+// The spend card can be hidden (e.g. while sharing the screen); each browser remembers its choice.
+const SPEND_KEY = "gaw_mitra_hide_spend";
+const readHidden = () => {
+  try {
+    return localStorage.getItem(SPEND_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
 function Overview({ stats, onOpen }) {
+  const [hideSpend, setHideSpend] = useState(readHidden);
+  const toggleSpend = () => {
+    const next = !hideSpend;
+    setHideSpend(next);
+    try {
+      localStorage.setItem(SPEND_KEY, next ? "1" : "0");
+    } catch {
+      /* private window: it just won't be remembered */
+    }
+  };
   if (!stats) return <p className="text-[13.5px] text-[var(--a-text-muted)]">Loading…</p>;
   const t = stats.totals;
   const rate = t.distinct ? Math.round((t.answered / t.distinct) * 100) : 0;
@@ -126,8 +146,19 @@ function Overview({ stats, onOpen }) {
         <StatCard icon={Film} label={`Talks searched · ${stats.library.passages} passages, ${stats.library.qa_rows} Q&A rows`} value={`${stats.library.included}/${stats.library.videos}`} />
         <StatCard
           icon={IndianRupee}
-          label={stats.spend ? `Spent on AI answers · today ${inr(stats.spend.today.inr)} · this month ${inr(stats.spend.month.inr)} · estimate at list prices ($1 = ₹${stats.spend.usd_inr}); exact figures in the Anthropic Console` : `Model tokens: ${Math.round((t.tokens_in + t.tokens_out) / 1000)}k`}
-          value={stats.spend ? inr(stats.spend.total.inr) : "—"}
+          label={hideSpend ? "Spent on AI answers · hidden" : stats.spend ? `Spent on AI answers · today ${inr(stats.spend.today.inr)} · this month ${inr(stats.spend.month.inr)} · estimate at list prices ($1 = ₹${stats.spend.usd_inr}); exact figures in the Anthropic Console` : `Model tokens: ${Math.round((t.tokens_in + t.tokens_out) / 1000)}k`}
+          value={hideSpend ? "₹ •••••" : stats.spend ? inr(stats.spend.total.inr) : "—"}
+          action={
+            <button
+              type="button"
+              onClick={toggleSpend}
+              title={hideSpend ? "Show the amount" : "Hide the amount (remembered on this browser)"}
+              aria-label={hideSpend ? "Show the amount spent" : "Hide the amount spent"}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--a-text-muted)] hover:bg-[var(--a-accent-muted)] hover:text-[var(--a-accent)]"
+            >
+              {hideSpend ? <Eye size={16} /> : <EyeOff size={16} />}
+            </button>
+          }
         />
       </div>
       <TopicCheck check={stats.topic_check} />
