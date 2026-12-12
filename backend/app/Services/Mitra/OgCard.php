@@ -21,7 +21,7 @@ class OgCard
     private const H = 630;
 
     /** Bump to redraw every cached picture. */
-    private const VERSION = 6;
+    private const VERSION = 7;
 
     public static function answerFor(string $kind, string $id): ?MitraAnswer
     {
@@ -33,13 +33,17 @@ class OgCard
     }
 
     /** The page a crawler reads; $url is the address that was shared. */
-    public static function html(?MitraAnswer $a, string $url, string $imageBase): string
+    /** $titleOnly: the app shows no description (Instagram, Facebook…), so the invitation rides in the title. */
+    public static function html(?MitraAnswer $a, string $url, string $imageBase, bool $titleOnly = false): string
     {
         $site = 'Golden Age Wisdom';
         if ($a) {
             $p = Mitra::present($a);
             $title = self::clip((string) ($p['question'] ?? ''), 110);
             $desc = self::invite($a);
+            if ($titleOnly) {
+                $title .= ' · '.self::invite($a, true);
+            }
             $image = rtrim($imageBase, '/').'/'.$a->code.'.jpg?v='.self::version($a);
         } else {
             $title = 'Dhyana Mitra · Ask Guruji Dr. HariKrishna';
@@ -64,7 +68,7 @@ class OgCard
     }
 
     /** The short line under the picture, in the asker's language: "Watch Guruji explain · 2 min · Ask your own question". */
-    private static function invite(MitraAnswer $a): string
+    private static function invite(MitraAnswer $a, bool $askOnly = false): string
     {
         $t = [
             'en' => ['Watch Guruji explain', '{n} min', 'Ask Dhyana Mitra anything'],
@@ -76,6 +80,9 @@ class OgCard
         ];
         $key = $a->lang === 'te' && $a->script === 'latin' ? 'te_latn' : ($t[$a->lang] ?? null ? $a->lang : 'en');
         [$watch, $min, $ask] = $t[$key];
+        if ($askOnly) {
+            return $ask;
+        }
         $parts = [$watch];
         if ($a->clip_end > $a->clip_start) {
             $parts[] = str_replace('{n}', (string) max(1, (int) round(($a->clip_end - $a->clip_start) / 60)), $min);
@@ -157,15 +164,6 @@ class OgCard
             imageline($im, 0, $y, self::W, $y, imagecolorallocatealpha($im, 8, 16, 12, (int) round(127 - 122 * min(1, $t * 1.3))));
         }
 
-        if ($thumb !== null || ($a && $a->clip_video)) {
-            // The gold ▶ in the middle.
-            $cx = intdiv(self::W, 2);
-            $cy = intdiv(self::H, 2) - 30;
-            imagefilledellipse($im, $cx, $cy, 150, 150, imagecolorallocatealpha($im, 0, 0, 0, 85));
-            imagefilledellipse($im, $cx, $cy, 132, 132, $gold);
-            imagefilledpolygon($im, [$cx - 18, $cy - 30, $cx + 34, $cy, $cx - 18, $cy + 30], $green);
-        }
-
         // Non-profit, highlighted: a gold pill at the top left.
         $pill = 'A free, non-profit meditation service';
         $box = imagettfbbox(20, 0, $font, $pill);
@@ -175,15 +173,25 @@ class OgCard
         imagefilledellipse($im, 36 + $pw, 56, 48, 48, $gold);
         imagettftext($im, 20, 0, 50, 64, $green, $font, $pill);
 
-        // Bottom left: the logo and the name; bottom right: the clip's length.
+        // Bottom left: the logo, the name and the invitation. Bottom right: a gold ▶ with the clip's length — kept
+        // in the corner so the title printed on Guruji's thumbnail stays readable.
         self::logo($im, 40, self::H - 128, 84);
         imagettftext($im, 46, 0, 140, self::H - 72, $cream, $serif, 'Dhyana Mitra');
-        imagettftext($im, 19, 0, 143, self::H - 36, $gold, $font, 'GURUJI DR. HARIKRISHNA  ·  IN HIS OWN WORDS');
-        if ($a && $a->clip_end > $a->clip_start) {
-            $d = $a->clip_end - $a->clip_start;
-            $label = sprintf('%d:%02d', intdiv($d, 60), $d % 60);
-            imagefilledrectangle($im, self::W - 132, self::H - 84, self::W - 40, self::H - 40, imagecolorallocatealpha($im, 0, 0, 0, 40));
-            imagettftext($im, 24, 0, self::W - 118, self::H - 51, $cream, $font, $label);
+        $ask = 'Ask anything · Guruji answers in his own words';
+        imagettftext($im, self::fit($font, 23, $ask, 760), 0, 143, self::H - 36, $gold, $font, $ask);
+        if ($a && $a->clip_video) {
+            $cx = self::W - 82;
+            $cy = self::H - 82;
+            imagefilledellipse($im, $cx, $cy, 96, 96, imagecolorallocatealpha($im, 0, 0, 0, 80));
+            imagefilledellipse($im, $cx, $cy, 84, 84, $gold);
+            imagefilledpolygon($im, [$cx - 12, $cy - 20, $cx + 23, $cy, $cx - 12, $cy + 20], $green);
+            if ($a->clip_end > $a->clip_start) {
+                $d = $a->clip_end - $a->clip_start;
+                $label = sprintf('%d:%02d', intdiv($d, 60), $d % 60);
+                $box = imagettfbbox(24, 0, $font, $label);
+                $lw = $box[2] - $box[0];
+                imagettftext($im, 24, 0, $cx - 62 - $lw, $cy + 10, $cream, $font, $label);
+            }
         }
 
         return $im;

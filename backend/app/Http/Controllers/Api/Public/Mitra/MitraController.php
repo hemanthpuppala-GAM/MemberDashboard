@@ -105,7 +105,7 @@ class MitraController extends Controller
             $url = 'https://goldenagewisdom.org/mitra/'.$kind.'/'.$id;
         }
 
-        return response(OgCard::html(OgCard::answerFor($kind, $id), $url, url('/api/v1/mitra/og-image')), 200, [
+        return response(OgCard::html(OgCard::answerFor($kind, $id), $url, url('/api/v1/mitra/og-image'), $request->query('app') === 'other'), 200, [
             'Content-Type' => 'text/html; charset=utf-8',
             'Cache-Control' => 'public, max-age=600',
         ]);

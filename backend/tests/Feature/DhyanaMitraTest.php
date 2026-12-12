@@ -641,6 +641,9 @@ class DhyanaMitraTest extends TestCase
         $this->assertStringContainsString('og:url" content="https://goldenagewisdom.org/mitra/s/'.$token.'"', $html);
         $this->assertMatchesRegularExpression('#og:image" content="[^"]+/api/v1/mitra/og-image/'.$code.'\.jpg\?v=#', $html);
         $this->assertSame($opens, (int) MitraShare::where('token', $token)->value('opens'), 'a crawler is not an open');
+        // Instagram, Facebook… show no description, so their title carries the invitation; WhatsApp's does not.
+        $this->assertMatchesRegularExpression('#og:title" content="[^"]+ · [^"]+"#u', $this->get("/api/v1/mitra/og/s/{$token}?app=other")->getContent());
+        $this->assertStringContainsString('og:title" content="'.e($answer['question']).'"', $this->get("/api/v1/mitra/og/s/{$token}?app=wa")->getContent());
         // Another site's address is not echoed back.
         $this->assertStringNotContainsString('evil.example', $this->get("/api/v1/mitra/og/a/{$code}?url=".urlencode('https://evil.example/x'))->getContent());
 
