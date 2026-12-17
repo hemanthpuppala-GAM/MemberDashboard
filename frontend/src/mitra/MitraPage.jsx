@@ -9,7 +9,7 @@ import { mitraApi, shareUrl } from "./api";
 import { useRecorder } from "./useRecorder";
 import { makeStoryCard } from "./storyCard";
 import LOGO from "../assets/logo-coin-tight.png";
-import { BCP, LANG_NAME, T, UI, browserLang, fill, fromApiLang, isIndic } from "./copy";
+import { BCP, LANG_NAME, T, UI, fill, fromApiLang, isIndic } from "./copy";
 import "./mitra.css";
 
 const KEYS = { lang: "dm_lang", name: "dm_name", swipe: "dm_swipe", from: "dm_from" };
@@ -78,7 +78,8 @@ export default function MitraPage() {
   const support = useSupportNumbers();
 
   const [pref, setPref] = useState(() => read(KEYS.lang, "auto"));
-  const [lang, setLang] = useState(() => (pref === "auto" ? browserLang() : pref));
+  // The screen opens in English; on "Auto" each answer still comes back in the language it was asked in.
+  const [lang, setLang] = useState(() => (pref === "auto" ? "en" : pref));
   const [config, setConfig] = useState(null);
   const [screen, setScreen] = useState(token || code ? "loading" : "ask");
   const [input, setInput] = useState("");
@@ -539,7 +540,7 @@ export default function MitraPage() {
     const v = e.target.value;
     setPref(v);
     write(KEYS.lang, v);
-    setLang(v === "auto" ? browserLang() : v);
+    setLang(v === "auto" ? "en" : v);
   };
   const onFeedScroll = (e) => {
     if (swipeHint && e.currentTarget.scrollTop > 40) {

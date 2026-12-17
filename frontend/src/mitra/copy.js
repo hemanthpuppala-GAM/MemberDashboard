@@ -199,7 +199,3 @@ export const fill = (s, values) => String(s).replace(/\{(\w+)\}/g, (_, k) => (va
 export const isIndic = (lang) => ["te", "ta", "kn", "hi"].includes(lang);
 
 /** The visitor's phone language, when it is one of ours. */
-export function browserLang() {
-  const nav = (typeof navigator !== "undefined" ? navigator.language || "" : "").slice(0, 2);
-  return ["te", "ta", "kn", "hi"].includes(nav) ? nav : "en";
-}
