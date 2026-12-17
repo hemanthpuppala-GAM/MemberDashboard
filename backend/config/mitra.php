@@ -52,12 +52,6 @@ return [
     'teacher' => env('MITRA_TEACHER', 'Dr. HariKrishna'),
     'channel' => env('MITRA_CHANNEL', 'https://www.youtube.com/@GoldenAgeGurus'),
 
-    // Someone in distress is pointed to a real helpline, never answered from a talk.
-    'helplines' => [
-        'in' => ['name' => 'Tele-MANAS (India, 24×7, free)', 'number' => '14416'],
-        'us' => ['name' => '988 Suicide & Crisis Lifeline (USA)', 'number' => '988'],
-    ],
-
     // Optional: Google Cloud Speech-to-Text + Text-to-Speech (one API key with both APIs enabled).
     // Without the key, voice in uses the phone's own dictation and reading aloud uses the phone's voice.
     'speech' => [

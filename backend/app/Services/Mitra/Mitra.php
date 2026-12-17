@@ -463,21 +463,51 @@ class Mitra
             'asks' => (int) $a->asks,
             'teacher' => config('mitra.teacher'),
             'via' => $via ? ['name' => $via->sharer_name, 'hops' => (int) $via->hops, 'token' => $via->token] : null,
-            'helplines' => $crisis ? array_values(config('mitra.helplines')) : null,
             'ticket' => $a->ticket_id ? $a->ticket?->ref : null,
             'created_at' => $a->created_at?->toIso8601String(),
         ];
     }
 
-    /** Other answered questions to swipe to after this one: same language, the team's approved ones first. */
+    /**
+     * Other answered questions to swipe to after this one: same language, the team's approved ones first.
+     * Never the same teaching twice: an answer that shows the same question or the same moment of the same
+     * talk (another wording of one question) is skipped, so the next card is always something new.
+     */
     public static function related(MitraAnswer $a, int $n = 4): array
     {
-        return MitraAnswer::where('found', true)->where('status', '!=', 'hidden')->where('lang', $a->lang)->where('script', $a->script)
+        $rows = MitraAnswer::where('found', true)->where('status', '!=', 'hidden')->where('lang', $a->lang)->where('script', $a->script)
             ->where('id', '!=', $a->id)
             ->orderByRaw("case when status = 'approved' then 0 else 1 end")
             ->orderByRaw('case when category = ? then 0 else 1 end', [$a->category])
             ->orderByDesc('asks')->orderByDesc('id')
-            ->limit($n)->get()->map(fn (MitraAnswer $r) => self::present($r))->values()->all();
+            ->limit($n * 5)->get();
+
+        $seenQ = [self::sameKey($a->question_native ?: $a->question)];
+        $seenClip = $a->clip_video ? [$a->clip_video.'@'.intdiv((int) $a->clip_start, 60)] : [];
+        $out = [];
+        foreach ($rows as $r) {
+            $q = self::sameKey($r->question_native ?: $r->question);
+            $clip = $r->clip_video ? $r->clip_video.'@'.intdiv((int) $r->clip_start, 60) : null;
+            if (in_array($q, $seenQ, true) || ($clip && in_array($clip, $seenClip, true))) {
+                continue;
+            }
+            $seenQ[] = $q;
+            if ($clip) {
+                $seenClip[] = $clip;
+            }
+            $out[] = self::present($r);
+            if (count($out) >= $n) {
+                break;
+            }
+        }
+
+        return $out;
+    }
+
+    /** A question reduced to its letters, for spotting the same question asked twice. */
+    private static function sameKey(?string $q): string
+    {
+        return preg_replace('/[^\p{L}\p{N}]+/u', '', mb_strtolower((string) $q));
     }
 
     /** The approved questions people ask most: the "Try one" chips, in the visitor's language when there are any. */

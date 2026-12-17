@@ -33,7 +33,7 @@ Status, SMS, email) · **Copy link**.
 ## When there is no answer
 - **Not in the talks**: "This one deserves a real person 🙏 — I couldn't find this in Sir's talks yet. Shall I send it to our team?" + WhatsApp number (visitors) + **Send to our team** → "Sent. Our team will reply 🙏 Ticket T-0024".
 - **Off topic**: "That's outside Sir's talks 🙏".
-- **Crisis**: "You matter. Please talk to someone now 🙏" + helplines Tele-MANAS 14416 (India) and 988 (USA) as tap-to-call + Send to our team (the desk ticket is urgent).
+- **Crisis**: "You matter. Please talk to someone now 🙏" + Send to our team (the desk ticket is urgent).
 - **Resting** (daily cap) and **Give me a moment** (model busy): both offer Send to our team.
 
 ## Rules built in

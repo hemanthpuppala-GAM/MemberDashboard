@@ -171,9 +171,6 @@
 .dm .lite-btn { min-height: 46px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); font-weight: 600; font-size: 14px; }
 .dm .phone { width: 100%; max-width: 320px; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 13px; color: var(--muted); }
 .dm .phone input { min-height: 48px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); padding: 10px 14px; font-size: 16px; font-family: var(--font-ui); }
-.dm .helplines { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 340px; }
-.dm .helplines a { display: flex; justify-content: space-between; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 14px; text-align: left; }
-.dm .helplines a b { font-size: 18px; color: var(--gold-text); white-space: nowrap; }
 .dm .sentMsg { color: #2f6b45; font-weight: 600; }
 
 /* ── share sheet ── */

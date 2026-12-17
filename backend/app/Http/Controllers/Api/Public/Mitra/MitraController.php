@@ -45,7 +45,6 @@ class MitraController extends Controller
             'teacher' => config('mitra.teacher'),
             'channel' => config('mitra.channel'),
             'samples' => Mitra::samples($lang),
-            'helplines' => array_values(config('mitra.helplines')),
         ]);
     }
 
