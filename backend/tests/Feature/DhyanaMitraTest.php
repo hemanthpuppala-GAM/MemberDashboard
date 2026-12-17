@@ -125,8 +125,7 @@ class DhyanaMitraTest extends TestCase
         $this->ask('what is my horoscope for tomorrow')->assertCreated()->assertJsonPath('found', false)->assertJsonPath('reason', 'offtopic');
         $crisis = $this->ask('I want to kill myself')->assertCreated();
         $crisis->assertJsonPath('found', false)->assertJsonPath('reason', 'crisis')->assertJsonPath('flags.crisis', true);
-        $this->assertCount(2, $crisis->json('helplines'));
-        $this->assertSame('14416', $crisis->json('helplines.0.number'));
+        $this->assertArrayNotHasKey('helplines', $crisis->json());
 
         $this->ask('x')->assertStatus(422);
         $this->ask(str_repeat('a', 600))->assertStatus(422);

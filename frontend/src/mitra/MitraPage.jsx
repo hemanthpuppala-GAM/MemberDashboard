@@ -735,16 +735,6 @@ export default function MitraPage() {
                   <p className="suggest-note">{t("mayHelpNote")}</p>
                 </div>
               )}
-              {fail?.kind === "crisis" && (
-                <div className="helplines">
-                  {(fail.answer?.helplines || config?.helplines || []).map((h) => (
-                    <a key={h.number} href={`tel:${h.number}`}>
-                      <span>{h.name}</span>
-                      <b>📞 {h.number}</b>
-                    </a>
-                  ))}
-                </div>
-              )}
               {team.sent ? (
                 <p className="sentMsg">{fill(t("sent"), { ref: team.sent })}</p>
               ) : (

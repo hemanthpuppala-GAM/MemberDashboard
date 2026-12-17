@@ -463,7 +463,6 @@ class Mitra
             'asks' => (int) $a->asks,
             'teacher' => config('mitra.teacher'),
             'via' => $via ? ['name' => $via->sharer_name, 'hops' => (int) $via->hops, 'token' => $via->token] : null,
-            'helplines' => $crisis ? array_values(config('mitra.helplines')) : null,
             'ticket' => $a->ticket_id ? $a->ticket?->ref : null,
             'created_at' => $a->created_at?->toIso8601String(),
         ];
