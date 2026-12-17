@@ -655,6 +655,22 @@ class DhyanaMitraTest extends TestCase
         $this->assertStringContainsString('Ask Guruji Dr. HariKrishna', $this->get('/api/v1/mitra/og/s/nosuchtoken')->getContent());
     }
 
+    public function test_related_teachings_never_repeat_the_same_question_or_clip(): void
+    {
+        $mk = fn (string $q, string $video, int $start, string $status = 'checked') => MitraAnswer::create([
+            'code' => substr(md5($q.$video.$start), 0, 10), 'question' => $q, 'question_norm' => MitraAnswer::normalize($q), 'lang' => 'en', 'script' => 'native',
+            'found' => true, 'status' => $status, 'category' => 'practice', 'summary_native' => 'x', 'clip_video' => $video, 'clip_start' => $start, 'clip_end' => $start + 60,
+        ]);
+        $a = $mk('Why do I fall asleep during meditation?', 'vidA', 1955);
+        $mk('Why do I fall asleep during meditation?', 'vidB', 300);          // same question, other talk
+        $mk('Why does sleep come when I meditate?', 'vidA', 1970);            // same moment of the same talk
+        $c = $mk('When does fear leave?', 'vidC', 100);
+        $d = $mk('How long should I meditate?', 'vidD', 200, 'approved');
+
+        $codes = array_column(\App\Services\Mitra\Mitra::related($a), 'code');
+        $this->assertSame([$d->code, $c->code], $codes);
+    }
+
     public function test_feedback_counts_votes(): void
     {
         $this->ingest();
