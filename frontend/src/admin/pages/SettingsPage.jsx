@@ -23,7 +23,7 @@ const TABS = [
   { key: "advanced", label: "Advanced" },
 ];
 
-const BOOLEAN_FIELDS = { banner: ["enabled"], maintenance: ["enabled"], email: ["notifyOnSubmission"], advanced: ["elevenlabsVoiceIsSir", "mitraFastAnswers"] };
+const BOOLEAN_FIELDS = { banner: ["enabled"], maintenance: ["enabled"], email: ["notifyOnSubmission"], advanced: ["mitraFastAnswers"] };
 
 function decodeBooleans(settings) {
   const next = structuredClone(settings);
@@ -363,21 +363,9 @@ export default function SettingsPage() {
                 ["anthropicWorkspaceId", "Anthropic workspace ID", "Needed when the API key is an organization-wide key: Dhyana Mitra and the photo reader send it with every request. Find it in the Anthropic Console → Settings → Workspaces (starts with wrkspc_).", "wrkspc_…"],
               ]}
             />
-            <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="ElevenLabs API key" hint="Write-only — leave blank to keep the current key. Gives Dhyana Mitra voice in and read-aloud in Telugu, Kannada, Tamil, Hindi and English.">
-                <TextInput type="password" value={settings.advanced?.elevenlabsApiKey ?? ""} onChange={(e) => updateGroup("advanced", { elevenlabsApiKey: e.target.value })} placeholder="••••••••" disabled={!canEdit} />
-              </Field>
-              <Field label="ElevenLabs voice ID" hint="A voice from the ElevenLabs library, or a cloned voice. Blank = the built-in calm voice.">
-                <TextInput value={settings.advanced?.elevenlabsVoiceId ?? ""} onChange={(e) => updateGroup("advanced", { elevenlabsVoiceId: e.target.value })} placeholder="e.g. pqHfZKP75CvOlQylNhV4" disabled={!canEdit} />
-              </Field>
-            </div>
-            <Toggle
-              checked={!!settings.advanced?.elevenlabsVoiceIsSir}
-              onChange={(v) => updateGroup("advanced", { elevenlabsVoiceIsSir: v })}
-              label="This voice is Sir's own (cloned with his consent)"
-              description="Then only answers the team has approved are read in it; every other answer uses the built-in voice, and the card says the voice is generated."
-              disabled={!canEdit}
-            />
+            <Field label="ElevenLabs API key" hint="Write-only — leave blank to keep the current key. Turns on Dhyana Mitra's Listen button: every answer is read in the One Breath narrator's voice (Telugu, Kannada, Tamil, Hindi, English), and voice questions are understood in any of them. Without it there is no Listen button.">
+              <TextInput type="password" value={settings.advanced?.elevenlabsApiKey ?? ""} onChange={(e) => updateGroup("advanced", { elevenlabsApiKey: e.target.value })} placeholder="••••••••" disabled={!canEdit} />
+            </Field>
             <Field label="Gemini API key" hint="Write-only — leave blank to keep the current key. Turns on Dhyana Mitra's meaning search: it finds Sir's passage by meaning, even when a question is in another language than the talk. From Google AI Studio → Get API key.">
               <TextInput type="password" value={settings.advanced?.geminiApiKey ?? ""} onChange={(e) => updateGroup("advanced", { geminiApiKey: e.target.value })} placeholder="••••••••" disabled={!canEdit} />
             </Field>

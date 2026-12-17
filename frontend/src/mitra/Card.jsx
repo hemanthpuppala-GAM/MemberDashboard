@@ -199,9 +199,11 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
       </div>
 
       <div className="actions">
-        <button type="button" className={listening ? "on" : ""} onClick={onListen} aria-pressed={listening}>
-          🔊 {listening ? T("stop", lang) : T("listen", lang)}
-        </button>
+        {a.voice && (
+          <button type="button" className={listening ? "on" : ""} onClick={onListen} aria-pressed={listening}>
+            🔊 {listening ? T("stop", lang) : T("listen", lang)}
+          </button>
+        )}
         <button type="button" className={a.myVote === "up" ? "on" : ""} onClick={() => onVote("up")} aria-label="helpful">
           👍
         </button>
