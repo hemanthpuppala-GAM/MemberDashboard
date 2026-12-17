@@ -42,6 +42,7 @@ class MitraController extends Controller
             'enabled' => Mitra::enabled(),
             'languages' => config('mitra.languages'),
             'speech' => Speech::enabled(),
+            'read' => Speech::canRead(), // Listen: the narrator's voice, or no Listen button
             'teacher' => config('mitra.teacher'),
             'channel' => config('mitra.channel'),
             'samples' => Mitra::samples($lang),
@@ -256,7 +257,7 @@ class MitraController extends Controller
     /** Voice out: the answer read aloud in `lang` (MP3, made once). */
     public function audio(Request $request, string $code)
     {
-        abort_unless(Speech::enabled(), 404);
+        abort_unless(Speech::canRead(), 404);
         $answer = $this->answer($code);
         $lang = in_array($request->query('lang'), Language::LANGS, true) ? $request->query('lang') : $answer->lang;
         $path = Speech::audioFor($answer, $lang);

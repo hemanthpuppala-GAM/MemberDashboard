@@ -310,84 +310,23 @@ export default function MitraPage() {
     stopAll();
     const note = (txt) => setNotes((n) => ({ ...n, [a.code]: txt }));
     const apiLang = lang === "te_latn" ? "te" : lang;
-    const speak = () => {
-      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return note(t("noSpeech"));
-      const synth = window.speechSynthesis;
-      const voicesReady = () =>
-        new Promise((res) => {
-          const v = synth.getVoices();
-          if (v.length) return res(v);
-          let done = false;
-          const fin = () => {
-            if (!done) {
-              done = true;
-              res(synth.getVoices());
-            }
-          };
-          synth.onvoiceschanged = fin;
-          setTimeout(fin, 1200);
-        });
-      note(t("reading"));
-      setReading(a.code);
-      voicesReady().then((voices) => {
-        const want = (BCP[lang] || "en").slice(0, 2);
-        let v = voices.find((x) => x.lang.toLowerCase().startsWith(want)) || null;
-        let text = a.summary;
-        let l = BCP[lang] || "en-IN";
-        if (!v && want !== "en") {
-          v = voices.find((x) => /^en/i.test(x.lang)) || null;
-          text = a.summary_en || a.summary;
-          l = "en-IN";
-          note(fill(t("noVoiceEn"), { lang: LANG_NAME[lang === "te_latn" ? "te" : lang] }));
-        }
-        const u = new SpeechSynthesisUtterance(text);
-        if (v) u.voice = v;
-        u.lang = l;
-        u.rate = 0.92;
-        let started = false;
-        u.onstart = () => {
-          started = true;
-        };
-        u.onend = () => {
-          setReading(null);
-          setNotes((n) => (n[a.code] === t("reading") ? { ...n, [a.code]: "" } : n));
-        };
-        u.onerror = () => {
-          setReading(null);
-          note(t("noSpeech"));
-        };
-        utterRef.current = u;
-        synth.cancel();
-        synth.speak(u);
-        setTimeout(() => {
-          if (!started && utterRef.current === u) {
-            synth.cancel();
-            setReading(null);
-            note(t("noSpeech"));
-          }
-        }, 2500);
-      });
+    // Always the narrator's recorded voice (made once per answer on the server); never the phone's own voice.
+    const el = new Audio(mitraApi.audioUrl(a.code, apiLang));
+    audioRef.current = el;
+    setReading(a.code);
+    note(t("reading"));
+    const fail = () => {
+      if (audioRef.current !== el) return;
+      audioRef.current = null;
+      setReading(null);
+      note(t("noSpeech"));
     };
-    if (config?.speech) {
-      const el = new Audio(mitraApi.audioUrl(a.code, apiLang));
-      audioRef.current = el;
-      setReading(a.code);
-      note(a.voice === "sir" ? t("sirVoice") : t("reading"));
-      el.onended = () => {
-        setReading(null);
-        note("");
-      };
-      el.onerror = () => {
-        audioRef.current = null;
-        speak();
-      };
-      el.play().catch(() => {
-        audioRef.current = null;
-        speak();
-      });
-      return;
-    }
-    speak();
+    el.onended = () => {
+      setReading(null);
+      note("");
+    };
+    el.onerror = fail;
+    el.play().catch(fail);
   };
 
   const vote = (a, v) => {

@@ -758,20 +758,19 @@ class DhyanaMitraTest extends TestCase
         Storage::fake('public');
         Http::fake([
             'https://speech.googleapis.com/*' => Http::response(['results' => [['alternatives' => [['transcript' => 'ధ్యానంలో నిద్ర ఎందుకు వస్తుంది']], 'languageCode' => 'te-in']]]),
-            'https://texttospeech.googleapis.com/*' => Http::response(['audioContent' => base64_encode('ID3-fake-mp3-bytes')]),
         ]);
         $this->post('/api/v1/mitra/transcribe', ['audio' => UploadedFile::fake()->createWithContent('q.wav', $wav), 'lang' => 'te'])
             ->assertOk()->assertJsonPath('text', 'ధ్యానంలో నిద్ర ఎందుకు వస్తుంది')->assertJsonPath('lang', 'te');
         Http::assertSent(fn ($req) => str_contains($req->url(), 'speech:recognize') && $req['config']['sampleRateHertz'] === 16000 && $req['config']['languageCode'] === 'te-IN');
 
-        $audio = $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
-        $this->assertStringStartsWith('audio/mpeg', $audio->headers->get('content-type'));
-        Storage::disk('public')->assertExists("mitra/audio/{$code}-te-g.mp3");
-        $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
-        Http::assertSentCount(2); // the second play came from the saved file
+        // Voice in works with the Google key alone, but Listen never uses a voice other than the narrator's.
+        $this->getJson('/api/v1/mitra/config')->assertJsonPath('speech', true)->assertJsonPath('read', false);
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertJsonPath('voice', null);
+        $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertNotFound();
+        Http::assertSentCount(1);
     }
 
-    public function test_elevenlabs_voice_is_preferred_and_sirs_voice_reads_only_approved_answers(): void
+    public function test_every_answer_is_read_in_the_narrators_voice(): void
     {
         $this->ingest();
         $code = $this->ask('dhyanam lo nidra enduku vastundi')->json('code');
@@ -792,26 +791,29 @@ class DhyanaMitraTest extends TestCase
             'https://api.elevenlabs.io/v1/text-to-speech/*' => Http::response(str_repeat('mp3', 100), 200, ['Content-Type' => 'audio/mpeg']),
         ]);
         $this->getJson('/api/v1/mitra/config')->assertJsonPath('speech', true);
-        $this->getJson("/api/v1/mitra/answers/{$code}")->assertJsonPath('voice', 'generic'); // not approved yet
+        $this->getJson('/api/v1/mitra/config')->assertJsonPath('read', true);
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertJsonPath('voice', 'narrator');
 
         $wav = 'RIFF'.pack('V', 36).'WAVEfmt '.pack('VvvVVvv', 16, 1, 1, 16000, 32000, 2, 16).'data'.pack('V', 0);
         $this->post('/api/v1/mitra/transcribe', ['audio' => UploadedFile::fake()->createWithContent('q.wav', $wav), 'lang' => 'auto'])
             ->assertOk()->assertJsonPath('text', 'ధ్యానంలో నిద్ర ఎందుకు వస్తుంది')->assertJsonPath('lang', 'te');
         Http::assertSent(fn ($req) => str_contains($req->url(), 'speech-to-text') && $req->hasHeader('xi-api-key', 'el-secret'));
 
-        // Not approved: the built-in voice reads it, not Sir's.
+        // The narrator reads it, with the film's settings, whatever voice ID is saved in settings.
         $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
-        Http::assertSent(fn ($req) => str_contains($req->url(), 'text-to-speech/'.Speech::DEFAULT_VOICE) && $req['language_code'] === 'te' && $req['model_id'] === 'eleven_v3');
+        Http::assertSent(fn ($req) => str_contains($req->url(), 'text-to-speech/'.Speech::NARRATOR_VOICE) && $req['language_code'] === 'te' && $req['model_id'] === 'eleven_v3'
+            && $req['voice_settings'] === Speech::NARRATOR_SETTINGS);
+        Http::assertNotSent(fn ($req) => str_contains($req->url(), 'text-to-speech/sirvoice01'));
 
-        // Approved: Sir's voice, and a new file (the old one is replaced).
+        // Approved or not, same voice and the same saved file.
         Sanctum::actingAs($admin, [], 'sanctum');
         $id = MitraAnswer::where('code', $code)->value('id');
         $this->patchJson("/api/v1/admin/mitra/answers/{$id}", ['status' => 'approved'])->assertOk();
         $this->app['auth']->forgetGuards();
         $this->flushHeaders();
-        $this->getJson("/api/v1/mitra/answers/{$code}")->assertJsonPath('voice', 'sir');
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertJsonPath('voice', 'narrator');
         $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
-        Http::assertSent(fn ($req) => str_contains($req->url(), 'text-to-speech/sirvoice01'));
+        Http::assertSentCount(2); // speech-to-text + one read-aloud; the second play came from the saved file
         $this->assertSame(1, MitraAudio::where('answer_id', $id)->count());
     }
 }

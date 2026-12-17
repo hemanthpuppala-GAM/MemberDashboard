@@ -19,8 +19,10 @@ use RuntimeException;
  */
 class Speech
 {
-    /** The built-in read-aloud voice (ElevenLabs "Bill": mature, calm) until the team picks one. */
-    public const DEFAULT_VOICE = 'pqHfZKP75CvOlQylNhV4';
+    /** Every answer is read aloud in one voice: the narrator of the One Breath film (ElevenLabs), with the film's settings. */
+    public const NARRATOR_VOICE = 'RoLT1qx7XJRXxWSIG5hS';
+
+    public const NARRATOR_SETTINGS = ['stability' => 0.5, 'similarity_boost' => 0.8, 'speed' => 1.0];
 
     private const ISO3 = ['tel' => 'te', 'kan' => 'kn', 'tam' => 'ta', 'hin' => 'hi', 'eng' => 'en'];
 
@@ -34,30 +36,16 @@ class Speech
         return Setting::elevenLabsKey() !== null;
     }
 
-    /** Which voice an answer is read in: "sir" (his cloned voice, approved answers only), "generic", or null when off. */
-    public static function voiceKind(MitraAnswer $answer): ?string
+    /** Read-aloud needs ElevenLabs: answers are only ever read in the narrator's voice, never a phone or other voice. */
+    public static function canRead(): bool
     {
-        if (! self::enabled() || ! $answer->found) {
-            return null;
-        }
-        if (! self::elevenLabs()) {
-            return 'generic';
-        }
-        $voice = Setting::elevenLabsVoice();
-
-        return $voice['id'] && $voice['is_sir'] && $answer->status === 'approved' ? 'sir' : 'generic';
+        return self::elevenLabs();
     }
 
-    /** @return array{0: string, 1: string} voice id and a short tag for the cache file name */
-    private static function voiceFor(MitraAnswer $answer): array
+    /** "narrator" when this answer can be read aloud, null when read-aloud is off. */
+    public static function voiceKind(MitraAnswer $answer): ?string
     {
-        $voice = Setting::elevenLabsVoice();
-        $id = $voice['id'];
-        if (! $id || ($voice['is_sir'] && $answer->status !== 'approved')) {
-            $id = self::DEFAULT_VOICE; // Sir's voice only reads what the team has approved
-        }
-
-        return [$id, substr(md5('el'.$id.config('services.elevenlabs.model')), 0, 8)];
+        return self::canRead() && $answer->found ? 'narrator' : null;
     }
 
     /** @return array{text: string, lang: string} */
@@ -118,7 +106,7 @@ class Speech
     /** Path (public disk) of the spoken answer in this language, made now if needed; null when nothing to say. */
     public static function audioFor(MitraAnswer $answer, string $lang): ?string
     {
-        if (! self::enabled() || ! $answer->found) {
+        if (! self::canRead() || ! $answer->found) {
             return null;
         }
         $lang = in_array($lang, Language::LANGS, true) ? $lang : $answer->lang;
@@ -128,40 +116,26 @@ class Speech
         if ($text === '') {
             return null;
         }
-        $eleven = self::elevenLabs();
-        [$voiceId, $tag] = $eleven ? self::voiceFor($answer) : [null, 'g'];
+        $tag = substr(md5('el'.self::NARRATOR_VOICE.json_encode(self::NARRATOR_SETTINGS).config('services.elevenlabs.model')), 0, 8);
         $path = "mitra/audio/{$answer->code}-{$lang}-{$tag}.mp3"; // a new voice makes a new file
         $existing = MitraAudio::where('answer_id', $answer->id)->where('lang', $lang)->first();
         if ($existing && $existing->path === $path && Storage::disk('public')->exists($path)) {
             return $path;
         }
 
-        if ($eleven) {
-            $res = Http::timeout(60)->withHeaders(['xi-api-key' => Setting::elevenLabsKey(), 'Accept' => 'audio/mpeg'])
-                ->post("https://api.elevenlabs.io/v1/text-to-speech/{$voiceId}?output_format=mp3_44100_64", [
-                    'text' => $text,
-                    'model_id' => (string) config('services.elevenlabs.model', 'eleven_v3'),
-                    'language_code' => $lang,
-                ]);
-            if (! $res->successful() || strlen($res->body()) < 200) {
-                Log::warning('Dhyana Mitra: ElevenLabs text-to-speech failed: '.$res->status().' '.mb_substr($res->body(), 0, 300));
-
-                return null;
-            }
-            $bytes = $res->body();
-        } else {
-            $res = Http::timeout(25)->post('https://texttospeech.googleapis.com/v1/text:synthesize?key='.config('mitra.speech.key'), [
-                'input' => ['text' => $text],
-                'voice' => ['languageCode' => Language::bcp($lang), 'name' => config("mitra.speech.voices.{$lang}")],
-                'audioConfig' => ['audioEncoding' => 'MP3', 'speakingRate' => 0.95],
+        $res = Http::timeout(60)->withHeaders(['xi-api-key' => Setting::elevenLabsKey(), 'Accept' => 'audio/mpeg'])
+            ->post('https://api.elevenlabs.io/v1/text-to-speech/'.self::NARRATOR_VOICE.'?output_format=mp3_44100_64', [
+                'text' => $text,
+                'model_id' => (string) config('services.elevenlabs.model', 'eleven_v3'),
+                'language_code' => $lang,
+                'voice_settings' => self::NARRATOR_SETTINGS,
             ]);
-            if (! $res->successful() || ! $res->json('audioContent')) {
-                Log::warning('Dhyana Mitra: text-to-speech failed: '.$res->status().' '.mb_substr($res->body(), 0, 300));
+        if (! $res->successful() || strlen($res->body()) < 200) {
+            Log::warning('Dhyana Mitra: ElevenLabs text-to-speech failed: '.$res->status().' '.mb_substr($res->body(), 0, 300));
 
-                return null;
-            }
-            $bytes = base64_decode((string) $res->json('audioContent'), true) ?: '';
+            return null;
         }
+        $bytes = $res->body();
         Storage::disk('public')->put($path, $bytes);
         if ($existing && $existing->path !== $path) {
             Storage::disk('public')->delete($existing->path);
