@@ -92,7 +92,6 @@ export default function MitraPage() {
   const [heard, setHeard] = useState("");
   const [mode, setMode] = useState(null); // rec (server speech) | sr (browser dictation)
   const [notes, setNotes] = useState({});
-  const [reading, setReading] = useState(null); // answer code being read aloud
   const [swipeHint, setSwipeHint] = useState(() => read(KEYS.swipe, "") !== "1");
   const [myName, setMyName] = useState(() => read(KEYS.name, ""));
   const [sheet, setSheet] = useState(null); // { a, share, igNote, copied }
@@ -100,8 +99,6 @@ export default function MitraPage() {
 
   const inputRef = useRef(null);
   const feedRef = useRef(null);
-  const audioRef = useRef(null);
-  const utterRef = useRef(null);
   const recorder = useRecorder();
   const voice = useVoiceInput({ lang: BCP[lang] || "en-IN", text: "", onText: setHeard });
   const serverVoice = !!config?.speech && recorder.supported;
@@ -129,17 +126,8 @@ export default function MitraPage() {
   // A signed-in member's first name is the default sharer name until they type their own.
   const sharerName = myName || (user?.name ? user.name.split(" ")[0] : "");
 
-  const stopAll = useCallback(() => {
-    audioRef.current?.pause();
-    audioRef.current = null;
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    utterRef.current = null;
-    setReading(null);
-  }, []);
-
   const openFeed = useCallback(
     (a, rel, v) => {
-      stopAll();
       setAnswer({ ...a });
       setRelated(rel || []);
       setVia(v || null);
@@ -152,7 +140,7 @@ export default function MitraPage() {
         if (feedRef.current) feedRef.current.scrollTop = 0;
       });
     },
-    [navigate, pref, stopAll],
+    [navigate, pref],
   );
 
   // Deep links: a pass-it-on link, or one answer.
@@ -175,7 +163,6 @@ export default function MitraPage() {
   }, [token, code]);
 
   const closeFeed = () => {
-    stopAll();
     setVia(null);
     setFail(null);
     setTeam({ phone: "", sending: false, sent: null, err: "" });
@@ -303,31 +290,6 @@ export default function MitraPage() {
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [voice.listening, voice.error]);
-
-  // ── voice out ──
-  const listen = (a) => {
-    if (reading === a.code) return stopAll();
-    stopAll();
-    const note = (txt) => setNotes((n) => ({ ...n, [a.code]: txt }));
-    const apiLang = lang === "te_latn" ? "te" : lang;
-    // Always the narrator's recorded voice (made once per answer on the server); never the phone's own voice.
-    const el = new Audio(mitraApi.audioUrl(a.code, apiLang));
-    audioRef.current = el;
-    setReading(a.code);
-    note(t("reading"));
-    const fail = () => {
-      if (audioRef.current !== el) return;
-      audioRef.current = null;
-      setReading(null);
-      note(t("noSpeech"));
-    };
-    el.onended = () => {
-      setReading(null);
-      note("");
-    };
-    el.onerror = fail;
-    el.play().catch(fail);
-  };
 
   const vote = (a, v) => {
     const apply = (x) => (x.code === a.code ? { ...x, myVote: v } : x);
@@ -624,8 +586,6 @@ export default function MitraPage() {
                     if (from) mitraApi.shareEvent(from, action).catch(() => {});
                   }}
                   onReport={(reason, note) => mitraApi.report(a.code, { reason, note: note || undefined, lang: lang === "te_latn" ? "te" : lang })}
-                  onListen={() => listen(a)}
-                  listening={reading === a.code}
                   note={notes[a.code]}
                 />
               ))}
