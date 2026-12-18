@@ -694,7 +694,7 @@ export default function MitraPage() {
                   type="text"
                   maxLength={40}
                   autoComplete="given-name"
-                  placeholder="Raman"
+                  placeholder="Hari"
                   value={myName || sharerName}
                   onChange={(e) => {
                     setMyName(e.target.value);
