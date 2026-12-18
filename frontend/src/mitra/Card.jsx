@@ -19,7 +19,7 @@ const LEAF = "M60 8C34 30 20 48 20 70c0 22 18 40 40 40s40-18 40-40C100 48 86 30 
  */
 const YT_ORIGIN = "https://www.youtube-nocookie.com";
 
-export default function Card({ a, lang, first, via, swipeHint, channel, onClose, onShare, onVote, onReport, onImpact, onListen, listening, note }) {
+export default function Card({ a, lang, first, via, swipeHint, channel, onClose, onShare, onVote, onReport, onImpact, note }) {
   const [why, setWhy] = useState({ open: false, reason: "", note: "", sent: false, busy: false });
   const played = useRef(false); // the clip really played once (counted for the link that brought this person)
   const impact = useRef(onImpact);
@@ -199,11 +199,6 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
       </div>
 
       <div className="actions">
-        {a.voice && (
-          <button type="button" className={listening ? "on" : ""} onClick={onListen} aria-pressed={listening}>
-            🔊 {listening ? T("stop", lang) : T("listen", lang)}
-          </button>
-        )}
         <button type="button" className={a.myVote === "up" ? "on" : ""} onClick={() => onVote("up")} aria-label="helpful">
           👍
         </button>

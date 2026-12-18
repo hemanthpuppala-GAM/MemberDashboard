@@ -363,7 +363,7 @@ export default function SettingsPage() {
                 ["anthropicWorkspaceId", "Anthropic workspace ID", "Needed when the API key is an organization-wide key: Dhyana Mitra and the photo reader send it with every request. Find it in the Anthropic Console → Settings → Workspaces (starts with wrkspc_).", "wrkspc_…"],
               ]}
             />
-            <Field label="ElevenLabs API key" hint="Write-only — leave blank to keep the current key. Turns on Dhyana Mitra's Listen button: every answer is read in the One Breath narrator's voice (Telugu, Kannada, Tamil, Hindi, English), and voice questions are understood in any of them. Without it there is no Listen button.">
+            <Field label="ElevenLabs API key" hint="Write-only — leave blank to keep the current key. Lets Dhyana Mitra understand spoken questions in Telugu, Kannada, Tamil, Hindi and English.">
               <TextInput type="password" value={settings.advanced?.elevenlabsApiKey ?? ""} onChange={(e) => updateGroup("advanced", { elevenlabsApiKey: e.target.value })} placeholder="••••••••" disabled={!canEdit} />
             </Field>
             <Field label="Gemini API key" hint="Write-only — leave blank to keep the current key. Turns on Dhyana Mitra's meaning search: it finds Sir's passage by meaning, even when a question is in another language than the talk. From Google AI Studio → Get API key.">
