@@ -81,7 +81,7 @@ export function UtilityRow({ style }) {
         <Link
           key={l.to}
           to={l.to}
-          className="gaw-util-link"
+          className={`gaw-util-link${l.accent ? " is-accent" : ""}`}
           style={{ display: "inline-flex", alignItems: "center", minHeight: 32, fontSize: 10.5, letterSpacing: ".16em", fontWeight: 600, ...CAPS }}
         >
           {l.label}

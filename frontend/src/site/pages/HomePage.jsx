@@ -21,6 +21,7 @@ import { eventRow, useEventSessions, useHomeSessions } from "../liveSessions";
 import { useHomeVoices } from "../siteQuotes";
 import "../home/home.css";
 import CmsExtraSections from "../cms/CmsExtraSections";
+import MitraHomeCard from "../home/MitraHomeCard";
 
 /** Design DEFAULTS keys that content/home.json doesn't carry. */
 const FALLBACKS = {
@@ -33,6 +34,10 @@ const FALLBACKS = {
   joinShortLabel: "Join",
   privacyLabel: "Privacy",
   filmSrc: "assets/peace-film.mp4",
+  mitraKicker: "New · Dhyana Mitra",
+  mitraTitle: "Ask about meditation, in your language",
+  mitraSub: "Answers come only from Guruji’s own talks, with the video clip.",
+  mitraCta: "Ask now",
 };
 
 const VOICES = [
@@ -366,6 +371,13 @@ export default function HomePage() {
           </div>
         </div>
 
+        {/* Phones / iPad portrait: Dhyana Mitra right under the hero, on the first screen. */}
+        {!desk && (
+          <div style={{ order: 2, position: "relative", zIndex: 5, background: ivory, padding: tablet ? "6px clamp(32px,6vw,56px) 10px" : "6px 20px 10px" }}>
+            <MitraHomeCard c={c} variant="banner" />
+          </div>
+        )}
+
         {/* Phones / iPad portrait: video stories right under the headline, like a stories row. */}
         {!desk && stories.length ? (
           <div style={{ order: 2, position: "relative", zIndex: 5, background: ivory, padding: tablet ? "6px clamp(32px,6vw,56px) 4px" : "4px 20px 2px", display: "flex", flexDirection: "column", gap: 6 }}>
@@ -419,13 +431,8 @@ export default function HomePage() {
 
           <div style={{ ...(fit ? { gridColumn: 2, gridRow: "2 / 4", position: "relative", zIndex: 6, padding: `clamp(12px,2.2vh,28px) ${gutPx}px 16px 0`, minHeight: 0 } : {}), display: "flex", flexDirection: "column", alignItems: "stretch", justifyContent: "flex-start", flex: "0 0 auto", minWidth: 0, width: fit ? "auto" : desk ? cardsPx : tablet ? "min(calc(100% - 64px), 760px)" : "calc(100% - 40px)", alignSelf: desk ? "stretch" : "center", margin: desk ? 0 : "4px auto 20px" }}>
             <div style={{ display: "grid", gridTemplateColumns: desk ? "repeat(2,minmax(0,1fr))" : phone ? "minmax(0,1fr)" : "repeat(3,minmax(0,1fr))", gridTemplateRows: desk ? "1fr 1fr" : "auto", gap: phone ? 14 : 12, width: "100%", flex: "1 1 auto", minHeight: 0 }}>
-              <Link
-                to="/meditation"
-                style={{ position: "relative", display: desk ? "block" : "none", aspectRatio: desk ? "auto" : "5/4", minHeight: desk ? 160 : 0, overflow: "hidden", borderRadius: 22, background: "#14241C", boxShadow: "0 1px 0 rgba(255,255,255,.6) inset,0 24px 50px -22px rgba(60,42,16,.5)", animation: "gaw-rise .9s .4s both" }}
-              >
-                <img src={heroImage} alt="Dr Hari Krishna" style={{ display: "block", width: "100%", height: "100%", objectFit: "cover", objectPosition: "72% 40%", position: desk ? "absolute" : "static", inset: 0 }} />
-                <span style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "14px 16px", background: "linear-gradient(180deg,rgba(20,36,28,0),rgba(20,36,28,.75))", ...CARD_KICK, color: "#E8CF83" }}>{c.heroCaption}</span>
-              </Link>
+              {/* Desktop: Dhyana Mitra over Guruji's photo (phones get it as a banner under the portrait). */}
+              {desk && <MitraHomeCard c={c} variant="tile" image={heroImage} compact={fit && h < 760} wide={w >= 1500} />}
 
               <SmartLink
                 to={toRoute(c.eventHref, "/events")}

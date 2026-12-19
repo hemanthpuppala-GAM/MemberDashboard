@@ -63,7 +63,7 @@ function HomeUtilityRow({ c }) {
             </span>
           </span>
         ) : (
-          <Link key={l.to} to={l.to} className="gaw-util-link" style={link}>
+          <Link key={l.to} to={l.to} className={`gaw-util-link${l.accent ? " is-accent" : ""}`} style={link}>
             {l.label}
           </Link>
         ),
@@ -189,6 +189,9 @@ export default function HomeHeader({ c, vp, headerRef }) {
               </Link>
             ))}
             <span style={{ display: "flex", flexWrap: "wrap", gap: "4px 18px", padding: "12px 6px 0" }}>
+              <Link to="/mitra" onClick={close} className="home-menu-util" style={{ ...smallUtil, color: "#E8CF83" }}>
+                ✦ Ask Dhyana Mitra
+              </Link>
               <Link to="/ask" onClick={close} className="home-menu-util" style={smallUtil}>
                 {c.supportLabel}
               </Link>

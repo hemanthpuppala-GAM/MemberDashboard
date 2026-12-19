@@ -210,3 +210,12 @@
   grid-column: 1 / -1;
   grid-row: 1;
 }
+
+/* Dhyana Mitra card on the home page */
+.gaw-site a.home-mitra {
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.gaw-site a.home-mitra:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4) inset, 0 30px 56px -22px rgba(60, 42, 16, 0.6);
+}

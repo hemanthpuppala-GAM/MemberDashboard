@@ -76,6 +76,10 @@
 .gaw-site a.gaw-nav-link.is-active {
   color: var(--gold-light);
 }
+.gaw-site a.gaw-util-link.is-accent {
+  color: var(--gold-light);
+  font-weight: 700;
+}
 .gaw-site a.gaw-util-link:hover,
 .gaw-site a.gaw-nav-link:hover {
   color: var(--gold-light);
