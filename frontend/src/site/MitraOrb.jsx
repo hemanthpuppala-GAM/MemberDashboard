@@ -43,10 +43,12 @@ export default function MitraOrb() {
   const [qi, setQi] = useState(0);
   const [typed, setTyped] = useState(0);
   const [lift, setLift] = useState(0);
+  const [cardInView, setCardInView] = useState(false);
   const off = pathname.startsWith("/mitra");
 
   useEffect(() => {
-    if (off || bubbleHidden() || seenThisVisit()) return undefined;
+    // The home page's own Mitra card says the same thing: wait until it has scrolled away.
+    if (off || cardInView || bubbleHidden() || seenThisVisit()) return undefined;
     const t = setTimeout(() => {
       setOpen(true);
       try {
@@ -56,16 +58,16 @@ export default function MitraOrb() {
       }
     }, FIRST_DELAY);
     return () => clearTimeout(t);
-  }, [off]);
+  }, [off, cardInView]);
 
   // After a few questions the bubble folds back into the orb, leaving the page as it was.
   useEffect(() => {
-    if (open && qi >= ROUNDS) {
+    if (open && (qi >= ROUNDS || cardInView)) {
       const t = setTimeout(() => setOpen(false), 0);
       return () => clearTimeout(t);
     }
     return undefined;
-  }, [open, qi]);
+  }, [open, qi, cardInView]);
 
   // Sit just above any bar a page marks with data-orb-avoid (e.g. the home "sits around the world" strip).
   useEffect(() => {
@@ -81,6 +83,11 @@ export default function MitraOrb() {
         }
       });
       setLift(need);
+      const card = [...document.querySelectorAll(".home-mitra")].some((el) => {
+        const r = el.getBoundingClientRect();
+        return el.offsetParent && r.height && r.bottom > 40 && r.top < window.innerHeight - 40;
+      });
+      setCardInView(card);
     };
     const kick = () => {
       if (!raf) raf = requestAnimationFrame(measure);
@@ -130,7 +137,7 @@ export default function MitraOrb() {
   const shown = reducedMotion() ? q : chars.slice(0, typed).join("");
 
   return (
-    <div className="mitra-orb-wrap" data-open={open ? "1" : "0"} style={lift ? { bottom: lift } : undefined}>
+    <div className={`mitra-orb-wrap${cardInView ? " is-quiet" : ""}`} inert={cardInView} data-open={open ? "1" : "0"} style={lift ? { bottom: lift } : undefined}>
       {open && (
         <div className="mitra-orb-bubble" role="complementary" aria-label="Dhyana Mitra">
           <button type="button" className="mitra-orb-x" onClick={dismiss} aria-label="Hide for now">

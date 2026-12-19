@@ -315,3 +315,6 @@
 @media (max-width: 480px) { .mitra-orb { width: 52px; height: 52px; } .mitra-orb img { width: 36px; height: 36px; } .gaw-site a.mitra-orb-q { font-size: 15.5px; } }
 @media (prefers-reduced-motion: reduce) { .mitra-orb, .mitra-orb-ring, .mitra-orb-bubble, .mitra-orb-caret { animation: none; } .mitra-orb-ring { display: none; } }
 @media print { .mitra-orb-wrap { display: none; } }
+.mitra-orb-wrap { transition: bottom .25s ease, opacity .35s ease, transform .35s ease; }
+.mitra-orb-wrap.is-quiet { opacity: 0; transform: scale(.85); }
+.mitra-orb-wrap.is-quiet > * { pointer-events: none; }
