@@ -523,7 +523,7 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div ref={footRef} style={fit ? { gridColumn: "1 / -1", gridRow: 4 } : { order: 4 }}>
+        <div ref={footRef} data-orb-avoid="" style={fit ? { gridColumn: "1 / -1", gridRow: 4 } : { order: 4 }}>
           <WorldSitsFooter c={c} s={sits} compact={!desk} />
         </div>
       </main>
