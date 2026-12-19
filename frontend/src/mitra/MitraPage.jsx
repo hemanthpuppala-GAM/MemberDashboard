@@ -205,6 +205,22 @@ export default function MitraPage() {
     [openFeed, pref],
   );
 
+  // Arrived from the site's Mitra orb with a question (/mitra?q=…): ask it once, then tidy the address.
+  const linkAsked = useRef(false);
+  useEffect(() => {
+    if (linkAsked.current) return undefined;
+    const qs = new URLSearchParams(window.location.search);
+    const q = (qs.get("q") || "").slice(0, 300);
+    if (!q.trim()) return undefined;
+    const t = setTimeout(() => {
+      linkAsked.current = true;
+      qs.delete("q");
+      window.history.replaceState(null, "", window.location.pathname + (qs.toString() ? `?${qs}` : ""));
+      askText(q);
+    }, 0);
+    return () => clearTimeout(t);
+  }, [askText]);
+
   // ── voice in ──
   const finishListening = useCallback(async () => {
     if (mode === "rec") {

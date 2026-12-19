@@ -10,6 +10,7 @@ export const SITE_PAGES = [
 
 /** Utility row above the header (≥NAV_INLINE_MIN) / inside the hamburger menu (below). Donate lives here, not in the page links, so the header never wraps. */
 export const UTILITY_LINKS = [
+  { label: "✦ Ask Dhyana Mitra", to: "/mitra", accent: true },
   { label: "Member support", to: "/ask" },
   { label: "Volunteer", to: "/volunteer" },
   { label: "Privacy", to: "/privacy" },
