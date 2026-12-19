@@ -10,6 +10,7 @@ import BroadcastManager, { BROADCAST_SLOT_ATTR } from "../components/layout/Broa
 import { channelHref } from "../lib/contactChannels";
 import { displayNumber } from "../ask/support";
 import { useDailySitUrl } from "./useDailySit";
+import MitraOrb from "./MitraOrb";
 import "./site.css";
 
 /** Hand-built routes a CMS page can't take over (the router sends those URLs elsewhere). */
@@ -39,6 +40,7 @@ export function SitePage({ children, style }) {
   return (
     <div className="gaw-site" style={{ display: "flex", flexDirection: "column", ...style }}>
       {children}
+      <MitraOrb />
       <BroadcastManager key={pathname} view={broadcastPageFor(pathname)} site />
     </div>
   );
@@ -81,7 +83,7 @@ export function UtilityRow({ style }) {
         <Link
           key={l.to}
           to={l.to}
-          className="gaw-util-link"
+          className={`gaw-util-link${l.accent ? " is-accent" : ""}`}
           style={{ display: "inline-flex", alignItems: "center", minHeight: 32, fontSize: 10.5, letterSpacing: ".16em", fontWeight: 600, ...CAPS }}
         >
           {l.label}
