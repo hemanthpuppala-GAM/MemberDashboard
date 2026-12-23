@@ -14,6 +14,7 @@ use App\Models\People\Member;
 use App\Models\Settings\Setting;
 use App\Models\Support\Ticket;
 use App\Services\Mitra\Embeddings;
+use App\Services\Mitra\Mitra;
 use App\Services\Mitra\Naming;
 use App\Services\Mitra\Speech;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -146,6 +147,25 @@ class DhyanaMitraTest extends TestCase
         $again = $this->ask('నా అనుభవం గురించి చెప్పండి')->assertCreated();
         $this->assertNotSame($first, $again->json('code'));
         $this->assertSame($offtopic, $this->ask('what is my horoscope for tomorrow')->json('code'), 'off-topic answers stay as they were');
+    }
+
+    public function test_old_not_found_replies_are_asked_again_for_partial_answers_and_the_flag_reaches_the_page(): void
+    {
+        $this->ingest();
+        MitraVideo::query()->update(['updated_at' => Carbon::parse(Mitra::PARTIAL_SINCE)->subDays(3)]);
+        $this->travelTo(Carbon::parse(Mitra::PARTIAL_SINCE)->subDay());
+        $first = $this->ask('నా అనుభవం గురించి చెప్పండి')->assertJsonPath('reason', 'not_in_talks')->json('code');
+        $this->assertSame($first, $this->ask('నా అనుభవం గురించి చెప్పండి')->json('code'), 'before the change: served from the store');
+
+        $this->travelTo(Carbon::parse(Mitra::PARTIAL_SINCE)->addHour());
+        $again = $this->ask('నా అనుభవం గురించి చెప్పండి')->json('code');
+        $this->assertNotSame($first, $again, 'an old "not in the talks" is asked afresh once');
+        $this->assertSame($again, $this->ask('నా అనుభవం గురించి చెప్పండి')->json('code'), 'and the new reply is then reused');
+
+        // A partial answer carries its flag (the page shows "in general, not your exact case") and the doctor note.
+        $code = $this->ask('why do I feel sleepy in meditation')->assertJsonPath('found', true)->json('code');
+        MitraAnswer::where('code', $code)->first()->update(['flags' => ['health' => true, 'personal' => false, 'crisis' => false, 'partial' => true]]);
+        $this->getJson("/api/v1/mitra/answers/{$code}")->assertOk()->assertJsonPath('flags.partial', true)->assertJsonPath('flags.health', true);
     }
 
     /** A stand-in for Gemini embeddings: "fear", "dread" and భయం point the same way; so do sleep words. */
@@ -666,7 +686,7 @@ class DhyanaMitraTest extends TestCase
         $c = $mk('When does fear leave?', 'vidC', 100);
         $d = $mk('How long should I meditate?', 'vidD', 200, 'approved');
 
-        $codes = array_column(\App\Services\Mitra\Mitra::related($a), 'code');
+        $codes = array_column(Mitra::related($a), 'code');
         $this->assertSame([$d->code, $c->code], $codes);
     }
 

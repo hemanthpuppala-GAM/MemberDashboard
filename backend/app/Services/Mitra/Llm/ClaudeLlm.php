@@ -78,6 +78,7 @@ class ClaudeLlm implements MitraLlm
             'type' => 'object',
             'properties' => [
                 'found' => ['type' => 'boolean'],
+                'partial' => ['type' => 'boolean'],
                 'reason' => ['type' => 'string', 'enum' => ['answered', 'not_in_talks', 'offtopic', 'unclear']],
                 'category' => ['type' => 'string', 'enum' => ['wisdom', 'practice', 'experience', 'health', 'personal']],
                 'confidence' => ['type' => 'integer'],
@@ -90,7 +91,7 @@ class ClaudeLlm implements MitraLlm
                 'clip' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer'], 'start' => ['type' => 'integer'], 'end' => ['type' => 'integer']], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
                 'also' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer'], 'start' => ['type' => 'integer'], 'end' => ['type' => 'integer']], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
             ],
-            'required' => ['found', 'reason', 'category', 'confidence', 'flags', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip', 'also'],
+            'required' => ['found', 'partial', 'reason', 'category', 'confidence', 'flags', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip', 'also'],
             'additionalProperties' => false,
         ];
 
@@ -106,9 +107,10 @@ class ClaudeLlm implements MitraLlm
 
         Rules
         1. Use nothing but the passages. If they do not answer the question, set found=false with reason not_in_talks. Never add your own teaching, facts or advice. Never guess what Sir "would" say.
-        2. found=true only when a passage addresses the question itself (not merely the same topic). Confidence: how directly it answers.
+        2. found=true when a passage addresses the question itself (not merely shares a word or a broad topic). Confidence: how directly it answers. partial=false.
+           Partial answer: the question asks about a specific case (for children, in pregnancy, for elders, at night, with a condition…) and Sir never speaks about that case, but he clearly speaks about the very thing asked about in general (e.g. asked "is ghee good for children?", he says "ghee is a super food" with no word about children). Then set found=true, reason answered, partial=true, confidence at most 60, and write: first what Guruji says in general, then one plain sentence that Guruji does not speak about that specific case in these talks. Never stretch his words to the case he did not speak about; never say it is or is not suitable for it. If the question is about food, body or health for anyone (children included), also set flags.health=true. When Sir does not speak about the thing itself, it is not partial: found=false, not_in_talks.
         3. Write for a non-technical person: 2–4 short, kind sentences in the asker's language; everyday words, no jargon. Start with the answer. Say "Guruji says…" where natural (Guruji = Dr. HariKrishna; never "Sir"). No markdown.
-        4. Health: if the question or passage concerns body symptoms, pain, injury, illness, diet for a condition, medicines, pregnancy or mental health, set flags.health=true, report only what Sir says, and never advise stopping or changing medicines or treatment.
+        4. Health: if the question or passage concerns body symptoms, pain, injury, illness, food or diet for a person or a condition (children's food included), medicines, pregnancy or mental health, set flags.health=true, report only what Sir says, and never advise stopping or changing medicines or treatment.
         5. Personal: set flags.personal=true if the asker is asking about their own specific situation that needs a person (then still answer from the passages if they help). crisis=true if the question suggests self-harm or danger (and set found=false).
         6. question_native: the question restated clearly in the asker's language and script (one line, ≤ 90 characters).
         7. captions: 3–6 short lines, in the asker's language (native script), following what Sir says in the chosen clip in order; t = seconds from the clip start (ascending, first 0–5).
@@ -141,7 +143,8 @@ class ClaudeLlm implements MitraLlm
             'reason' => $found ? 'answered' : (in_array($out['reason'], ['not_in_talks', 'offtopic', 'unclear'], true) && $out['reason'] !== 'answered' ? $out['reason'] : 'not_in_talks'),
             'category' => $out['category'] ?? null,
             'confidence' => (int) ($out['confidence'] ?? 0),
-            'flags' => ['health' => (bool) ($out['flags']['health'] ?? false), 'personal' => (bool) ($out['flags']['personal'] ?? false), 'crisis' => (bool) ($out['flags']['crisis'] ?? false)],
+            // A partial answer (he speaks about the thing, not the asker's specific case) always shows the doctor note.
+            'flags' => ['health' => (bool) ($out['flags']['health'] ?? false) || ($found && ! empty($out['partial'])), 'personal' => (bool) ($out['flags']['personal'] ?? false), 'crisis' => (bool) ($out['flags']['crisis'] ?? false), 'partial' => $found && ! empty($out['partial'])],
             'question_native' => trim((string) ($out['question_native'] ?? '')) ?: null,
             'summary_native' => trim((string) ($out['summary_native'] ?? '')) ?: null,
             'summary_latin' => trim((string) ($out['summary_latin'] ?? '')) ?: null,
