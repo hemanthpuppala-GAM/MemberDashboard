@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { SitePage, SiteHeader, Breadcrumb, SiteFooter } from "../SiteChrome";
 import { useDonationMethods, useSiteSettings } from "../usePublicData";
-import { OFFICIAL_EMAIL } from "../sitePages";
+import { CONTACT_EMAIL } from "../sitePages";
 import { storageUrl } from "../../lib/api";
 import { displayNumber } from "../../ask/support";
 import "./donate.css";
@@ -126,7 +126,7 @@ export default function DonatePage() {
     </>
   ) : (
     <>
-      write to <a href={`mailto:${OFFICIAL_EMAIL}?subject=Supporting%20the%20mission`}>{OFFICIAL_EMAIL}</a>
+      write to <a href={`mailto:${CONTACT_EMAIL}?subject=Supporting%20the%20mission`}>{CONTACT_EMAIL}</a>
     </>
   );
 
