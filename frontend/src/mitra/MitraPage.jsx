@@ -720,6 +720,14 @@ export default function MitraPage() {
                 />
               </label>
               <p className="mode">🔗 {t("modeLink")}</p>
+              {!user && (
+                <p className="credit">
+                  ✨ {t("creditHint")}{" "}
+                  <a href={`${import.meta.env.BASE_URL}join`} target="_blank" rel="noopener noreferrer">
+                    {t("creditLink")} →
+                  </a>
+                </p>
+              )}
               <div className="btns">
                 <a className="wa" href={link ? `https://wa.me/?text=${encodeURIComponent(shareText(sheet.a, link))}` : "#"} target="_blank" rel="noopener noreferrer" onClick={(e) => !link && e.preventDefault()}>
                   💬 WhatsApp

@@ -77,7 +77,7 @@ class FakeLlm implements MitraLlm
             'reason' => 'answered',
             'category' => $health ? 'health' : (preg_match('/నిద్ర|sleep/u', $u['question'] ?? '') ? 'practice' : 'wisdom'),
             'confidence' => 70,
-            'flags' => ['health' => $health, 'personal' => false, 'crisis' => false],
+            'flags' => ['health' => $health, 'personal' => false, 'crisis' => false, 'partial' => false],
             'question_native' => $u['question'] ?? null,
             'summary_native' => $summary,
             'summary_latin' => ($u['script'] ?? 'native') === 'latin' ? 'Latin: '.$summary : null,

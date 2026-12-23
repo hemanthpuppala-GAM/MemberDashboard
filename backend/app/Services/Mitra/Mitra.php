@@ -83,6 +83,12 @@ class Mitra
             && $cached->status === 'new' && $cached->created_at < MitraVideo::max('updated_at')) {
             $cached = null;
         }
+        // Partial answers (what Guruji says in general, when he never spoke about the asker's exact case) came later:
+        // an earlier "not in the talks" is asked afresh once, so such a question can get its partial answer now.
+        if ($cached && ! $cached->found && in_array($cached->reason, ['not_in_talks', 'unclear'], true) && $cached->status !== 'approved'
+            && $cached->created_at < Carbon::parse(self::PARTIAL_SINCE) && Carbon::now() >= Carbon::parse(self::PARTIAL_SINCE)) {
+            $cached = null;
+        }
         // Answered before meaning search went on and never approved: answer it again with the better search.
         $since = self::meaningSince();
         // A stored "off topic" reply is re-checked against the talks (the first step used to refuse Guruji's wider
@@ -234,6 +240,9 @@ class Mitra
 
         return $row;
     }
+
+    /** When partial answers started: earlier "not in the talks" replies are asked afresh. */
+    public const PARTIAL_SINCE = '2026-12-24 00:00:00';
 
     /** When meaning search went on (null while it is off): unapproved answers from before it are not reused. */
     public static function meaningSince(): ?Carbon
@@ -437,7 +446,7 @@ class Mitra
             'question_en' => $a->question_en,
             'category' => $a->category,
             'confidence' => $a->confidence,
-            'flags' => ['health' => $a->flag('health'), 'personal' => $a->flag('personal'), 'crisis' => $crisis],
+            'flags' => ['health' => $a->flag('health'), 'personal' => $a->flag('personal'), 'crisis' => $crisis, 'partial' => $a->flag('partial')],
             'summary' => Naming::publicize($a->summary_native),
             'summary_latin' => Naming::publicize($a->summary_latin),
             'summary_en' => Naming::publicize($a->summary_en),

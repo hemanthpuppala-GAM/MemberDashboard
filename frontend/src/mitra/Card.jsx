@@ -186,6 +186,11 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
           )}
         </div>
         <p className="s">{summary}</p>
+        {a.flags?.partial && (
+          <div className="doc">
+            💡 <span>{T("partialNote", lang)}</span>
+          </div>
+        )}
         {a.flags?.health && (
           <div className="doc">
             🌿 <span>{T("doc", lang)}</span>
