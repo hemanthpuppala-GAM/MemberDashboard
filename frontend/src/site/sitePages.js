@@ -21,7 +21,12 @@ export const UTILITY_LINKS = [
 /** Pages whose copy is editable in Admin → CMS → Pages → {page} → Page copy. */
 export const EDITABLE_PAGES = ["home", "about", "mission", "meditation", "wisdom", "wellness", "events"];
 
-export const OFFICIAL_EMAIL = "goldenageguruteachings@gmail.com";
+/** The organisation's mailboxes (GoDaddy cPanel): general enquiries, member help, and giving / receipts. */
+export const INFO_EMAIL = "info@goldenagewisdom.org";
+export const SUPPORT_EMAIL = "support@goldenagewisdom.org";
+export const CONTACT_EMAIL = "contact@goldenagewisdom.org";
+/** General enquiries: privacy requests, volunteering. */
+export const OFFICIAL_EMAIL = INFO_EMAIL;
 export const YOUTUBE_URL = "https://www.youtube.com/@GoldenAgeGurus";
 /** Opens the channel with YouTube's "Subscribe?" confirmation already showing. */
 export const YOUTUBE_SUBSCRIBE_URL = `${YOUTUBE_URL}?sub_confirmation=1`;

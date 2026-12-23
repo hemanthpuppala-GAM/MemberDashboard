@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { GUTTER, NAV_INLINE_MIN, SITE_PAGES, UTILITY_LINKS, YOUTUBE_LIVE_URL } from "./sitePages";
+import { GUTTER, INFO_EMAIL, NAV_INLINE_MIN, SITE_PAGES, SUPPORT_EMAIL, UTILITY_LINKS, YOUTUBE_LIVE_URL } from "./sitePages";
 import { useMemberBadge } from "./useMemberBadge";
 import { siteAsset } from "./siteAssets";
 import { useViewportWidth } from "./useViewport";
@@ -407,14 +407,17 @@ function FooterContact() {
   const support = [
     primary && { key: "call", icon: "📞", kicker: "Customer care", label: displayNumber(primary), href: `tel:+${primary}` },
     web && { key: "wa", icon: "💬", kicker: "WhatsApp", label: displayNumber(web), href: `https://wa.me/${web}`, external: true },
+    { key: "mail", icon: "✉️", kicker: "Email", label: SUPPORT_EMAIL, href: `mailto:${SUPPORT_EMAIL}` },
   ].filter(Boolean);
+  const ownEmails = [SUPPORT_EMAIL, INFO_EMAIL];
   const supportDigits = [primary, web].filter(Boolean);
   const extra = (Array.isArray(channels) ? channels : [])
     .filter((c) => c.value && !((c.type === "phone" || c.type === "whatsapp") && supportDigits.some((d) => d.endsWith(digits(c.value).slice(-10)))))
+    .filter((c) => !(c.type === "email" && ownEmails.includes(String(c.value).trim().toLowerCase())))
     .map((c) => ({ key: `c${c.id}`, label: c.label || c.value, title: c.label ? c.value : undefined, href: channelHref(c), external: c.type === "website" || c.type === "social" || c.type === "whatsapp" }));
   const item = { display: "inline-flex", alignItems: "center", minHeight: 32 };
   return (
-    <div style={{ flexBasis: "100%", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 20px", paddingTop: 14, borderTop: "1px solid rgba(246,241,230,.1)", fontSize: 12.5, color: "rgba(246,241,230,.72)" }}>
+    <div data-orb-avoid="" style={{ flexBasis: "100%", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "2px 20px", paddingTop: 14, borderTop: "1px solid rgba(246,241,230,.1)", fontSize: 12.5, color: "rgba(246,241,230,.72)" }}>
       {support.length > 0 && (
         <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: ".16em", ...CAPS, color: "rgba(232,207,131,.85)", marginRight: 4 }}>Member support</span>
       )}
@@ -446,6 +449,9 @@ function FooterContact() {
           </span>
         ),
       )}
+      <a href={`mailto:${INFO_EMAIL}`} className="gaw-foot-link" style={item}>
+        {INFO_EMAIL}
+      </a>
       <Link to="/donate" className="gaw-foot-link" style={{ ...item, marginLeft: "auto", fontSize: 11, fontWeight: 700, letterSpacing: ".14em", ...CAPS }}>
         Support the mission · Donate
       </Link>
