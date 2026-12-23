@@ -211,6 +211,8 @@
 .dm .sheet .btns a, .dm .sheet .btns button { flex: 1; min-height: 48px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 700; font-size: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 0 8px; }
 .dm .sheet .btns a.wa { background: #25d366; color: #06230f; border: 0; }
 .dm .sheet .btns button.ig { background: linear-gradient(45deg, #f9ce34, #ee2a7b, #6228d7); color: #fff; border: 0; }
+.dm .sheet .credit { font-size: 12.5px; line-height: 1.5; color: var(--muted); margin: -4px 0 12px; padding: 8px 10px; border-radius: 10px; background: rgba(201, 162, 39, 0.08); }
+.dm .sheet .credit a { color: var(--gold-deep); font-weight: 700; text-decoration: none; white-space: nowrap; }
 .dm .sheet .igNote { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; line-height: 1.5; }
 .dm .sheet .close { margin-top: 10px; width: 100%; min-height: 44px; border: 0; background: transparent; color: var(--muted); font-weight: 600; }
 
