@@ -29,5 +29,5 @@ return [
     'whatsapp_link' => env('KIDS_WHATSAPP_LINK'),
     // US questions line for parents. Digits only (E.164 without '+').
     'phone' => env('KIDS_PHONE', '15125776712'),
-    'email' => env('KIDS_EMAIL', 'goldenageguruteachings@gmail.com'),
+    'email' => env('KIDS_EMAIL', 'info@goldenagewisdom.org'),
 ];
