@@ -6,7 +6,8 @@ import ZELLE_QR_US from "../assets/zelle-qr-us.png";
  * legal entity: funds never mix. A country is open only when it has an entity and a way to give.
  *
  * Rules for every entry (NPO credibility):
- * - Never list bank account or routing numbers. Bank details go out by email on request only.
+ * - USA: no bank account or routing numbers (Zelle only). UK: sort code and account number are shown, as is usual
+ *   there, with the account name so donors' banks can confirm the payee.
  * - Say "tax-deductible" (USA), "Gift Aid" (UK) or "80G" (India) only once that status is granted.
  * - Have a CPA or lawyer read the wording before a new country goes live.
  */
@@ -26,8 +27,17 @@ export const GOLDEN_FUND = {
     zelleName: "Golden Age Spiritual Movement Inc",
     receiptEmail: CONTACT_EMAIL,
   },
+  GB: {
+    name: "UK",
+    open: true,
+    entity: "Goldenage Spiritual Movement",
+    // Not a registered charity: no charity number and no Gift Aid line until it is registered with the Charity Commission.
+    entityType: "a UK non-profit community organisation",
+    bank: { accountName: "Goldenage Spiritual Movement", sortCode: "40-18-57", accountNumber: "60791369" },
+    receiptEmail: "goldenagewisdomuk@gmail.com",
+    phone: "+44 7448 666599",
+  },
   IN: { name: "India", open: false },
-  GB: { name: "UK", open: false },
   AE: { name: "UAE", open: false },
 };
 
