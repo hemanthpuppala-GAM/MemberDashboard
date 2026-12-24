@@ -130,11 +130,12 @@ function FundCard({ f }) {
           <span style={SMALL_CAPS}>1 · Send by bank transfer</span>
           <div style={{ borderRadius: 14, background: "rgba(243,234,211,.55)", overflow: "hidden" }}>
             <DetailRow label="Account name" value={f.bank.accountName} first />
-            <DetailRow label="Sort code" value={f.bank.sortCode} copy />
-            <DetailRow label="Account number" value={f.bank.accountNumber} copy />
+            {f.bank.rows.map(([label, value, copy = true]) => (
+              <DetailRow key={label} label={label} value={value} copy={copy} />
+            ))}
             <DetailRow label="Reference" value="Your name" />
           </div>
-          <p style={{ ...P, fontSize: 12.5, color: "#5A5546" }}>Your bank will check the name before you send. It should match {f.bank.accountName}.</p>
+          <p style={{ ...P, fontSize: 12.5, color: "#5A5546" }}>{f.bank.note}</p>
         </div>
       )}
 
