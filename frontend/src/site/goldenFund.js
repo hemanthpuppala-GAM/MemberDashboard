@@ -33,11 +33,27 @@ export const GOLDEN_FUND = {
     entity: "Goldenage Spiritual Movement",
     // Not a registered charity: no charity number and no Gift Aid line until it is registered with the Charity Commission.
     entityType: "a UK non-profit community organisation",
-    bank: { accountName: "Goldenage Spiritual Movement", sortCode: "40-18-57", accountNumber: "60791369" },
+    bank: {
+      accountName: "Goldenage Spiritual Movement",
+      rows: [["Sort code", "40-18-57"], ["Account number", "60791369"]],
+      note: "Your bank will check the name before you send. It should match Goldenage Spiritual Movement.",
+    },
     receiptEmail: "goldenagewisdomuk@gmail.com",
     phone: "+44 7448 666599",
   },
-  IN: { name: "India", open: false },
+  IN: {
+    name: "India",
+    open: true,
+    entity: "Golden Age Spiritual Movement India Trust",
+    // No 80G line until the trust has 80G approval. No FCRA registration: rupee gifts from Indian accounts only.
+    entityType: "a trust in India",
+    bank: {
+      accountName: "Golden Age Spiritual Movement",
+      rows: [["Bank", "HDFC Bank", false], ["Account number", "50200127948675"], ["IFSC", "HDFC0006413"]],
+      note: "For rupee gifts from Indian bank accounts (NEFT, IMPS or RTGS). Check the account name shows Golden Age Spiritual Movement before you send. Giving from abroad? Please use your country's fund.",
+    },
+    receiptEmail: CONTACT_EMAIL,
+  },
   AE: { name: "UAE", open: false },
 };
 
