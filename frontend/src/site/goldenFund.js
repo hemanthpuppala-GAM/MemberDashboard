@@ -1,4 +1,5 @@
 import { CONTACT_EMAIL } from "./sitePages";
+import ZELLE_QR_US from "../assets/zelle-qr-us.png";
 
 /**
  * The Golden Fund, one entry per country. Each country's money goes only to that country's own
@@ -20,6 +21,9 @@ export const GOLDEN_FUND = {
     taxStatus: "pending",
     taxSince: "",
     zelle: "goldenagesmusa@gmail.com",
+    // Zelle QR from the bank app (decodes to a Zelle payment to Golden Age Spiritual Movement Inc / the email above).
+    zelleQr: ZELLE_QR_US,
+    zelleName: "Golden Age Spiritual Movement Inc",
     receiptEmail: CONTACT_EMAIL,
   },
   IN: { name: "India", open: false },
