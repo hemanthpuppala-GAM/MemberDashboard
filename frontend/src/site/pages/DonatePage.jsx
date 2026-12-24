@@ -110,18 +110,35 @@ function FundCard({ f }) {
         <span style={SMALL_CAPS}>The Golden Fund · {f.name}</span>
         <h2 className="serif" style={{ margin: 0, fontWeight: 500, fontSize: 26, lineHeight: 1.15, color: "#12201A" }}>{f.entity}</h2>
         <p style={{ ...P, fontSize: 13.5, color: "#5A5546" }}>
-          {f.entityType[0].toUpperCase() + f.entityType.slice(1)} · EIN {f.ein}
+          {f.entityType[0].toUpperCase() + f.entityType.slice(1)}
+          {f.ein && <> · EIN {f.ein}</>}
         </p>
       </div>
 
-      <p style={{ ...P, padding: "12px 14px", borderRadius: 14, background: pending ? "rgba(243,234,211,.7)" : "rgba(214,236,222,.7)" }}>
-        {pending ? (
-          <><strong><span style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "dlig" 0' }}>501(c)(3)</span> status:</strong> applied with the IRS, approval pending.</>
-        ) : (
-          <>Recognised by the IRS as a <span style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "dlig" 0' }}>501(c)(3)</span> public charity{f.taxSince ? ` since ${f.taxSince}` : ""}. Gifts are tax-deductible to the extent allowed by law.</>
-        )}
-      </p>
+      {f.taxStatus && (
+        <p style={{ ...P, padding: "12px 14px", borderRadius: 14, background: pending ? "rgba(243,234,211,.7)" : "rgba(214,236,222,.7)" }}>
+          {pending ? (
+            <><strong><span style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "dlig" 0' }}>501(c)(3)</span> status:</strong> applied with the IRS, approval pending.</>
+          ) : (
+            <>Recognised by the IRS as a <span style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "dlig" 0' }}>501(c)(3)</span> public charity{f.taxSince ? ` since ${f.taxSince}` : ""}. Gifts are tax-deductible to the extent allowed by law.</>
+          )}
+        </p>
+      )}
 
+      {f.bank && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <span style={SMALL_CAPS}>1 · Send by bank transfer</span>
+          <div style={{ borderRadius: 14, background: "rgba(243,234,211,.55)", overflow: "hidden" }}>
+            <DetailRow label="Account name" value={f.bank.accountName} first />
+            <DetailRow label="Sort code" value={f.bank.sortCode} copy />
+            <DetailRow label="Account number" value={f.bank.accountNumber} copy />
+            <DetailRow label="Reference" value="Your name" />
+          </div>
+          <p style={{ ...P, fontSize: 12.5, color: "#5A5546" }}>Your bank will check the name before you send. It should match {f.bank.accountName}.</p>
+        </div>
+      )}
+
+      {f.zelle && (
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <span style={SMALL_CAPS}>1 · Send with Zelle</span>
         {f.zelleQr && (
@@ -138,18 +155,25 @@ function FundCard({ f }) {
         </div>
         <p style={{ ...P, fontSize: 12.5, color: "#5A5546" }}>Zelle works from US bank accounts. Check the name shows Golden Age Spiritual Movement Inc before you send.</p>
       </div>
+      )}
 
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         <span style={SMALL_CAPS}>2 · Ask for your receipt</span>
         <p style={P}>
           Email <a href={`mailto:${f.receiptEmail}?subject=${encodeURIComponent("Golden Fund receipt")}`} style={{ fontWeight: 600 }}>{f.receiptEmail}</a> with your name, the amount and the date. We reply with a written receipt for your records.
+          {f.phone && (
+            <>
+              {" "}Questions? Call or WhatsApp{" "}
+              <a href={`https://wa.me/${f.phone.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 600, whiteSpace: "nowrap" }}>{f.phone}</a>.
+            </>
+          )}
         </p>
       </div>
 
       <ul style={{ ...P, fontSize: 13, color: "#5A5546", margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
         <li>All meditation sessions, Mitra and the teachings stay free. Giving is voluntary.</li>
         <li>Gifts go only to {f.entity} and support the movement's free meditation work.</li>
-        <li>We will never ask you to pay by gift card, crypto or to a personal account. If anyone does, it is not us.</li>
+        <li>We will never ask you to pay by gift card, crypto or to a personal account, or send you different bank details. If anyone does, it is not us.</li>
         <li>Your name and email are used only for your receipt and are never shared.</li>
       </ul>
     </article>
