@@ -241,8 +241,8 @@ class Mitra
         return $row;
     }
 
-    /** When partial answers started: earlier "not in the talks" replies are asked afresh. */
-    public const PARTIAL_SINCE = '2026-12-24 00:00:00';
+    /** When partial answers started (widened to specific details on 24 Dec): earlier "not in the talks" replies are asked afresh. */
+    public const PARTIAL_SINCE = '2026-12-24 16:00:00';
 
     /** When meaning search went on (null while it is off): unapproved answers from before it are not reused. */
     public static function meaningSince(): ?Carbon
