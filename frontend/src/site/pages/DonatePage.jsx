@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { SitePage, SiteHeader, Breadcrumb, SiteFooter } from "../SiteChrome";
 import { useDonationMethods, useSiteSettings } from "../usePublicData";
 import { CONTACT_EMAIL } from "../sitePages";
+import { FUND_COUNTRIES, GOLDEN_FUND, guessCountry } from "../goldenFund";
 import { storageUrl } from "../../lib/api";
 import { displayNumber } from "../../ask/support";
 import "./donate.css";
@@ -41,7 +42,9 @@ function DetailRow({ label, value, copy, first }) {
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 48, padding: "6px 6px 6px 14px", borderTop: first ? 0 : "1px solid rgba(138,111,52,.16)" }}>
       <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
         <span style={{ ...SMALL_CAPS, fontSize: 9.5, color: "#8A7A5A" }}>{label}</span>
-        <span style={{ fontSize: 14.5, fontWeight: 600, color: "#12201A", overflowWrap: "anywhere", fontVariantNumeric: "tabular-nums" }}>{value}</span>
+        <span style={{ fontSize: 14.5, fontWeight: 600, color: "#12201A", overflowWrap: "anywhere", fontVariantNumeric: "tabular-nums" }}>
+          {String(value).includes("@") ? <>{value.slice(0, value.indexOf("@"))}<wbr />{value.slice(value.indexOf("@"))}</> : value}
+        </span>
       </span>
       {copy && (
         <button type="button" onClick={doCopy} className="don-copy" aria-label={`Copy ${label}`} style={{ flex: "none", minWidth: 72, height: 36, padding: "0 12px", borderRadius: 999, fontSize: 10.5, fontWeight: 700, letterSpacing: ".12em", textTransform: "uppercase", cursor: "pointer" }}>
@@ -96,18 +99,98 @@ function MethodCard({ m, delay }) {
   );
 }
 
+const P = { margin: 0, fontSize: 14, lineHeight: 1.6, color: "#3A3128", textWrap: "pretty" };
+
+/** One country's Golden Fund: who receives the gift, its tax status, how to give and get a receipt. */
+function FundCard({ f }) {
+  const pending = f.taxStatus !== "approved";
+  return (
+    <article style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 660, padding: "22px 22px 24px", borderRadius: 20, background: "rgba(255,253,248,.75)", border: "1px solid rgba(138,111,52,.22)", boxShadow: "0 18px 40px -28px rgba(18,32,26,.35)", ...rise(0.25) }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <span style={SMALL_CAPS}>The Golden Fund · {f.name}</span>
+        <h2 className="serif" style={{ margin: 0, fontWeight: 500, fontSize: 26, lineHeight: 1.15, color: "#12201A" }}>{f.entity}</h2>
+        <p style={{ ...P, fontSize: 13.5, color: "#5A5546" }}>
+          {f.entityType[0].toUpperCase() + f.entityType.slice(1)} · EIN {f.ein}
+        </p>
+      </div>
+
+      <p style={{ ...P, padding: "12px 14px", borderRadius: 14, background: pending ? "rgba(243,234,211,.7)" : "rgba(214,236,222,.7)" }}>
+        {pending ? (
+          <>Our application to the IRS for <span style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "dlig" 0' }}>501(c)(3)</span> tax-exempt status is <strong>pending</strong>. Until it is approved we cannot say that gifts are tax-deductible.</>
+        ) : (
+          <>Recognised by the IRS as a <span style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "dlig" 0' }}>501(c)(3)</span> public charity{f.taxSince ? ` since ${f.taxSince}` : ""}. Gifts are tax-deductible to the extent allowed by law.</>
+        )}
+      </p>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <span style={SMALL_CAPS}>1 · Send with Zelle</span>
+        <div style={{ borderRadius: 14, background: "rgba(243,234,211,.55)", overflow: "hidden" }}>
+          <DetailRow label="Zelle" value={f.zelle} copy first />
+        </div>
+        <p style={{ ...P, fontSize: 12.5, color: "#5A5546" }}>Zelle works from US bank accounts. Use only this address.</p>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <span style={SMALL_CAPS}>2 · Ask for your receipt</span>
+        <p style={P}>
+          Email <a href={`mailto:${f.receiptEmail}?subject=${encodeURIComponent("Golden Fund receipt")}`} style={{ fontWeight: 600 }}>{f.receiptEmail}</a> with your name, the amount and the date. We reply with a written receipt for your records.
+        </p>
+      </div>
+
+      <ul style={{ ...P, fontSize: 13, color: "#5A5546", margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
+        <li>All meditation sessions, Mitra and the teachings stay free. Giving is voluntary.</li>
+        <li>Gifts go only to {f.entity} and support the movement's free meditation work.</li>
+        <li>We will never ask you to pay by gift card, crypto or to a personal account. If anyone does, it is not us.</li>
+        <li>Your name and email are used only for your receipt and are never shared.</li>
+      </ul>
+    </article>
+  );
+}
+
+/** The Golden Fund: picks the visitor's country, shows that country's fund or "not open yet". */
+function GoldenFund() {
+  const [country, setCountry] = useState(() => {
+    const q = new URLSearchParams(window.location.search).get("country")?.toUpperCase();
+    return GOLDEN_FUND[q] ? q : guessCountry();
+  });
+  const f = GOLDEN_FUND[country];
+  return (
+    <section aria-label="The Golden Fund" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div role="group" aria-label="Your country" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+        <span style={{ ...SMALL_CAPS, marginRight: 4 }}>Giving from</span>
+        {FUND_COUNTRIES.map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setCountry(k)}
+            aria-pressed={k === country}
+            className="don-copy"
+            style={{ minHeight: 40, padding: "0 16px", borderRadius: 999, fontSize: 12, fontWeight: 700, letterSpacing: ".08em", cursor: "pointer", ...(k === country ? { background: "#14241C", color: "#E8CF83", borderColor: "#14241C" } : {}) }}
+          >
+            {GOLDEN_FUND[k].name}
+          </button>
+        ))}
+      </div>
+      {f.open ? (
+        <FundCard f={f} />
+      ) : (
+        <div style={{ maxWidth: 660, padding: "20px 22px", borderRadius: 20, background: "rgba(255,253,248,.6)", border: "1px solid rgba(138,111,52,.22)", display: "flex", flexDirection: "column", gap: 8 }}>
+          <span style={SMALL_CAPS}>The Golden Fund · {f.name}</span>
+          <p style={P}>
+            The Golden Fund is not open in {f.name === "UK" || f.name === "UAE" ? `the ${f.name}` : f.name} yet. We will announce it here once a registered trust is in place. Please do not send money to anyone claiming to collect for us there.
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 /** /donate — ways to give, from Admin → Donations (active methods, in the admin's order). */
 export default function DonatePage() {
   const c = useSiteContent("donate");
   const methods = useDonationMethods();
   const settings = useSiteSettings();
   const web = String(settings?.["support.web"] || "").replace(/\D/g, "");
-  // The shared hook can't tell "still loading" from "failed / none", so wait briefly before the empty state.
-  const [waited, setWaited] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setWaited(true), 1500);
-    return () => clearTimeout(t);
-  }, []);
   useEffect(() => {
     const prev = document.title;
     document.title = "Donate · Golden Age Wisdom";
@@ -149,24 +232,18 @@ export default function DonatePage() {
           </p>
         </header>
 
-        {list.length > 0 ? (
+        <GoldenFund />
+
+        {list.length > 0 && (
           <div style={{ columnWidth: 320, columnGap: 18 }}>
             {list.map((m, i) => (
               <MethodCard key={m.id ?? i} m={m} delay={0.25 + i * 0.08} />
             ))}
           </div>
-        ) : methods === null && !waited ? (
-          <p aria-live="polite" style={{ margin: 0, fontSize: 13.5, color: "#5A5546" }}>
-            Gathering the ways to give…
-          </p>
-        ) : (
-          <div style={{ maxWidth: 660, padding: "22px 24px", borderRadius: 20, background: "rgba(255,253,248,.6)", border: "1px solid rgba(138,111,52,.22)", fontSize: 14.5, lineHeight: 1.65, color: "#3A3128", ...rise(0.25) }}>
-            {c.emptyLead} {contact} {c.emptyTail}
-          </div>
         )}
 
         <p style={{ margin: 0, maxWidth: 660, fontSize: 13.5, lineHeight: 1.65, color: "#5A5546", textWrap: "pretty" }}>
-          {list.length > 0 && <>{c.questionsLead} {contact}. </>}
+          {c.questionsLead} {contact}.{" "}
           {c.noGiveLead} <Link to="/volunteer">{c.sevaLabel}</Link>.
         </p>
       </main>
