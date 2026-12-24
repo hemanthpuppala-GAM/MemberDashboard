@@ -116,7 +116,7 @@ function FundCard({ f }) {
 
       <p style={{ ...P, padding: "12px 14px", borderRadius: 14, background: pending ? "rgba(243,234,211,.7)" : "rgba(214,236,222,.7)" }}>
         {pending ? (
-          <>Our application to the IRS for <span style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "dlig" 0' }}>501(c)(3)</span> tax-exempt status is <strong>pending</strong>. Until it is approved we cannot say that gifts are tax-deductible.</>
+          <><strong><span style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "dlig" 0' }}>501(c)(3)</span> status:</strong> applied with the IRS, approval pending.</>
         ) : (
           <>Recognised by the IRS as a <span style={{ fontVariantLigatures: "none", fontFeatureSettings: '"liga" 0, "dlig" 0' }}>501(c)(3)</span> public charity{f.taxSince ? ` since ${f.taxSince}` : ""}. Gifts are tax-deductible to the extent allowed by law.</>
         )}
