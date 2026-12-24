@@ -124,10 +124,19 @@ function FundCard({ f }) {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <span style={SMALL_CAPS}>1 · Send with Zelle</span>
+        {f.zelleQr && (
+          <figure style={{ margin: 0, display: "flex", flexDirection: "column", alignItems: "center", gap: 8, padding: "16px 12px 12px", borderRadius: 16, background: "#F3EAD3" }}>
+            <img src={f.zelleQr} alt={`Zelle QR code — ${f.zelleName}`} width="200" height="200" loading="lazy" style={{ display: "block", width: 200, height: 200, padding: 6, borderRadius: 12, background: "#fff", imageRendering: "pixelated" }} />
+            <figcaption style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, textAlign: "center" }}>
+              <span style={{ fontSize: 13.5, fontWeight: 700, color: "#12201A" }}>{f.zelleName}</span>
+              <span style={{ fontSize: 11.5, color: "#5A5546" }}>Scan with your bank app&apos;s Zelle, or use the email below</span>
+            </figcaption>
+          </figure>
+        )}
         <div style={{ borderRadius: 14, background: "rgba(243,234,211,.55)", overflow: "hidden" }}>
           <DetailRow label="Zelle" value={f.zelle} copy first />
         </div>
-        <p style={{ ...P, fontSize: 12.5, color: "#5A5546" }}>Zelle works from US bank accounts. Use only this address.</p>
+        <p style={{ ...P, fontSize: 12.5, color: "#5A5546" }}>Zelle works from US bank accounts. Check the name shows Golden Age Spiritual Movement Inc before you send.</p>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
