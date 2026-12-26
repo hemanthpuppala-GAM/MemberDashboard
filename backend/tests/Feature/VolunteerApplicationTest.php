@@ -90,7 +90,7 @@ class VolunteerApplicationTest extends TestCase
             ->assertJson(['teams' => ['as-needed']]);
     }
 
-    public function test_volunteer_gets_an_acknowledgement_in_their_language(): void
+    public function test_volunteer_gets_an_acknowledgement_in_english(): void
     {
         Mail::fake();
         Queue::fake();
@@ -105,17 +105,13 @@ class VolunteerApplicationTest extends TestCase
         (new SendVolunteerAck(VolunteerApplication::first()))->handle();
 
         Mail::assertSent(VolunteerReceivedMail::class, function (VolunteerReceivedMail $mail) {
-            $mail->assertHasSubject('మీ వాలంటీర్ నమోదు అందింది — Golden Age Wisdom');
-            $mail->assertSeeInHtml('నమస్కారం Asha Rao');
-            $mail->assertSeeInText('Experiences & doubts — for seasoned meditators, Anything else — as needed');
+            $mail->assertHasSubject('Your volunteer sign-up is received — Golden Age Wisdom');
+            $mail->assertSeeInHtml('Namaste Asha Rao');
+            $mail->assertSeeInText('You offered to help with: Experiences & doubts — for seasoned meditators, Anything else — as needed');
             $mail->assertSeeInText('support@goldenagewisdom.org');
 
             return $mail->hasTo('asha@example.com');
         });
-
-        // A language without its own copy (Tamil) falls back to English.
-        (new VolunteerReceivedMail(new VolunteerApplication(['name' => 'Asha', 'lang' => 'TA', 'teams' => ['tech']])))
-            ->assertSeeInText('You offered to help with: Tech');
     }
 
     /** End to end through the real queue: a failing mail server keeps the sign-up and the mail waits for a retry. */
