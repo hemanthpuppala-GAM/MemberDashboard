@@ -45,10 +45,11 @@ export default function MitraOrb() {
   const [lift, setLift] = useState(0);
   const [cardInView, setCardInView] = useState(false);
   const off = pathname.startsWith("/mitra");
+  const onForm = pathname.startsWith("/volunteer"); // the bubble would cover the consent tick and Send button; the orb stays
 
   useEffect(() => {
     // The home page's own Mitra card says the same thing: wait until it has scrolled away.
-    if (off || cardInView || bubbleHidden() || seenThisVisit()) return undefined;
+    if (off || onForm || cardInView || bubbleHidden() || seenThisVisit()) return undefined;
     const t = setTimeout(() => {
       setOpen(true);
       try {
@@ -58,7 +59,7 @@ export default function MitraOrb() {
       }
     }, FIRST_DELAY);
     return () => clearTimeout(t);
-  }, [off, cardInView]);
+  }, [off, onForm, cardInView]);
 
   // After a few questions the bubble folds back into the orb, leaving the page as it was.
   useEffect(() => {
@@ -138,7 +139,7 @@ export default function MitraOrb() {
 
   return (
     <div className={`mitra-orb-wrap${cardInView ? " is-quiet" : ""}`} inert={cardInView} data-open={open ? "1" : "0"} style={lift ? { bottom: lift } : undefined}>
-      {open && (
+      {open && !onForm && (
         <div className="mitra-orb-bubble" role="complementary" aria-label="Dhyana Mitra">
           <button type="button" className="mitra-orb-x" onClick={dismiss} aria-label="Hide for now">
             ×
