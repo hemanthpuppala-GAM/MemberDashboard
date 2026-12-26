@@ -42,13 +42,14 @@ const TEAMS = [
   { id: "donor", glyph: "❋", title: "Donor member", desc: "Give regularly so the teachings stay free for everyone else." },
   { id: "social-media", glyph: "☾", title: "Social media", desc: "Write, film, edit and post — carry the work to people who have not heard of it." },
   { id: "tech", glyph: "▽", title: "Tech", desc: "The website, the streams, the member tools. Anything that has to keep working." },
+  { id: "as-needed", glyph: "✧", title: "Anything else — as needed", desc: "Happy to help wherever a hand is needed. Tell us in the note what you are good at." },
 ];
 
 /** Same strings as VolunteerApplication::AVAILABILITY. */
 const AVAILS = ["An hour or two a week", "A few hours a week", "Events only", "Whenever I am needed"];
 
 
-const EMPTY = { name: "", email: "", phone: "", city: "", note: "", honey: "" };
+const EMPTY = { name: "", email: "", phone: "", city: "", note: "", honey: "", consent: false };
 
 /** Laravel 422 `errors` → { field: firstMessage }, folding teams.N into teams. */
 function fieldErrors(errors) {
@@ -130,6 +131,10 @@ export default function VolunteerPage() {
     if (!form.name.trim()) return setError("We need a name to write back to.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) return setError("That email does not look right — check it once?");
     if (!form.phone.trim()) return setError("Leave a phone or WhatsApp number so a coordinator can reach you.");
+    if (!form.consent) {
+      setErrs({ consent: "Please tick the consent box so we can contact you." });
+      return setError("");
+    }
     setBusy(true);
     setError("");
     setErrs({});
@@ -151,6 +156,7 @@ export default function VolunteerPage() {
         availability: avail || null,
         notes: form.note.trim() || null,
         lang: (language || "en").toUpperCase(),
+        consent: true,
       });
       setBusy(false);
       setSent(c.sentBody);
@@ -350,6 +356,29 @@ export default function VolunteerPage() {
                       {errs.notes}
                     </span>
                   )}
+                </label>
+                <label style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={form.consent}
+                    onChange={(e) => {
+                      setForm((f) => ({ ...f, consent: e.target.checked }));
+                      clearErr("consent");
+                    }}
+                    aria-invalid={errs.consent ? true : undefined}
+                    aria-describedby={errs.consent ? "vol-err-consent" : undefined}
+                    style={{ width: 22, height: 22, marginTop: 1, flexShrink: 0, accentColor: "#8A6F34", cursor: "pointer" }}
+                  />
+                  <span style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                    <span style={{ fontSize: 14, lineHeight: 1.55, color: "#2A241C", textWrap: "pretty" }}>
+                      I agree that Golden Age Wisdom may contact me by phone, WhatsApp or email about volunteering, and keep these details for that purpose only. I volunteer freely and can withdraw at any time. <Link to="/privacy" style={{ color: "#8A6F34", fontWeight: 600 }}>Privacy</Link>
+                    </span>
+                    {errs.consent && (
+                      <span id="vol-err-consent" role="alert" style={FIELD_ERR}>
+                        {errs.consent}
+                      </span>
+                    )}
+                  </span>
                 </label>
                 </>
               )}

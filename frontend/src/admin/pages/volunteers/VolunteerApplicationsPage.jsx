@@ -187,6 +187,7 @@ export default function VolunteerApplicationsPage() {
                 ["Occupation", active.occupation],
                 ["City", active.city],
                 ["Language", active.lang],
+                ["Consent", active.consented_at ? `Given ${new Date(active.consented_at).toLocaleString()}` : "Not recorded (applied before the consent tick)"],
               ].map(([label, value]) => (
                 <div key={label}>
                   <dt className="text-[11.5px] font-semibold tracking-wide text-[var(--a-text-faint)] uppercase">{label}</dt>

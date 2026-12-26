@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Appends(['member_code'])]
-#[Fillable(['name', 'email', 'phone', 'occupation', 'city', 'lang', 'category_id', 'teams', 'availability', 'member_num', 'member_id', 'notes', 'status'])]
+#[Fillable(['name', 'email', 'phone', 'occupation', 'city', 'lang', 'category_id', 'teams', 'availability', 'member_num', 'member_id', 'notes', 'consented_at', 'status'])]
 class VolunteerApplication extends Model
 {
     public const STATUSES = ['new', 'reviewing', 'contacted', 'approved', 'archived'];
@@ -22,6 +22,7 @@ class VolunteerApplication extends Model
         return [
             'teams' => 'array',
             'member_num' => 'integer',
+            'consented_at' => 'datetime',
         ];
     }
 

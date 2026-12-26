@@ -25,11 +25,13 @@ class VolunteerApplicationStoreRequest extends FormRequest
             'city' => ['nullable', 'string', 'max:120'],
             'lang' => ['nullable', 'string', 'max:20'],
             // Pick one or more teams (slugs); category_id is still accepted from older clients.
-            'teams' => ['required_without:category_id', 'nullable', 'array', 'min:1', 'max:7'],
+            'teams' => ['required_without:category_id', 'nullable', 'array', 'min:1', 'max:12'],
             'teams.*' => ['string', 'distinct', $activeTeam],
             'category_id' => ['required_without:teams', 'nullable', 'integer', 'exists:volunteer_categories,id'],
             'availability' => ['nullable', 'string', Rule::in(VolunteerApplication::AVAILABILITY)],
             'notes' => ['nullable', 'string', 'max:2000'],
+            // The website's consent tick; stored as consented_at.
+            'consent' => ['accepted'],
         ];
     }
 }

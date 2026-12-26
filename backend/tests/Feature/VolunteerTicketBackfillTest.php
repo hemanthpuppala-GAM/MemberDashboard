@@ -31,7 +31,7 @@ class VolunteerTicketBackfillTest extends TestCase
         $recent = $this->quietSignUp('Ravi', '5');
         $this->quietSignUp('Old', '40');
         $this->quietSignUp('Handled', '3', 'contacted');
-        $this->postJson('/api/v1/volunteer-applications', ['name' => 'Fresh', 'email' => 'fresh@example.com', 'phone' => '9876511111', 'teams' => ['tech']]);
+        $this->postJson('/api/v1/volunteer-applications', ['name' => 'Fresh', 'email' => 'fresh@example.com', 'phone' => '9876511111', 'teams' => ['tech'], 'consent' => true]);
         $this->assertSame(1, Ticket::where('source', 'volunteer')->count()); // the form one, as before
 
         $this->artisan('support:volunteer-tickets')->expectsOutput('1 ticket created.')->assertSuccessful();

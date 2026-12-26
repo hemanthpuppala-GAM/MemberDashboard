@@ -63,7 +63,7 @@ class SupportDeskTest extends TestCase
         $this->assertSame('te', $t->lang);
         $this->assertStringContainsString('How long should I sit', $t->subject);
 
-        $this->postJson('/api/v1/volunteer-applications', ['name' => 'Ravi', 'email' => 'ravi@example.com', 'phone' => '+91 98765 43210', 'teams' => ['tech'], 'availability' => 'Events only'])->assertCreated();
+        $this->postJson('/api/v1/volunteer-applications', ['name' => 'Ravi', 'email' => 'ravi@example.com', 'phone' => '+91 98765 43210', 'teams' => ['tech'], 'availability' => 'Events only', 'consent' => true])->assertCreated();
         $v = Ticket::where('source', 'volunteer')->sole();
         $this->assertSame('Volunteer sign-up: Ravi', $v->subject);
         $this->assertStringContainsString('Teams: tech', $v->body);

@@ -27,6 +27,8 @@ class VolunteerApplicationController extends Controller
             $data['category_id'] = VolunteerCategory::where('slug', $data['teams'][0])->value('id');
         }
         $data['lang'] = strtoupper($data['lang'] ?? 'EN');
+        unset($data['consent']);
+        $data['consented_at'] = now();
         foreach (['occupation', 'city', 'availability'] as $key) {
             $data[$key] = $data[$key] ?? ''; // NOT NULL columns
         }
