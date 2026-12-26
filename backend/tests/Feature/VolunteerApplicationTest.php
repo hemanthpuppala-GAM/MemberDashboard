@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Mail\VolunteerReceivedMail;
 use App\Models\Content\VolunteerCategory;
 use App\Models\People\VolunteerApplication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class VolunteerApplicationTest extends TestCase
@@ -83,6 +85,38 @@ class VolunteerApplicationTest extends TestCase
         $this->postJson('/api/v1/volunteer-applications', $this->payload(['teams' => ['as-needed']]))
             ->assertCreated()
             ->assertJson(['teams' => ['as-needed']]);
+    }
+
+    public function test_volunteer_gets_an_acknowledgement_in_their_language(): void
+    {
+        Mail::fake();
+
+        $this->postJson('/api/v1/volunteer-applications', $this->payload(['teams' => ['kundalini-share', 'as-needed']]))
+            ->assertCreated()
+            ->assertJson(['ack_sent' => true]);
+
+        Mail::assertSent(VolunteerReceivedMail::class, function (VolunteerReceivedMail $mail) {
+            $mail->assertHasSubject('మీ వాలంటీర్ నమోదు అందింది — Golden Age Wisdom');
+            $mail->assertSeeInHtml('నమస్కారం Asha Rao');
+            $mail->assertSeeInText('Experiences & doubts — for seasoned meditators, Anything else — as needed');
+            $mail->assertSeeInText('support@goldenagewisdom.org');
+
+            return $mail->hasTo('asha@example.com');
+        });
+
+        // A language without its own copy (Tamil) falls back to English.
+        (new VolunteerReceivedMail(new VolunteerApplication(['name' => 'Asha', 'lang' => 'TA', 'teams' => ['tech']])))
+            ->assertSeeInText('You offered to help with: Tech');
+    }
+
+    public function test_a_mail_failure_keeps_the_sign_up(): void
+    {
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('smtp down'));
+
+        $this->postJson('/api/v1/volunteer-applications', $this->payload())
+            ->assertCreated()
+            ->assertJson(['ack_sent' => false]);
+        $this->assertSame(1, VolunteerApplication::count());
     }
 
     public function test_new_category_gets_a_unique_slug(): void

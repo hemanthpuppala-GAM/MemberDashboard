@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SitePage, SiteHeader, Breadcrumb, SiteFooter } from "../SiteChrome";
 import { useViewportWidth } from "../useViewport";
@@ -78,6 +78,14 @@ export default function VolunteerPage() {
   const [error, setError] = useState("");
   const [errs, setErrs] = useState({});
   const [sent, setSent] = useState(null);
+  const [ackTo, setAckTo] = useState(""); // address the confirmation mail went to, "" when none was sent
+  const sentRef = useRef(null);
+  // The form collapses into a short thank-you card: bring it into view, or a phone is left at the footer.
+  useEffect(() => {
+    if (sent === null) return;
+    sentRef.current?.scrollIntoView({ block: "center" });
+    sentRef.current?.focus({ preventScroll: true });
+  }, [sent]);
   const [step, setStep] = useState(1); // 1: how you'd like to help, 2: about you
 
   useEffect(() => {
@@ -113,6 +121,7 @@ export default function VolunteerPage() {
 
   const again = () => {
     setSent(null);
+    setAckTo("");
     setStep(1);
     setPicked([]);
     setAvail("");
@@ -147,7 +156,7 @@ export default function VolunteerPage() {
     }
 
     try {
-      await publicApi.submitVolunteerApplication({
+      const res = await publicApi.submitVolunteerApplication({
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
@@ -159,6 +168,7 @@ export default function VolunteerPage() {
         consent: true,
       });
       setBusy(false);
+      setAckTo(res?.ack_sent ? form.email.trim() : "");
       setSent(c.sentBody);
     } catch (err) {
       setBusy(false);
@@ -229,7 +239,7 @@ export default function VolunteerPage() {
         </header>
 
         {sent ? (
-          <div role="status" style={{ ...CARD, maxWidth: 660, padding: "28px 30px", ...rise(0) }}>
+          <div ref={sentRef} tabIndex={-1} role="status" style={{ ...CARD, outline: "none", maxWidth: 660, padding: "28px 30px", ...rise(0) }}>
             <span style={{ ...LABEL, color: "#2F6B45" }}>
               <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: "#3F8A5A", boxShadow: "0 0 0 4px rgba(63,138,90,.18)" }} />
               Received
@@ -238,6 +248,11 @@ export default function VolunteerPage() {
               {c.sentTitle}
             </h2>
             <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.6, color: "#3A3128" }}>{sent}</p>
+            {ackTo && (
+              <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.6, color: "#5A5546", overflowWrap: "anywhere" }}>
+                We have emailed a confirmation to <strong style={{ color: "#12201A" }}>{ackTo}</strong>. If you do not see it, check your spam folder.
+              </p>
+            )}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 22 }}>
               <Link to="/" className="gaw-pill-gold" style={{ ...PILL, minHeight: 44 }}>
                 Back to the site

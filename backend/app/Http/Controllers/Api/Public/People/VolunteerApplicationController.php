@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Api\Public\People;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\People\VolunteerApplicationStoreRequest;
 use App\Mail\Admin\NewVolunteerApplicationMail;
+use App\Mail\VolunteerReceivedMail;
 use App\Models\Content\VolunteerCategory;
 use App\Models\People\VolunteerApplication;
 use App\Models\Settings\Setting;
+use App\Services\Mail\SmtpSettings;
 use App\Services\People\MemberLinker;
 use App\Services\People\MemberNumbers;
 use Illuminate\Support\Facades\Log;
@@ -44,7 +46,22 @@ class VolunteerApplicationController extends Controller
 
         $this->notifyAdmin($application);
 
-        return response()->json($application, 201);
+        return response()->json($application->toArray() + ['ack_sent' => $this->acknowledge($application)], 201);
+    }
+
+    /** "Your volunteer form reached us" mail to the volunteer. A mail failure never loses the sign-up. */
+    private function acknowledge(VolunteerApplication $application): bool
+    {
+        try {
+            SmtpSettings::apply();
+            Mail::to($application->email)->send(new VolunteerReceivedMail($application));
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::warning('Volunteer acknowledgement email failed: '.$e->getMessage(), ['application_id' => $application->id]);
+
+            return false;
+        }
     }
 
     private function notifyAdmin(VolunteerApplication $application): void
