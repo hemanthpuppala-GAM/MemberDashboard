@@ -1,5 +1,5 @@
-{{ $greeting }}
+{!! $greeting !!}
 
-{{ $bodyLine }}
+{!! $bodyLine !!}
 
-{{ $signoff }}
+{!! $signoff !!}

@@ -72,6 +72,11 @@ return [
         'password_and_demo' => (bool) env('MEMBER_PASSWORD_LOGIN', false),
     ],
 
+    // Address volunteers are told to write to in their sign-up acknowledgement.
+    'volunteers' => [
+        'email' => env('VOLUNTEER_EMAIL', 'support@goldenagewisdom.org'),
+    ],
+
     'support' => [
         'primary' => env('SUPPORT_PRIMARY', '917396112111'),
         'web' => env('SUPPORT_WEB', '917396119111'),
