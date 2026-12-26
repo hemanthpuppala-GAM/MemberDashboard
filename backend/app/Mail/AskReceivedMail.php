@@ -26,11 +26,11 @@ class AskReceivedMail extends Mailable
         'te' => [
             'subject' => 'మీ ప్రశ్న అందింది — Golden Age Wisdom',
             'greeting' => 'నమస్కారం :name,',
-            'body' => 'మీ ప్రశ్న మాకు అందింది. ధన్యవాదాలు. మా స్వచ్ఛంద సేవకుడు వీలైనంత త్వరగా జవాబు ఇస్తారు.',
+            'body' => 'మీ ప్రశ్న మాకు అందింది. ధన్యవాదాలు. మా వాలంటీర్ వీలైనంత త్వరగా జవాబు ఇస్తారు.',
             'signoff' => 'Golden Age Wisdom సేవా బృందం',
         ],
         'kn' => [
-            'subject' => 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಸ್ವೀಕರಿಸಲಾಗಿದೆ — Golden Age Wisdom',
+            'subject' => 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ ನಮಗೆ ತಲುಪಿದೆ — Golden Age Wisdom',
             'greeting' => 'ನಮಸ್ಕಾರ :name,',
             'body' => 'ನಿಮ್ಮ ಪ್ರಶ್ನೆ ನಮಗೆ ತಲುಪಿದೆ. ಧನ್ಯವಾದಗಳು. ನಮ್ಮ ಸ್ವಯಂಸೇವಕರು ಆದಷ್ಟು ಬೇಗ ಉತ್ತರಿಸುತ್ತಾರೆ.',
             'signoff' => 'Golden Age Wisdom ಸೇವಾ ತಂಡ',
