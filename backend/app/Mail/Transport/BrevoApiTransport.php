@@ -22,7 +22,7 @@ class BrevoApiTransport extends AbstractTransport
     {
         parent::__construct();
 
-        $this->client = $client ?? new Client();
+        $this->client = $client ?? new Client(['timeout' => 10]);
     }
 
     protected function doSend(SentMessage $message): void
