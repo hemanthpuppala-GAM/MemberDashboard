@@ -4,16 +4,14 @@ namespace App\Http\Controllers\Api\Public\People;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\People\VolunteerApplicationStoreRequest;
-use App\Mail\Admin\NewVolunteerApplicationMail;
-use App\Mail\VolunteerReceivedMail;
+use App\Jobs\SendVolunteerAck;
+use App\Jobs\SendVolunteerAlert;
 use App\Models\Content\VolunteerCategory;
 use App\Models\People\VolunteerApplication;
 use App\Models\Settings\Setting;
-use App\Services\Mail\SmtpSettings;
 use App\Services\People\MemberLinker;
 use App\Services\People\MemberNumbers;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 class VolunteerApplicationController extends Controller
 {
@@ -44,36 +42,26 @@ class VolunteerApplicationController extends Controller
 
         $application = VolunteerApplication::create($data);
 
-        $this->notifyAdmin($application);
-
-        return response()->json($application->toArray() + ['ack_sent' => $this->acknowledge($application)], 201);
+        return response()->json($application->toArray() + ['ack_queued' => $this->queueMails($application)], 201);
     }
 
-    /** "Your volunteer form reached us" mail to the volunteer. A mail failure never loses the sign-up. */
-    private function acknowledge(VolunteerApplication $application): bool
+    /**
+     * Acknowledgement to the volunteer, alert to the admin. Always on the database queue, whatever the
+     * default is: sending here would hold the form until the mail server answers.
+     */
+    private function queueMails(VolunteerApplication $application): bool
     {
         try {
-            SmtpSettings::apply();
-            Mail::to($application->email)->send(new VolunteerReceivedMail($application));
+            SendVolunteerAck::dispatch($application)->onConnection('database');
+            if (Setting::notifyOnSubmission()) {
+                SendVolunteerAlert::dispatch($application)->onConnection('database');
+            }
 
             return true;
         } catch (\Throwable $e) {
-            Log::warning('Volunteer acknowledgement email failed: '.$e->getMessage(), ['application_id' => $application->id]);
+            Log::warning('Could not queue volunteer emails: '.$e->getMessage(), ['application_id' => $application->id]);
 
             return false;
-        }
-    }
-
-    private function notifyAdmin(VolunteerApplication $application): void
-    {
-        if (! Setting::notifyOnSubmission()) {
-            return;
-        }
-
-        try {
-            Mail::to(Setting::adminEmail())->send(new NewVolunteerApplicationMail($application));
-        } catch (\Throwable $e) {
-            Log::error('Failed to send new-volunteer-application notification: '.$e->getMessage());
         }
     }
 }
