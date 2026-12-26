@@ -23,13 +23,14 @@ class VolunteerApplicationTest extends TestCase
             'teams' => ['helpline', 'tech'],
             'availability' => 'A few hours a week',
             'notes' => 'Evenings are best.',
+            'consent' => true,
         ], $overrides);
     }
 
     public function test_migration_seeds_the_live_site_teams(): void
     {
         $this->assertEqualsCanonicalizing(
-            ['events-setup', 'helpline', 'local-event', 'kundalini-share', 'donor', 'social-media', 'tech'],
+            ['events-setup', 'helpline', 'local-event', 'kundalini-share', 'donor', 'social-media', 'tech', 'as-needed'],
             VolunteerCategory::whereNotNull('slug')->pluck('slug')->all(),
         );
     }
@@ -42,6 +43,7 @@ class VolunteerApplicationTest extends TestCase
 
         $app = VolunteerApplication::sole();
         $this->assertSame('A few hours a week', $app->availability);
+        $this->assertNotNull($app->consented_at);
         $this->assertSame(VolunteerCategory::where('slug', 'helpline')->value('id'), $app->category_id);
         // Every volunteer is a member with a GAW number, like the live site.
         $this->assertNotNull($app->member_id);
@@ -69,6 +71,18 @@ class VolunteerApplicationTest extends TestCase
         $this->postJson('/api/v1/volunteer-applications', $this->payload(['teams' => []]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['teams']);
+    }
+
+    public function test_consent_is_required_and_as_needed_team_is_offered(): void
+    {
+        $this->postJson('/api/v1/volunteer-applications', $this->payload(['consent' => null]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['consent']);
+        $this->assertSame(0, VolunteerApplication::count());
+
+        $this->postJson('/api/v1/volunteer-applications', $this->payload(['teams' => ['as-needed']]))
+            ->assertCreated()
+            ->assertJson(['teams' => ['as-needed']]);
     }
 
     public function test_new_category_gets_a_unique_slug(): void

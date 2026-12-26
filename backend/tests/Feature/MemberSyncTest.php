@@ -91,7 +91,7 @@ class MemberSyncTest extends TestCase
 
         $this->postJson('/api/v1/volunteer-applications', [
             'name' => 'Ravi', 'email' => 'ravi@example.com', 'phone' => '+91 98765 43210',
-            'teams' => ['tech'], 'availability' => 'Events only',
+            'teams' => ['tech'], 'availability' => 'Events only', 'consent' => true,
         ])->assertCreated()->assertJsonPath('member_code', $m->member_code);
 
         $m->refresh();
