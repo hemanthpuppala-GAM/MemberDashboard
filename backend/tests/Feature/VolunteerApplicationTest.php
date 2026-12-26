@@ -2,11 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\SendVolunteerAck;
 use App\Mail\VolunteerReceivedMail;
 use App\Models\Content\VolunteerCategory;
 use App\Models\People\VolunteerApplication;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class VolunteerApplicationTest extends TestCase
@@ -90,10 +93,16 @@ class VolunteerApplicationTest extends TestCase
     public function test_volunteer_gets_an_acknowledgement_in_their_language(): void
     {
         Mail::fake();
+        Queue::fake();
 
         $this->postJson('/api/v1/volunteer-applications', $this->payload(['teams' => ['kundalini-share', 'as-needed']]))
             ->assertCreated()
-            ->assertJson(['ack_sent' => true]);
+            ->assertJson(['ack_queued' => true]);
+
+        // Nothing is sent while the visitor waits.
+        Mail::assertNothingSent();
+        Queue::assertPushed(SendVolunteerAck::class, fn ($job) => $job->connection === 'database');
+        (new SendVolunteerAck(VolunteerApplication::first()))->handle();
 
         Mail::assertSent(VolunteerReceivedMail::class, function (VolunteerReceivedMail $mail) {
             $mail->assertHasSubject('మీ వాలంటీర్ నమోదు అందింది — Golden Age Wisdom');
@@ -109,14 +118,16 @@ class VolunteerApplicationTest extends TestCase
             ->assertSeeInText('You offered to help with: Tech');
     }
 
-    public function test_a_mail_failure_keeps_the_sign_up(): void
+    /** End to end through the real queue: a failing mail server keeps the sign-up and the mail waits for a retry. */
+    public function test_a_mail_failure_keeps_the_sign_up_and_retries(): void
     {
-        Mail::shouldReceive('to')->andThrow(new \RuntimeException('smtp down'));
-
-        $this->postJson('/api/v1/volunteer-applications', $this->payload())
-            ->assertCreated()
-            ->assertJson(['ack_sent' => false]);
+        $this->postJson('/api/v1/volunteer-applications', $this->payload())->assertCreated();
         $this->assertSame(1, VolunteerApplication::count());
+
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('smtp down'));
+        $jobs = DB::table('jobs')->count();
+        $this->artisan('queue:work database --stop-when-empty');
+        $this->assertSame($jobs, DB::table('jobs')->where('available_at', '>', now()->timestamp)->count());
     }
 
     public function test_new_category_gets_a_unique_slug(): void

@@ -1,10 +1,10 @@
 {
   "kicker": "Seva · service",
-  "title": "The work is quiet,",
-  "titleAccent": "and there is a lot of it.",
-  "intro": "Chairs get carried, calls get answered, someone new writes at midnight frightened by what they felt in meditation. None of it is glamorous. All of it is the movement. Tell us where you would like to stand.",
+  "title": "Volunteer",
+  "titleAccent": "with us",
+  "intro": "Would you like to help Golden Age Wisdom? Choose what you can do, share your details, and we will contact you.",
   "serveLabel": "Where you would like to serve",
-  "serveHint": "Choose as many as you mean. Somebody will read this by hand.",
+  "serveHint": "Choose one or more.",
   "teams": [
     {
       "id": "events-setup",
@@ -63,15 +63,15 @@
   "submitLabel": "Count me in",
   "nextLabel": "What happens next",
   "steps": [
-    "Your note reaches a coordinator for each team you chose — not a queue, a person.",
-    "They write back to understand what you enjoy and what you would rather not do.",
-    "You are added to that team’s circle and start at whatever pace suits you."
+    "We receive your form.",
+    "A coordinator contacts you to understand how you would like to help.",
+    "You join the team and start when you are ready."
   ],
   "smallTitle": "No commitment is too small",
-  "smallBody": "One event a year is help. Answering three messages a week is help. Say what is true and we will never ask for more than that.",
+  "smallBody": "Even a little time helps. Tell us what you can do. We will not ask for more.",
   "writeLabel": "Rather write to a person?",
   "sentTitle": "Thank you for offering to serve.",
-  "sentBody": "Thank you — we have your note.",
-  "footerTitle": "Seva is the movement",
-  "footerSub": "Every hour offered keeps the sits free and the doors open."
+  "sentBody": "We have received your form. A coordinator will contact you soon.",
+  "footerTitle": "Thank you for your seva",
+  "footerSub": "Your time helps keep the daily meditation free for everyone."
 }

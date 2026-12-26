@@ -78,7 +78,7 @@ export default function VolunteerPage() {
   const [error, setError] = useState("");
   const [errs, setErrs] = useState({});
   const [sent, setSent] = useState(null);
-  const [ackTo, setAckTo] = useState(""); // address the confirmation mail went to, "" when none was sent
+  const [ackTo, setAckTo] = useState(""); // address the confirmation mail is on its way to, "" when none is
   const sentRef = useRef(null);
   // The form collapses into a short thank-you card: bring it into view, or a phone is left at the footer.
   useEffect(() => {
@@ -168,7 +168,7 @@ export default function VolunteerPage() {
         consent: true,
       });
       setBusy(false);
-      setAckTo(res?.ack_sent ? form.email.trim() : "");
+      setAckTo(res?.ack_queued ? form.email.trim() : "");
       setSent(c.sentBody);
     } catch (err) {
       setBusy(false);
@@ -225,18 +225,20 @@ export default function VolunteerPage() {
         data-screen-label="Volunteer"
         style={{ flex: 1, width: "100%", maxWidth: 1120, margin: "0 auto", padding: `clamp(22px,4vh,44px) ${PAD} clamp(40px,6vh,72px)`, display: "flex", flexDirection: "column", gap: "clamp(22px,4vh,36px)" }}
       >
-        <header style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 660 }}>
-          <span style={{ ...KICKER, ...rise() }}>
-            <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: "50%", background: "#C9A24A" }} />
-            {c.kicker}
-          </span>
-          <h1 className="serif" style={{ margin: 0, fontWeight: 500, fontSize: "clamp(34px,4.2vw,58px)", lineHeight: 1.02, letterSpacing: "-.015em", textWrap: "balance", color: "#12201A", ...rise(0.1) }}>
-            {c.title} <em style={{ color: "#8A6F34" }}>{c.titleAccent}</em>
-          </h1>
-          <p style={{ margin: 0, fontSize: "clamp(15px,1.15vw,17px)", lineHeight: 1.6, color: "#3A3128", textWrap: "pretty", ...rise(0.2) }}>
-            {c.intro}
-          </p>
-        </header>
+        {!sent && (
+          <header style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 660 }}>
+            <span style={{ ...KICKER, ...rise() }}>
+              <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: "50%", background: "#C9A24A" }} />
+              {c.kicker}
+            </span>
+            <h1 className="serif" style={{ margin: 0, fontWeight: 500, fontSize: "clamp(34px,4.2vw,58px)", lineHeight: 1.02, letterSpacing: "-.015em", textWrap: "balance", color: "#12201A", ...rise(0.1) }}>
+              {c.title} <em style={{ color: "#8A6F34" }}>{c.titleAccent}</em>
+            </h1>
+            <p style={{ margin: 0, fontSize: "clamp(15px,1.15vw,17px)", lineHeight: 1.6, color: "#3A3128", textWrap: "pretty", ...rise(0.2) }}>
+              {c.intro}
+            </p>
+          </header>
+        )}
 
         {sent ? (
           <div ref={sentRef} tabIndex={-1} role="status" style={{ ...CARD, outline: "none", maxWidth: 660, padding: "28px 30px", ...rise(0) }}>
@@ -250,7 +252,7 @@ export default function VolunteerPage() {
             <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.6, color: "#3A3128" }}>{sent}</p>
             {ackTo && (
               <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.6, color: "#5A5546", overflowWrap: "anywhere" }}>
-                We have emailed a confirmation to <strong style={{ color: "#12201A" }}>{ackTo}</strong>. If you do not see it, check your spam folder.
+                A confirmation email will come to <strong style={{ color: "#12201A" }}>{ackTo}</strong>. Even if you do not see it, we have your form.
               </p>
             )}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 22 }}>
