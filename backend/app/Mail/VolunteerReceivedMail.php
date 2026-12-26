@@ -75,13 +75,13 @@ class VolunteerReceivedMail extends Mailable
             'signoff' => 'Golden Age Wisdom சேவைக் குழு',
             'team_names' => [
                 'events-setup' => 'நிகழ்ச்சி ஏற்பாடுகள்',
-                'helpline' => 'உதவி எண்',
+                'helpline' => 'உதவி மையம்',
                 'local-event' => 'உங்கள் ஊரில் நிகழ்ச்சிகள்',
                 'kundalini-share' => 'அனுபவங்கள், சந்தேகங்கள் (அனுபவமுள்ள தியானிகளுக்கு)',
                 'donor' => 'நன்கொடை உறுப்பினர்',
                 'social-media' => 'சமூக ஊடகம்',
                 'tech' => 'தொழில்நுட்பம்',
-                'as-needed' => 'வேறு எதுவும், தேவைக்கேற்ப',
+                'as-needed' => 'வேறு ஏதாவது, தேவைக்கேற்ப',
             ],
         ],
         'hi' => [
