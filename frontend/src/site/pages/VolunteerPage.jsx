@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SitePage, SiteHeader, Breadcrumb, SiteFooter } from "../SiteChrome";
 import { useViewportWidth } from "../useViewport";
@@ -8,6 +8,7 @@ import { useLanguage } from "../../lib/LanguageContext";
 import { useSiteContent } from "../useSiteContent";
 import "./volunteer.css";
 import CmsExtraSections from "../cms/CmsExtraSections";
+import { VOLUNTEER_LANGS, VOLUNTEER_TEXT } from "./volunteerI18n";
 
 const PAD = "clamp(20px,5vw,72px)";
 const KICKER = { display: "inline-flex", alignItems: "center", gap: 10, fontSize: 11, fontWeight: 700, letterSpacing: ".3em", textTransform: "uppercase", color: "#7A5E22" };
@@ -45,7 +46,7 @@ const TEAMS = [
   { id: "as-needed", glyph: "✧", title: "Anything else — as needed", desc: "Happy to help wherever a hand is needed. Tell us in the note what you are good at." },
 ];
 
-/** Same strings as VolunteerApplication::AVAILABILITY. */
+/** Same strings as VolunteerApplication::AVAILABILITY: always sent in English, shown in the page language. */
 const AVAILS = ["An hour or two a week", "A few hours a week", "Events only", "Whenever I am needed"];
 
 
@@ -63,8 +64,22 @@ function fieldErrors(errors) {
 
 /** /volunteer — design: Volunteer.dc.html */
 export default function VolunteerPage() {
-  const { language } = useLanguage();
-  const c = useSiteContent("volunteer");
+  const { language, setLanguage } = useLanguage();
+  // ?lang=te opens the form in that language (for links shared in groups); else the site language, when we have it.
+  const [lang, setLang] = useState(() => {
+    const asked = new URLSearchParams(window.location.search).get("lang")?.toLowerCase();
+    return [asked, language].find((l) => l && Object.hasOwn(VOLUNTEER_TEXT, l)) || "en";
+  });
+  const pickLang = (code) => {
+    setLang(code);
+    setLanguage(code); // remembered for the next visit
+    setError("");
+    setErrs({});
+  };
+  const tr = VOLUNTEER_TEXT[lang];
+  const ui = tr.ui;
+  const content = useSiteContent("volunteer");
+  const c = { ...content, ...tr.page };
   const steps = (Array.isArray(c.steps) ? c.steps : []).filter(Boolean);
   const w = useViewportWidth();
   const twoCol = w > 860;
@@ -100,13 +115,12 @@ export default function VolunteerPage() {
   }, []);
 
   // Active categories from the API (admin order) with the design's glyph + copy for known slugs; design list as fallback.
-  const teams = useMemo(() => {
-    const copy = Array.isArray(c.teams) && c.teams.length ? c.teams : TEAMS;
-    const byId = Object.fromEntries(copy.map((t) => [t.id, t]));
-    const active = (categories || []).filter((cat) => cat.slug && cat.is_active !== false);
-    if (!active.length) return copy;
-    return active.map((cat) => byId[cat.slug] || { id: cat.slug, glyph: "✦", title: cat.name, desc: cat.description || "" });
-  }, [categories, c.teams]);
+  const copy = Array.isArray(content.teams) && content.teams.length ? content.teams : TEAMS;
+  const known = Object.fromEntries([...TEAMS, ...copy].map((t) => [t.id, t]));
+  const active = (categories || []).filter((cat) => cat.slug && cat.is_active !== false);
+  const teams = active.length ? active.map((cat) => known[cat.slug] || { id: cat.slug, glyph: "✦", title: cat.name, desc: cat.description || "" }) : copy;
+  // A team added later in Admin has no translation: it shows in English until it is added to volunteerI18n.js.
+  const teamText = (t) => tr.teams?.[t.id] || [t.title, t.desc];
 
   const clearErr = (k) => setErrs((e) => (e[k] ? { ...e, [k]: undefined } : e));
   const set = (k) => (e) => {
@@ -135,13 +149,13 @@ export default function VolunteerPage() {
     if (busy) return;
     if (!picked.length) {
       setStep(1);
-      return setError("Choose at least one team — that is the only part we cannot guess.");
+      return setError(ui.errTeams);
     }
-    if (!form.name.trim()) return setError("We need a name to write back to.");
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) return setError("That email does not look right — check it once?");
-    if (!form.phone.trim()) return setError("Leave a phone or WhatsApp number so a coordinator can reach you.");
+    if (!form.name.trim()) return setError(ui.errName);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email.trim())) return setError(ui.errEmail);
+    if (!form.phone.trim()) return setError(ui.errPhone);
     if (!form.consent) {
-      setErrs({ consent: "Please tick the consent box so we can contact you." });
+      setErrs({ consent: ui.errConsent });
       return setError("");
     }
     setBusy(true);
@@ -151,7 +165,7 @@ export default function VolunteerPage() {
     // Honeypot filled → a bot. Pretend success, send nothing.
     if (form.honey) {
       setBusy(false);
-      setSent(c.sentBody);
+      setSent(true);
       return;
     }
 
@@ -164,24 +178,29 @@ export default function VolunteerPage() {
         teams: picked,
         availability: avail || null,
         notes: form.note.trim() || null,
-        lang: (language || "en").toUpperCase(),
+        lang: lang.toUpperCase(),
         consent: true,
       });
       setBusy(false);
       setAckTo(res?.ack_queued ? form.email.trim() : "");
-      setSent(c.sentBody);
+      setSent(true);
     } catch (err) {
       setBusy(false);
       if (err?.status === 422) {
         const fe = fieldErrors(err.errors);
+        // The server answers in English; other languages get our own words for the same field.
+        if (lang !== "en") {
+          const own = { teams: ui.errTeams, name: ui.errName, email: ui.errEmail, phone: ui.errPhone, consent: ui.errConsent };
+          for (const k of Object.keys(fe)) fe[k] = own[k] || ui.errGeneric;
+        }
         setErrs(fe);
         // Field messages show beside their field; the box carries what has no field of its own.
-        setError(fe.teams || fe.availability || fe.lang || (Object.keys(fe).length ? "" : err.message));
+        setError(fe.teams || fe.availability || fe.lang || (Object.keys(fe).length ? "" : lang === "en" ? err.message : ui.errGeneric));
         if (fe.teams || fe.availability) setStep(1);
       } else if (err?.status) {
-        setError(err.message || "Something went wrong. Please try again.");
+        setError((lang === "en" && err.message) || ui.errGeneric);
       } else {
-        setError(`We could not reach the server. Please email ${OFFICIAL_EMAIL} and we will add you by hand.`);
+        setError(ui.errServer.replace("{email}", OFFICIAL_EMAIL));
       }
     }
   };
@@ -207,24 +226,34 @@ export default function VolunteerPage() {
 
   // Step 1 → 2: a team is the one thing we need before the details.
   const toDetails = () => {
-    if (!picked.length) return setError("Choose at least one team — that is the only part we cannot guess.");
+    if (!picked.length) return setError(ui.errTeams);
     setError("");
     setStep(2);
     document.querySelector(".vol-steps")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const pickedSummary = picked.length ? (picked.length === 1 ? "1 team chosen" : `${picked.length} teams chosen`) : "Nothing chosen yet";
+  const pickedSummary = picked.length ? (picked.length === 1 ? ui.chosenOne : ui.chosenMany.replace("{n}", picked.length)) : ui.chosenNone;
 
   return (
     <SitePage>
       <SiteHeader />
-      <Breadcrumb current="Volunteer" />
+      <Breadcrumb current={ui.crumb} />
 
       <main
-        className="vol-main"
+        className={`vol-main${lang === "en" ? "" : " is-indic"}`}
+        lang={lang}
         data-screen-label="Volunteer"
         style={{ flex: 1, width: "100%", maxWidth: 1120, margin: "0 auto", padding: `clamp(22px,4vh,44px) ${PAD} clamp(40px,6vh,72px)`, display: "flex", flexDirection: "column", gap: "clamp(22px,4vh,36px)" }}
       >
+        {!sent && (
+          <div role="group" aria-label={ui.pickLang} className="vol-langs">
+            {VOLUNTEER_LANGS.map(([code, name]) => (
+              <button key={code} type="button" lang={code} aria-pressed={lang === code} onClick={() => pickLang(code)} className={`vol-avail${lang === code ? " is-on" : ""}`}>
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
         {!sent && (
           <header style={{ display: "flex", flexDirection: "column", gap: 14, maxWidth: 660 }}>
             <span style={{ ...KICKER, ...rise() }}>
@@ -244,23 +273,23 @@ export default function VolunteerPage() {
           <div ref={sentRef} tabIndex={-1} role="status" style={{ ...CARD, outline: "none", maxWidth: 660, padding: "28px 30px", ...rise(0) }}>
             <span style={{ ...LABEL, color: "#2F6B45" }}>
               <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: "50%", background: "#3F8A5A", boxShadow: "0 0 0 4px rgba(63,138,90,.18)" }} />
-              Received
+              {ui.received}
             </span>
             <h2 className="serif" style={{ fontWeight: 500, fontSize: "clamp(26px,3vw,34px)", lineHeight: 1.1, margin: "12px 0 0", color: "#12201A" }}>
               {c.sentTitle}
             </h2>
-            <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.6, color: "#3A3128" }}>{sent}</p>
+            <p style={{ margin: "10px 0 0", fontSize: 15, lineHeight: 1.6, color: "#3A3128" }}>{c.sentBody}</p>
             {ackTo && (
               <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.6, color: "#5A5546", overflowWrap: "anywhere" }}>
-                A confirmation email will come to <strong style={{ color: "#12201A" }}>{ackTo}</strong>. Even if you do not see it, we have your form.
+                {ui.ack.split("{email}")[0]}<strong style={{ color: "#12201A" }}>{ackTo}</strong>{ui.ack.split("{email}")[1]}
               </p>
             )}
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 22 }}>
               <Link to="/" className="gaw-pill-gold" style={{ ...PILL, minHeight: 44 }}>
-                Back to the site
+                {ui.backToSite}
               </Link>
               <button type="button" onClick={again} className="vol-ghost" style={{ ...PILL, minHeight: 44, cursor: "pointer" }}>
-                Add someone else
+                {ui.addAnother}
               </button>
             </div>
           </div>
@@ -305,9 +334,9 @@ export default function VolunteerPage() {
                           </span>
                           <span style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
                             <span className="serif" style={{ fontSize: 20, fontWeight: 600, lineHeight: 1.15, color: "#12201A" }}>
-                              {t.title}
+                              {teamText(t)[0]}
                             </span>
-                            <span style={{ fontSize: 13.5, lineHeight: 1.55, color: "#3A3128", textWrap: "pretty" }}>{t.desc}</span>
+                            <span style={{ fontSize: 13.5, lineHeight: 1.55, color: "#3A3128", textWrap: "pretty" }}>{teamText(t)[1]}</span>
                           </span>
                           <span
                             aria-hidden="true"
@@ -323,7 +352,7 @@ export default function VolunteerPage() {
                 <fieldset style={{ margin: 0, padding: 0, border: 0, minWidth: 0 }}>
                   <legend style={{ ...FIELD_LABEL, padding: 0, marginBottom: 10 }}>{c.availLabel}</legend>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    {AVAILS.map((a) => {
+                    {AVAILS.map((a, i) => {
                       const on = avail === a;
                       return (
                         <button
@@ -337,7 +366,7 @@ export default function VolunteerPage() {
                           className={`vol-avail${on ? " is-on" : ""}`}
                           style={{ minHeight: 44, padding: "0 18px", borderRadius: 999, fontFamily: "inherit", fontSize: 13, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}
                         >
-                          {a}
+                          {tr.avails[i]}
                         </button>
                       );
                     })}
@@ -388,7 +417,7 @@ export default function VolunteerPage() {
                   />
                   <span style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                     <span style={{ fontSize: 14, lineHeight: 1.55, color: "#2A241C", textWrap: "pretty" }}>
-                      I agree that Golden Age Wisdom may contact me by phone, WhatsApp or email about volunteering, and keep these details for that purpose only. I volunteer freely and can withdraw at any time. <Link to="/privacy" style={{ color: "#8A6F34", fontWeight: 600 }}>Privacy</Link>
+                      {ui.consent} <Link to="/privacy" style={{ color: "#8A6F34", fontWeight: 600 }}>{ui.privacy}</Link>
                     </span>
                     {errs.consent && (
                       <span id="vol-err-consent" role="alert" style={FIELD_ERR}>
@@ -420,7 +449,7 @@ export default function VolunteerPage() {
               {step === 1 ? (
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 16 }}>
                   <button type="button" onClick={toDetails} className="gaw-pill-gold vol-submit" style={{ ...PILL, padding: "0 30px", border: 0, fontSize: 12, cursor: "pointer" }}>
-                    Next: about you →
+                    {ui.next} →
                   </button>
                   <span aria-live="polite" style={{ fontSize: 13, lineHeight: 1.5, color: "#5A5546" }}>
                     {pickedSummary}
@@ -429,7 +458,7 @@ export default function VolunteerPage() {
               ) : (
                 <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
                   <button type="button" onClick={() => { setError(""); setStep(1); }} className="vol-ghost" style={{ ...PILL, minHeight: 44, cursor: "pointer" }}>
-                    ← Back
+                    ← {ui.back}
                   </button>
                   <button
                     type="submit"
@@ -437,7 +466,7 @@ export default function VolunteerPage() {
                     className="gaw-pill-gold vol-submit"
                     style={{ ...PILL, padding: "0 34px", border: 0, fontSize: 12, cursor: busy ? "default" : "pointer", opacity: busy ? 0.6 : 1 }}
                   >
-                    {busy ? "Sending…" : c.submitLabel}
+                    {busy ? ui.sending : c.submitLabel}
                   </button>
                   <span aria-live="polite" style={{ fontSize: 13, lineHeight: 1.5, color: "#5A5546" }}>
                     {pickedSummary}

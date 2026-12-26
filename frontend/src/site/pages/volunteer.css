@@ -133,3 +133,22 @@
 .gaw-site .vol-steps {
   scroll-margin-top: 110px;
 }
+
+/* Language switch at the top of the volunteer page */
+.vol-langs { display: flex; flex-wrap: wrap; gap: 8px; }
+.vol-langs button { min-height: 44px; padding: 0 16px; border-radius: 999px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+/* Telugu, Kannada, Tamil, Hindi: letter-spacing pulls joined letters apart, and tall marks need more line height */
+.vol-main.is-indic * { letter-spacing: normal !important; }
+.vol-main.is-indic h1,
+.vol-main.is-indic h2,
+.vol-main.is-indic .serif { line-height: 1.4 !important; }
+.vol-main.is-indic .vol-avail { white-space: normal !important; }
+.vol-main.is-indic .gaw-pill-gold,
+.vol-main.is-indic .vol-ghost { font-size: 14.5px !important; }
+
+/* All five languages on one line on a phone */
+@media (max-width: 480px) {
+  .vol-langs { gap: 6px; }
+  .vol-langs button { padding: 0 10px; font-size: 14px; }
+}
