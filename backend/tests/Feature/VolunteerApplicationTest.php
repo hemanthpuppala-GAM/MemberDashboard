@@ -90,7 +90,7 @@ class VolunteerApplicationTest extends TestCase
             ->assertJson(['teams' => ['as-needed']]);
     }
 
-    public function test_volunteer_gets_an_acknowledgement_in_english(): void
+    public function test_volunteer_gets_an_acknowledgement_in_the_form_language(): void
     {
         Mail::fake();
         Queue::fake();
@@ -105,13 +105,30 @@ class VolunteerApplicationTest extends TestCase
         (new SendVolunteerAck(VolunteerApplication::first()))->handle();
 
         Mail::assertSent(VolunteerReceivedMail::class, function (VolunteerReceivedMail $mail) {
-            $mail->assertHasSubject('Your volunteer sign-up is received — Golden Age Wisdom');
-            $mail->assertSeeInHtml('Namaste Asha Rao');
-            $mail->assertSeeInText('You offered to help with: Experiences & doubts — for seasoned meditators, Anything else — as needed');
+            $mail->assertHasSubject('మీ వాలంటీర్ నమోదు అందింది — Golden Age Wisdom');
+            $mail->assertSeeInHtml('నమస్కారం Asha Rao');
+            $mail->assertSeeInText('మీరు ఎంచుకున్న సేవ: అనుభవాలు, సందేహాలు (అనుభవం ఉన్న ధ్యానులకు) · ఇంకేదైనా, అవసరాన్ని బట్టి');
             $mail->assertSeeInText('support@goldenagewisdom.org');
 
             return $mail->hasTo('asha@example.com');
         });
+    }
+
+    /** Every language of the form names every team in that language; anything else falls back to English. */
+    public function test_acknowledgement_covers_each_form_language(): void
+    {
+        $form = file_get_contents(base_path('../frontend/src/site/pages/volunteerI18n.js'));
+        $all = VolunteerCategory::pluck('name', 'slug');
+        foreach (['TE' => 'నమస్కారం', 'KN' => 'ನಮಸ್ಕಾರ', 'TA' => 'வணக்கம்', 'HI' => 'नमस्ते'] as $lang => $hello) {
+            foreach ($all as $slug => $name) {
+                $text = (new VolunteerReceivedMail(new VolunteerApplication(['name' => 'Asha', 'lang' => $lang, 'teams' => [$slug]])))->assertSeeInText($hello.' Asha,')->assertDontSeeInText($name)->content()->with['bodyLine'];
+                $team = trim(explode(': ', explode("\n\n", $text)[1], 2)[1]);
+                $this->assertStringContainsString('["'.$team.'"', $form, "$lang $slug differs from the form");
+            }
+        }
+
+        (new VolunteerReceivedMail(new VolunteerApplication(['name' => 'Asha', 'lang' => 'ML', 'teams' => ['helpline', 'tech']])))
+            ->assertSeeInText('Namaste Asha,')->assertSeeInText('You offered to help with: Helpline — first level, Tech');
     }
 
     /** End to end through the real queue: a failing mail server keeps the sign-up and the mail waits for a retry. */

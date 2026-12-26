@@ -276,3 +276,4 @@ Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code 
 - ⬅ code change (Volunteer email): the confirmation email is always in English, like the page (it followed the site language before).
 - ⬅ code change (Volunteer languages): a language switch (English, తెలుగు, ಕನ್ನಡ, தமிழ், हिन्दी) sits above the volunteer page heading and turns the whole form, messages and thank-you into that language; `?lang=te|kn|ta|hi` opens it directly. The site menu and footer links, and the confirmation email, stay in English. English form errors reworded simply.
 - ⬅ code change (Mitra orb): the "Someone could ask…" bubble no longer opens on the volunteer page, where it covered the consent tick and Send button on phones; the round ASK button stays.
+- ⬅ code change (Volunteer email): the confirmation email is now in the language the form was filled in (Telugu, Kannada, Tamil, Hindi or English), service names included. Replaces "always in English" above.
