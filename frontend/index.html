@@ -2,6 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- The API only accepts the bare domain, so on www every form and sign-in fails. Same page, right address. -->
+    <script>
+      if (location.hostname === "www.goldenagewisdom.org") location.replace("https://goldenagewisdom.org" + location.pathname + location.search + location.hash);
+    </script>
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/site/assets/pwa/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
