@@ -4,8 +4,12 @@ namespace App\Http\Controllers\Api\Public\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\People\Member;
+use App\Services\Auth\GoogleIdToken;
 use App\Services\Auth\OAuthService;
 use App\Services\Site\GoLive;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
@@ -79,6 +83,49 @@ class OAuthController extends Controller
         }
 
         return $this->finishAndRedirect($member);
+    }
+
+    /**
+     * Google sign-in for the phone app. The app signs in with Google's own SDK and posts the ID token;
+     * the reply carries the same kind of member token the website uses.
+     */
+    public function googleApp(Request $request, GoogleIdToken $google)
+    {
+        $data = $request->validate([
+            'id_token' => ['required', 'string', 'max:5000'],
+            'device' => ['nullable', 'string', 'max:60'],
+        ]);
+
+        if (! $google->audiences()) {
+            report(new \RuntimeException('App sign-in: GOOGLE_CLIENT_ID is not set in .env.'));
+
+            return response()->json(['message' => 'Google sign-in is not available right now. Please try again later.'], 503);
+        }
+
+        try {
+            $identity = $google->verify($data['id_token']);
+        } catch (ConnectionException|RequestException $e) {
+            report($e);
+
+            return response()->json(['message' => 'Could not reach Google. Please try again.'], 503);
+        }
+
+        if (! $identity) {
+            return response()->json(['message' => 'Google sign-in could not be verified. Please sign in again.'], 401);
+        }
+
+        try {
+            $member = $this->oauth->upsertMember('google', $identity);
+        } catch (QueryException $e) { // e.g. the team removed this account: its email is still taken
+            report($e);
+
+            return response()->json(['message' => 'Could not complete sign-in. Please contact support.'], 409);
+        }
+
+        return response()->json([
+            'token' => $member->createToken(trim('mobile-app '.($data['device'] ?? '')))->plainTextToken,
+            'user' => $member->toPortalArray(),
+        ]);
     }
 
     /** Passwordless demo account (Design.md §8.2) — a shared, throwaway member. */

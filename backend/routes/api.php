@@ -143,6 +143,8 @@ Route::prefix('v1')->group(function () {
     Route::match(['get', 'post'], '/auth/{provider}/callback', [OAuthController::class, 'callback'])
         ->whereIn('provider', OAuthService::PROVIDERS)
         ->middleware('throttle:20,1');
+    // Phone app: Google ID token in, member token out.
+    Route::post('/auth/google/app', [OAuthController::class, 'googleApp'])->middleware('throttle:20,1');
     // Google-only in production: demo + email/password only when MEMBER_PASSWORD_LOGIN=true.
     if (config('services.member_auth.password_and_demo')) {
         Route::post('/auth/demo', [OAuthController::class, 'demo'])->middleware('throttle:10,1');

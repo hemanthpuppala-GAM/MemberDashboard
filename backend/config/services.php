@@ -50,6 +50,9 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
+        // Phone app sign-in also accepts ID tokens issued for these client IDs (comma-separated). Only needed
+        // if the app does not use the website's client ID as its "server client ID".
+        'app_client_ids' => array_values(array_filter(array_map('trim', explode(',', (string) env('GOOGLE_APP_CLIENT_IDS', ''))))),
     ],
 
     'microsoft' => [
