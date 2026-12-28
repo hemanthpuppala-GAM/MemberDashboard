@@ -9,6 +9,7 @@
         "php": "^8.3",
         "anthropic-ai/sdk": "^0.59.0",
         "endroid/qr-code": "^6.0",
+        "firebase/php-jwt": "^7.0",
         "laravel/framework": "^13.8",
         "laravel/sanctum": "^4.3",
         "laravel/socialite": "^5.30",
