@@ -55,8 +55,8 @@
     },
     {
       "name": "UK",
-      "start": "04:30",
-      "end": "05:30",
+      "start": "04:00",
+      "end": "05:00",
       "tz": "Europe/London",
       "zone": "UK"
     },
