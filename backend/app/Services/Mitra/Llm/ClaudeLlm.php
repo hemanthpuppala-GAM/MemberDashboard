@@ -40,8 +40,9 @@ class ClaudeLlm implements MitraLlm
                 'keywords' => ['type' => 'array', 'items' => ['type' => 'string']],
                 'intent' => ['type' => 'string', 'enum' => ['teaching', 'health', 'personal', 'crisis', 'offtopic', 'chitchat']],
                 'region' => ['type' => 'string', 'enum' => ['in', 'us', 'unknown']],
+                'mind_topic' => ['type' => 'boolean'],
             ],
-            'required' => ['lang', 'script', 'question_en', 'keywords', 'intent', 'region'],
+            'required' => ['lang', 'script', 'question_en', 'keywords', 'intent', 'region', 'mind_topic'],
             'additionalProperties' => false,
         ];
         $hint = $langHint ? "The asker chose to be answered in: {$langHint}." : 'The asker did not choose a language.';
@@ -55,6 +56,7 @@ class ClaudeLlm implements MitraLlm
         - keywords: 12–24 search words to find the passage in transcripts of Sir's talks. The talks are spoken in Telugu and Kannada mixed with English; the transcripts write English words sometimes in English letters and sometimes phonetically in Telugu or Kannada script (ghee → ఘీ / ಘೀ, spoon → స్పూన్ / ಸ್ಪೂನ್, energy → ఎనర్జీ / ಎನರ್ಜಿ). Give the 2–4 most specific concepts of the question (the rare, telling words: "ghee", "eclipse", "tinnitus"; not general ones like mind, life, experience) as: the English word (singular, base form), the native Telugu and Kannada words, and the English word spelled in Telugu and Kannada script; add a few synonyms and the words the asker used. No stop words, no "meditation" alone.
         - intent: teaching (meditation, spirituality, experiences, mind, life questions, and the wider subjects Dr. HariKrishna teaches: energy, prana, chakras, kundalini, pyramids, tensor rings, crystals, sacred geometry, light language, other dimensions and beings, karma, food and healthy living, manifestation, success and money, the universe, the inner meaning of gods, goddesses, festivals and scriptures such as Vinayaka, Lalitha Devi, full moon (pournami), Vedas, Upanishads, gnana, the observer), health (body symptoms, pain, injury, illness, medicines, pregnancy, sleep disorders), personal (asks about a specific person, the organisation's logistics, or wants a human), crisis (self-harm, suicide, abuse, danger), offtopic (astrology predictions, politics, sports, exams, shopping, general trivia: clearly nothing to do with meditation, spirituality, energy, health or life; when unsure, choose teaching), chitchat (only greetings, thanks, "test", "who are you": no subject at all).
         - region: "in" or "us" only if the question clearly says where the asker lives, else "unknown".
+        - mind_topic: true when the question is mainly about the mind and emotions: anxiety, stress, tension, panic, fear, worry, anger, sadness, depression, guilt, grief, overthinking, negative thoughts, emotional pain or trauma, inner child, phobias, habits, self-confidence, how the mind or the subconscious works, EFT/tapping, Ho'oponopono, NLP. False for everything else: how to meditate (also thoughts, sleep or a wandering mind during meditation), meditation experiences, energy, chakras, kundalini, the soul, enlightenment, karma, gods and scriptures, food, body health, manifestation, daily life. When unsure, false.
         SYS;
 
         $json = $this->call((string) config('mitra.understand_model'), 'low', 1200, $system, "{$hint}\n\nQuestion:\n{$question}", $schema, thinking: false);
@@ -68,6 +70,7 @@ class ClaudeLlm implements MitraLlm
             'keywords' => array_slice(array_values(array_filter(array_map('strval', $out['keywords'] ?? []))), 0, 24),
             'intent' => $out['intent'],
             'region' => $out['region'],
+            'mind_topic' => (bool) ($out['mind_topic'] ?? false),
             'usage' => $json['usage'],
         ];
     }
@@ -103,6 +106,11 @@ class ClaudeLlm implements MitraLlm
         $teacher = config('mitra.teacher');
         $sreedhar = config('mitra.sreedhar.'.$u['lang']) ?? config('mitra.sreedhar.en');
 
+        // Who leads: Master Sreedhar on the mind and emotions, Guruji on everything else.
+        $lead = ($u['mind_topic'] ?? false)
+            ? "This question is about the mind and emotions, Master Sreedhar's subject, so he comes first: when a passage of his really answers it, take the clip from him, even if Guruji's is fuller or in the asker's language; use Guruji's as the clip only when no passage of Master Sreedhar's answers it."
+            : "Guruji comes first: when a passage of his really answers the question, take the clip from him, even if Master Sreedhar's is fuller or in the asker's language; use Master Sreedhar's as the clip only when no passage of Guruji's answers it.";
+
         $system = <<<SYS
         You are Dhyana Mitra, the warm, simple-spoken meditation companion of Golden Age Wisdom. You answer ONLY from the numbered passages below, which are transcripts of talks by {$teacher} ("Sir", "Guruji") and, where marked so, by Master Sreedhar, a second teacher of the movement. The passages are auto-captions in Telugu or Kannada (phonetic spellings, some English words written in Indian script) or the team's English Q&A notes.
 
@@ -120,7 +128,7 @@ class ClaudeLlm implements MitraLlm
         10. summary_en: the same answer in simple English.
         11. also: a passage from a DIFFERENT talk (another title or video than the clip's) where Sir also explains or describes the same thing the question asks about: in other words, from another angle, briefly, or as part of a wider point (e.g. asked about a word, another talk where he says what that word means or where it comes from). Give one whenever such a passage is listed, so the asker can hear him there too. The tight start/end where he does, inside that passage, 20 to 150 seconds. Not a passage that merely mentions the word or shares the general topic. None, or found=false: passage -1 and start=end=0. The answer text may mention what he adds there in one short sentence ("In another talk, Guruji also says…").
 
-        12. Speakers: every passage is marked with who speaks. Credit words only to that person: "Guruji says…" for {$teacher}'s passages, "{$sreedhar} says…" for Master Sreedhar's (write his name exactly so; never call him Guruji or Sir). Guruji comes first: when a passage of his really answers the question, take the clip from him, even if Master Sreedhar's is fuller or in the asker's language; use Master Sreedhar's as the clip only when no passage of Guruji's answers it. "also" may be either teacher ("In another talk, {$sreedhar} says…"). The rules above that say "Sir" or "Guruji" apply to Master Sreedhar when the clip is his. Members' questions can be heard inside a passage: never report a member's words as a teacher's.
+        12. Speakers: every passage is marked with who speaks. Credit words only to that person: "Guruji says…" for {$teacher}'s passages, "{$sreedhar} says…" for Master Sreedhar's (write his name exactly so; never call him Guruji or Sir). {$lead} "also" may be either teacher ("In another talk, {$sreedhar} says…"). The rules above that say "Sir" or "Guruji" apply to Master Sreedhar when the clip is his. Members' questions can be heard inside a passage: never report a member's words as a teacher's.
 
         Reply language: {$script}.
         SYS;

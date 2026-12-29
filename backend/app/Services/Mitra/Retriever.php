@@ -25,7 +25,7 @@ class Retriever
      * @param  list<string>  $keywords  words in English and in the talks' own scripts (Telugu, Kannada…)
      * @return list<array{chunk: MitraChunk, score: float, start: int, end: int, text: string}>
      */
-    public static function search(array $keywords, int $limit = 8, ?string $question = null, ?string $vector = null, ?string $questionEn = null): array
+    public static function search(array $keywords, int $limit = 8, ?string $question = null, ?string $vector = null, ?string $questionEn = null, bool $mindTopic = false): array
     {
         $words = self::wordSearch($keywords);
         $meaning = [];
@@ -35,12 +35,18 @@ class Retriever
                 $also = $questionEn !== null && trim($questionEn) !== '' && mb_strtolower(trim($questionEn)) !== mb_strtolower(trim($question))
                     ? Embeddings::question($questionEn) : null;
                 $meaning = Embeddings::nearest($question, $allowed, self::FUSE_DEPTH, $vector, $also);
+                if ($mindTopic) {
+                    // His talks are few beside Guruji's: look among them separately, so his best passage is always seen.
+                    $his = array_fill_keys(MitraChunk::where('speaker', 'sreedhar')->pluck('id')->all(), true);
+                    $meaning += Embeddings::nearest($question, array_intersect_key($allowed, $his), 10, $vector, $also);
+                    arsort($meaning);
+                }
             } catch (\Throwable $e) {
                 report($e); // word search still answers
             }
         }
         if ($meaning === []) {
-            return self::passages(self::prefer($words), $limit);
+            return self::lead(self::prefer($words), $limit, $mindTopic);
         }
 
         // Both searches vote (reciprocal rank fusion): a passage near the top of either list ranks high, and one
@@ -62,7 +68,7 @@ class Retriever
         $scored = self::prefer(collect($fused)->filter(fn ($s, $id) => isset($chunks[$id]))
             ->map(fn ($s, $id) => ['chunk' => $chunks[$id], 'score' => round($s * 1000, 2)])->values());
 
-        return self::passages($scored, $limit);
+        return self::lead($scored, $limit, $mindTopic);
     }
 
     /**
@@ -90,14 +96,30 @@ class Retriever
             return $scored;
         }
         $videos = MitraVideo::whereIn('id', $scored->map(fn ($r) => $r['chunk']->video_id)->unique()->values())->get(['id', 'language', 'format'])->keyBy('id');
-        $w = function (MitraChunk $c) use ($videos, $weights): float {
+        $lead = (array) config('mitra.speaker_preference', []);
+        $w = function (MitraChunk $c) use ($videos, $weights, $lead): float {
             $v = $videos[$c->video_id] ?? null;
-            $by = (float) config("mitra.speaker_preference.{$c->speaker}", 1.0); // Guruji first
+            $by = (float) ($lead[$c->speaker] ?? 1.0); // Guruji first
 
             return $by * ($v ? (float) ($weights["{$v->language}.{$v->format}"] ?? $weights[$v->language] ?? 1.0) : 1.0);
         };
 
         return $scored->map(fn ($r) => ['chunk' => $r['chunk'], 'score' => $r['score'] * $w($r['chunk'])])->sortByDesc('score')->values();
+    }
+
+    /**
+     * On the mind and emotions Master Sreedhar leads: his best passages come first and fill up to half the list
+     * (Guruji has some fifteen times as many talks, which would otherwise crowd his out). Elsewhere the ranking stands.
+     */
+    private static function lead(Collection $scored, int $limit, bool $mindTopic): array
+    {
+        if (! $mindTopic) {
+            return self::passages($scored, $limit);
+        }
+        [$his, $rest] = $scored->partition(fn ($r) => $r['chunk']->speaker === 'sreedhar');
+        $first = self::passages($his->values(), max(1, intdiv($limit, 2)));
+
+        return [...$first, ...self::passages($rest->values(), $limit - count($first))];
     }
 
     /** Word search alone, best first. */

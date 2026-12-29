@@ -9,8 +9,8 @@ namespace App\Services\Mitra\Llm;
 interface MitraLlm
 {
     /**
-     * @return array{lang: string, script: string, question_en: string, keywords: list<string>, intent: string, region: string, usage: array{model: string, in: int, out: int}}
-     *                                                                                                                                                                          intent: teaching | health | personal | crisis | offtopic | chitchat · region: in | us | unknown
+     * @return array{lang: string, script: string, question_en: string, keywords: list<string>, intent: string, region: string, mind_topic: bool, usage: array{model: string, in: int, out: int}}
+     *                                                                                                                                                                          intent: teaching | health | personal | crisis | offtopic | chitchat · region: in | us | unknown · mind_topic: Master Sreedhar leads
      */
     public function understand(string $question, ?string $langHint): array;
 
