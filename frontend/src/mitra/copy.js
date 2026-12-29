@@ -34,7 +34,7 @@ export const UI = {
   replyIn: { en: "Reply in", te: "సమాధాన భాష", ta: "பதில் மொழி", kn: "ಉತ್ತರದ ಭಾಷೆ", hi: "उत्तर की भाषा" },
   auto: { en: "Auto", te: "ఆటో", ta: "தானாக", kn: "ಸ್ವಯಂ", hi: "स्वतः" },
   tagline: { en: "Ask about meditation. Any language.", te: "ధ్యానం గురించి అడగండి. ఏ భాషలోనైనా.", te_latn: "Dhyanam gurinchi adagandi. Ye bhashalonaina.", ta: "தியானம் பற்றிக் கேளுங்கள். எந்த மொழியிலும்.", kn: "ಧ್ಯಾನದ ಬಗ್ಗೆ ಕೇಳಿ. ಯಾವ ಭಾಷೆಯಲ್ಲಾದರೂ.", hi: "ध्यान के बारे में पूछिए। किसी भी भाषा में।" },
-  sub: { en: "Answers come only from Sir's own talks.", te: "సమాధానాలు సర్ ప్రసంగాల నుంచే వస్తాయి.", te_latn: "Samadhanalu Sir prasangala nunche vastayi.", ta: "பதில்கள் சார் உரைகளிலிருந்தே வருகின்றன.", kn: "ಉತ್ತರಗಳು ಸರ್ ಪ್ರವಚನಗಳಿಂದಲೇ ಬರುತ್ತವೆ.", hi: "उत्तर केवल सर के प्रवचनों से आते हैं।" },
+  sub: { en: "Answers come only from the talks of Sir and Master Sreedhar.", te: "సమాధానాలు సర్, మాస్టర్ శ్రీధర్ ప్రసంగాల నుంచే వస్తాయి.", te_latn: "Samadhanalu Sir, Master Sreedhar prasangala nunche vastayi.", ta: "பதில்கள் சார், மாஸ்டர் ஸ்ரீதர் உரைகளிலிருந்தே வருகின்றன.", kn: "ಉತ್ತರಗಳು ಸರ್, ಮಾಸ್ಟರ್ ಶ್ರೀಧರ್ ಪ್ರವಚನಗಳಿಂದಲೇ ಬರುತ್ತವೆ.", hi: "उत्तर केवल सर और मास्टर श्रीधर के प्रवचनों से आते हैं।" },
   tap: { en: "Tap and ask", te: "నొక్కి అడగండి", te_latn: "Nokki adagandi", ta: "தொட்டுக் கேளுங்கள்", kn: "ಒತ್ತಿ ಕೇಳಿ", hi: "दबाएँ और पूछें" },
   tapStop: { en: "Tap when done", te: "పూర్తయ్యాక నొక్కండి", te_latn: "Purtayyaka nokkandi", ta: "முடிந்ததும் தொடுங்கள்", kn: "ಮುಗಿದ ಮೇಲೆ ಒತ್ತಿ", hi: "हो जाए तो दबाएँ" },
   type: { en: "or type here", te: "లేదా ఇక్కడ టైప్ చేయండి", te_latn: "leda ikkada type cheyandi", ta: "அல்லது இங்கே எழுதுங்கள்", kn: "ಅಥವಾ ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ", hi: "या यहाँ लिखें" },
@@ -49,6 +49,7 @@ export const UI = {
   sirExplains: { en: "In his talk, Sir explains", te: "తన ప్రసంగంలో సర్ చెప్పినది", te_latn: "Tana prasanganlo Sir cheppinadi", ta: "தன் உரையில் சார் விளக்குவது", kn: "ತಮ್ಮ ಪ್ರವಚನದಲ್ಲಿ ಸರ್ ವಿವರಿಸಿದ್ದು", hi: "अपने प्रवचन में सर बताते हैं" },
   watch: { en: "Watch Sir explain", te: "సర్ వివరణ చూడండి", te_latn: "Sir vivarana chudandi", ta: "சார் விளக்கத்தைப் பாருங்கள்", kn: "ಸರ್ ವಿವರಣೆ ನೋಡಿ", hi: "सर की व्याख्या देखें" },
   startsAt: { en: "starts at", te: "ప్రారంభం", te_latn: "prarambham", ta: "தொடக்கம்", kn: "ಆರಂಭ", hi: "शुरू" },
+  speakerSir: { en: "Guruji Dr. HariKrishna", te: "గురూజీ డా. హరికృష్ణ", te_latn: "Guruji Dr. HariKrishna", ta: "குருஜி டாக்டர் ஹரிகிருஷ்ணா", kn: "ಗುರೂಜಿ ಡಾ. ಹರಿಕೃಷ್ಣ", hi: "गुरुजी डॉ. हरिकृष्ण" },
   alsoIn: { en: "Also in Guruji’s talks:", te: "గురూజీ ఇంకో ప్రసంగంలో కూడా:", te_latn: "Guruji inko prasangam lo kuda:", ta: "குருஜியின் மற்றொரு உரையிலும்:", kn: "ಗುರೂಜಿಯವರ ಇನ್ನೊಂದು ಪ್ರವಚನದಲ್ಲೂ:", hi: "गुरुजी के एक और प्रवचन में भी:" },
   fullTalk: { en: "Watch the full talk on YouTube ↗", te: "పూర్తి ప్రసంగం యూట్యూబ్‌లో చూడండి ↗", te_latn: "Purti prasangam YouTube lo chudandi ↗", ta: "முழு உரையை யூடியூபில் பாருங்கள் ↗", kn: "ಪೂರ್ಣ ಪ್ರವಚನ ಯೂಟ್ಯೂಬ್‌ನಲ್ಲಿ ನೋಡಿ ↗", hi: "पूरा प्रवचन यूट्यूब पर देखें ↗" },
   subscribe: { en: "Subscribe to Sir's channel", te: "సర్ ఛానల్‌ను సబ్‌స్క్రైబ్ చేయండి", te_latn: "Sir channel nu subscribe cheyandi", ta: "சார் சேனலை சப்ஸ்கிரைப் செய்யுங்கள்", kn: "ಸರ್ ಚಾನೆಲ್ ಸಬ್‌ಸ್ಕ್ರೈಬ್ ಮಾಡಿ", hi: "सर का चैनल सब्सक्राइब करें" },
@@ -140,7 +141,7 @@ export const UI = {
   noMic: { en: "Voice isn't available here. Please type your question, or use the 🎤 on your keyboard.", te: "ఇక్కడ వాయిస్ అందుబాటులో లేదు. మీ ప్రశ్న టైప్ చేయండి, లేదా కీబోర్డ్‌లోని 🎤 వాడండి.", te_latn: "Ikkada voice andubatulo ledu. Mee prashna type cheyandi, leda keyboard loni 🎤 vadandi.", ta: "இங்கே குரல் வசதி இல்லை. கேள்வியைத் தட்டச்சு செய்யுங்கள், அல்லது விசைப்பலகையின் 🎤 பயன்படுத்துங்கள்.", kn: "ಇಲ್ಲಿ ಧ್ವನಿ ಸೌಲಭ್ಯ ಇಲ್ಲ. ಪ್ರಶ್ನೆಯನ್ನು ಟೈಪ್ ಮಾಡಿ, ಅಥವಾ ಕೀಬೋರ್ಡ್‌ನ 🎤 ಬಳಸಿ.", hi: "यहाँ बोलकर पूछने की सुविधा नहीं है। अपना प्रश्न लिखें, या कीबोर्ड का 🎤 इस्तेमाल करें।" },
   micDenied: { en: "The microphone is blocked. Allow it next to the web address, or type your question.", te: "మైక్రోఫోన్ బ్లాక్ అయింది. వెబ్ అడ్రస్ పక్కన అనుమతించండి, లేదా టైప్ చేయండి.", te_latn: "Microphone block ayindi. Web address pakkana anumatinchandi, leda type cheyandi.", ta: "மைக்ரோஃபோன் தடுக்கப்பட்டது. முகவரிப் பட்டையில் அனுமதிக்கவும், அல்லது தட்டச்சு செய்யுங்கள்.", kn: "ಮೈಕ್ರೊಫೋನ್ ಬ್ಲಾಕ್ ಆಗಿದೆ. ವೆಬ್ ವಿಳಾಸದ ಪಕ್ಕ ಅನುಮತಿಸಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.", hi: "माइक्रोफ़ोन ब्लॉक है। वेब पते के पास अनुमति दें, या लिखें।" },
   heardNothing: { en: "I didn't hear any words. Tap the leaf and try again, or type.", te: "మీ మాటలు వినిపించలేదు. ఆకును నొక్కి మళ్ళీ ప్రయత్నించండి, లేదా టైప్ చేయండి.", te_latn: "Mee matalu vinipinchaledu. Akunu nokki malli prayatninchandi, leda type cheyandi.", ta: "உங்கள் பேச்சு கேட்கவில்லை. இலையைத் தொட்டு மீண்டும் முயற்சிக்கவும், அல்லது தட்டச்சு செய்யுங்கள்.", kn: "ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸಲಿಲ್ಲ. ಎಲೆ ಒತ್ತಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.", hi: "आपकी आवाज़ सुनाई नहीं दी। पत्ता दबाकर फिर कोशिश करें, या लिखें।" },
-  footer: { en: "Dhyana Mitra answers only from Sir's talks. For anything urgent about your health, see a doctor first.", te: "ధ్యాన మిత్ర సర్ ప్రసంగాల నుంచే సమాధానం ఇస్తుంది. ఆరోగ్యం గురించి అత్యవసరమైతే ముందుగా డాక్టర్‌ను కలవండి.", te_latn: "Dhyana Mitra Sir prasangala nunche samadhanam istundi. Arogyam gurinchi atyavasaramaite munduga doctor nu kalavandi.", ta: "தியான மித்ரா சார் உரைகளிலிருந்தே பதிலளிக்கும். உடல்நலம் பற்றி அவசரம் என்றால் முதலில் மருத்துவரைப் பாருங்கள்.", kn: "ಧ್ಯಾನ ಮಿತ್ರ ಸರ್ ಪ್ರವಚನಗಳಿಂದಲೇ ಉತ್ತರಿಸುತ್ತದೆ. ಆರೋಗ್ಯದ ತುರ್ತು ಇದ್ದರೆ ಮೊದಲು ವೈದ್ಯರನ್ನು ಕಾಣಿರಿ.", hi: "ध्यान मित्र केवल सर के प्रवचनों से उत्तर देता है। स्वास्थ्य की कोई आपात स्थिति हो तो पहले डॉक्टर से मिलें।" },
+  footer: { en: "Dhyana Mitra answers only from the talks of Sir and Master Sreedhar. For anything urgent about your health, see a doctor first.", te: "ధ్యాన మిత్ర సర్, మాస్టర్ శ్రీధర్ ప్రసంగాల నుంచే సమాధానం ఇస్తుంది. ఆరోగ్యం గురించి అత్యవసరమైతే ముందుగా డాక్టర్‌ను కలవండి.", te_latn: "Dhyana Mitra Sir, Master Sreedhar prasangala nunche samadhanam istundi. Arogyam gurinchi atyavasaramaite munduga doctor nu kalavandi.", ta: "தியான மித்ரா சார், மாஸ்டர் ஸ்ரீதர் உரைகளிலிருந்தே பதிலளிக்கும். உடல்நலம் பற்றி அவசரம் என்றால் முதலில் மருத்துவரைப் பாருங்கள்.", kn: "ಧ್ಯಾನ ಮಿತ್ರ ಸರ್, ಮಾಸ್ಟರ್ ಶ್ರೀಧರ್ ಪ್ರವಚನಗಳಿಂದಲೇ ಉತ್ತರಿಸುತ್ತದೆ. ಆರೋಗ್ಯದ ತುರ್ತು ಇದ್ದರೆ ಮೊದಲು ವೈದ್ಯರನ್ನು ಕಾಣಿರಿ.", hi: "ध्यान मित्र केवल सर और मास्टर श्रीधर के प्रवचनों से उत्तर देता है। स्वास्थ्य की कोई आपात स्थिति हो तो पहले डॉक्टर से मिलें।" },
   loading: { en: "Opening the teaching…", te: "బోధనను తెరుస్తున్నాను…", te_latn: "Bodhananu terustunnanu…", ta: "போதனையைத் திறக்கிறேன்…", kn: "ಬೋಧನೆ ತೆರೆಯುತ್ತಿದ್ದೇನೆ…", hi: "शिक्षा खोल रहा हूँ…" },
   gone: { en: "This link has expired or does not exist.", te: "ఈ లింక్ గడువు ముగిసింది, లేదా లింక్ సరైనది కాదు.", te_latn: "Ee link gaduvu mugisindi, leda link sarainadi kadu.", ta: "இந்த இணைப்பு இப்போது செயல்படவில்லை.", kn: "ಈ ಲಿಂಕ್‌ನ ಅವಧಿ ಮುಗಿದಿದೆ, ಅಥವಾ ಲಿಂಕ್ ಸರಿಯಿಲ್ಲ.", hi: "इस लिंक की अवधि समाप्त हो गई है, या यह लिंक सही नहीं है।" },
   samples: {
@@ -152,6 +153,36 @@ export const UI = {
     hi: ["ध्यान में नींद क्यों आती है?", "डर कब जाता है?", "क्या ध्यान में पसीना आना सामान्य है?"],
   },
 };
+
+/**
+ * Master Sreedhar, the second teacher (mind, emotions, anxiety). His name, once per language, and the labels that name
+ * the speaker when the clip is his. Guruji's name never appears on his clips. (Same names: backend config/mitra.php.)
+ */
+export const SREEDHAR = { en: "Master Sreedhar", te: "మాస్టర్ శ్రీధర్", te_latn: "Master Sreedhar", ta: "மாஸ்டர் ஸ்ரீதர்", kn: "ಮಾಸ್ಟರ್ ಶ್ರೀಧರ್", hi: "मास्टर श्रीधर" };
+const BY_SREEDHAR = {
+  sirExplains: { en: "In his talk, {t} explains", te: "తన ప్రసంగంలో {t} చెప్పినది", te_latn: "Tana prasanganlo {t} cheppinadi", ta: "தன் உரையில் {t} விளக்குவது", kn: "ತಮ್ಮ ಪ್ರವಚನದಲ್ಲಿ {t} ವಿವರಿಸಿದ್ದು", hi: "अपने प्रवचन में {t} बताते हैं" },
+  watch: { en: "Watch {t} explain", te: "{t} వివరణ చూడండి", te_latn: "{t} vivarana chudandi", ta: "{t} விளக்கத்தைப் பாருங்கள்", kn: "{t} ಅವರ ವಿವರಣೆ ನೋಡಿ", hi: "{t} की व्याख्या देखें" },
+  spokenIn: { en: "{t} speaks in", te: "{t} మాట్లాడే భాష", te_latn: "{t} matlade bhasha", ta: "{t} பேசும் மொழி", kn: "{t} ಮಾತನಾಡುವ ಭಾಷೆ", hi: "{t} की भाषा" },
+  captions: { en: "What {t} says (translated)", te: "{t} మాటలు (అనువాదం)", te_latn: "{t} matalu (anuvadam)", ta: "{t} சொல்வது (மொழிபெயர்ப்பு)", kn: "{t} ಮಾತುಗಳು (ಅನುವಾದ)", hi: "{t} के शब्द (अनुवाद)" },
+  pressPlay: { en: "Press ▶ on the video to play the clip.", te: "క్లిప్ చూడటానికి వీడియోపై ▶ నొక్కండి.", te_latn: "Clip chudataniki video pai ▶ nokkandi.", ta: "கிளிப்பைப் பார்க்க வீடியோவில் ▶ அழுத்துங்கள்.", kn: "ಕ್ಲಿಪ್ ನೋಡಲು ವೀಡಿಯೊದಲ್ಲಿ ▶ ಒತ್ತಿ.", hi: "क्लिप देखने के लिए वीडियो पर ▶ दबाएँ।" },
+  speakerSir: { en: "Guruji Dr. HariKrishna", te: "గురూజీ డా. హరికృష్ణ", te_latn: "Guruji Dr. HariKrishna", ta: "குருஜி டாக்டர் ஹரிகிருஷ்ணா", kn: "ಗುರೂಜಿ ಡಾ. ಹರಿಕೃಷ್ಣ", hi: "गुरुजी डॉ. हरिकृष्ण" },
+  alsoIn: { en: "Also, {t} says:", te: "{t} ప్రసంగంలో కూడా:", te_latn: "{t} prasangam lo kuda:", ta: "{t} உரையிலும்:", kn: "{t} ಅವರ ಪ್ರವಚನದಲ್ಲೂ:", hi: "{t} के प्रवचन में भी:" },
+  partialNote: { en: "{t} speaks about this in general, not about your exact case.", te: "{t} దీని గురించి సాధారణంగా చెప్పారు, మీ సందర్భం గురించి ప్రత్యేకంగా కాదు.", te_latn: "{t} deeni gurinchi saadharanamga cheppaaru, mee sandarbham gurinchi pratyekamga kaadu.", ta: "{t} இதைப் பற்றி பொதுவாகச் சொல்கிறார், உங்கள் குறிப்பிட்ட நிலை பற்றி அல்ல.", kn: "{t} ಇದರ ಬಗ್ಗೆ ಸಾಮಾನ್ಯವಾಗಿ ಹೇಳುತ್ತಾರೆ, ನಿಮ್ಮ ನಿರ್ದಿಷ್ಟ ಸಂದರ್ಭದ ಬಗ್ಗೆ ಅಲ್ಲ.", hi: "{t} इसके बारे में सामान्य रूप से बताते हैं, आपकी खास स्थिति के बारे में नहीं।" },
+  storyLabel: { en: "{t} answers", te: "{t} సమాధానం", te_latn: "{t} samadhanam", ta: "{t} பதில்", kn: "{t} ಉತ್ತರ", hi: "{t} का उत्तर" },
+  storyCredit: { en: "— {t}, in his talk", te: "— {t}, ప్రసంగంలో", te_latn: "— {t}, prasangamlo", ta: "— {t}, உரையில்", kn: "— {t}, ಪ್ರವಚನದಲ್ಲಿ", hi: "— {t}, प्रवचन में" },
+  storyPlays: { en: "Plays on the Golden Age YouTube channel", te: "గోల్డెన్ ఏజ్ యూట్యూబ్ ఛానల్‌లో ప్లే అవుతుంది", te_latn: "Golden Age YouTube channel lo play avutundi", ta: "கோல்டன் ஏஜ் யூடியூப் சேனலில் ஓடும்", kn: "ಗೋಲ್ಡನ್ ಏಜ್ ಯೂಟ್ಯೂಬ್ ಚಾನಲ್‌ನಲ್ಲಿ ಪ್ಲೇ ಆಗುತ್ತದೆ", hi: "गोल्डन एज यूट्यूब चैनल पर चलेगा" },
+  storyScan: { en: "Scan to watch {t}", te: "స్కాన్ చేసి {t} వీడియో చూడండి", te_latn: "Scan chesi {t} video chudandi", ta: "ஸ்கேன் செய்து {t} வீடியோவைப் பாருங்கள்", kn: "ಸ್ಕ್ಯಾನ್ ಮಾಡಿ {t} ವೀಡಿಯೊ ನೋಡಿ", hi: "स्कैन करके {t} का वीडियो देखें" },
+  waHear: { en: "Hear it in {t}’s own words", te: "{t} మాటల్లోనే వినండి", te_latn: "{t} matallone vinandi", ta: "{t} சொந்த வார்த்தைகளில் கேளுங்கள்", kn: "{t} ಅವರ ಮಾತಲ್ಲೇ ಕೇಳಿ", hi: "{t} के अपने शब्दों में सुनें" },
+};
+
+/** A label about the clip, naming whoever speaks in it ("sir" or "sreedhar"). */
+export function TBy(key, lang, speaker) {
+  const o = speaker === "sreedhar" ? BY_SREEDHAR[key] : null;
+  return o ? (o[lang] ?? o.en).replace("{t}", SREEDHAR[lang] ?? SREEDHAR.en) : T(key, lang);
+}
+
+/** The speaker's name shown on every clip. */
+export const speakerName = (lang, speaker) => (speaker === "sreedhar" ? (SREEDHAR[lang] ?? SREEDHAR.en) : T("speakerSir", lang));
 
 /** One string in the UI language, falling back to English letters for te_latn, then English. */
 export function T(key, lang) {

@@ -2,6 +2,7 @@
 
 namespace App\Services\Mitra;
 
+use App\Models\Mitra\MitraAnswer;
 use App\Models\Mitra\MitraChunk;
 use App\Models\Mitra\MitraVideo;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,7 @@ class Ingest
         $log ??= fn (string $m) => null;
         $overrides = is_file("{$path}/videos.json") ? (json_decode((string) file_get_contents("{$path}/videos.json"), true) ?: []) : [];
         self::$formats = is_file("{$path}/formats.json") ? (json_decode((string) file_get_contents("{$path}/formats.json"), true) ?: []) : [];
+        self::$speakers = is_file("{$path}/speakers.json") ? (json_decode((string) file_get_contents("{$path}/speakers.json"), true) ?: []) : [];
         $stats = ['videos' => 0, 'chunks' => 0, 'qa' => 0, 'skipped' => []];
 
         foreach (glob("{$path}/transcripts/*.json") ?: [] as $file) {
@@ -60,11 +62,49 @@ class Ingest
             $stats['qa'] = self::qa("{$path}/qa.csv", $overrides, $log);
         }
 
+        self::dropWrongSpeakers();
+
         // Marks when the library last changed, so earlier "not in the talks" answers are asked again (see Mitra::ask).
         MitraVideo::query()->update(['updated_at' => now()]);
         Terms::sync(); // the word index for the new passages
 
         return $stats;
+    }
+
+    /**
+     * Stored answers whose clip turns out to be a guest or a member: hidden, so the next person asking gets a fresh
+     * answer. One the team approved keeps its text and only loses the wrong second clip.
+     */
+    private static function dropWrongSpeakers(): void
+    {
+        $other = fn (?string $code, int $t): bool => $code !== null && MitraChunk::where('code', $code)->where('speaker', 'other')
+            ->where('start_s', '<=', $t)->where('end_s', '>', $t)->exists();
+        MitraAnswer::where('found', true)->where('status', '!=', 'hidden')->whereNotNull('clip_video')->chunkById(200, function ($answers) use ($other) {
+            foreach ($answers as $a) {
+                $clip = $other($a->clip_video, (int) $a->clip_start);
+                $also = ! empty($a->also['video']) && $other($a->also['video'], (int) $a->also['start']);
+                if ($clip || ($also && $a->status !== 'approved')) {
+                    $a->update(['status' => 'hidden', 'check_note' => 'Hidden: the clip was a guest or a member, not a teacher.']);
+                } elseif ($also) {
+                    $a->update(['also' => null]);
+                }
+            }
+        });
+    }
+
+    /** @var array<string, list<array{0: int, 1: int, 2: string}>> video id => [from, to, speaker] where someone other than the main speaker talks */
+    private static array $speakers = [];
+
+    /** Who is speaking at this second: sir | sreedhar | other. */
+    private static function speakerAt(MitraVideo $video, float $t): string
+    {
+        foreach (self::$speakers[$video->code] ?? [] as [$from, $to, $who]) {
+            if ($t >= $from && $t < $to) {
+                return $who;
+            }
+        }
+
+        return $video->mainSpeaker();
     }
 
     /** @var array<string, string> video id => video | stream | short (database/mitra/formats.json) */
@@ -102,7 +142,8 @@ class Ingest
         $rows = [];
         $buf = [];
         $bufStart = null;
-        $flush = function (?float $nextStart) use (&$rows, &$buf, &$bufStart, $video) {
+        $who = null;
+        $flush = function (?float $nextStart) use (&$rows, &$buf, &$bufStart, &$who, $video) {
             if ($buf === []) {
                 return;
             }
@@ -111,7 +152,7 @@ class Ingest
             if ($text !== '') {
                 $rows[] = [
                     'video_id' => $video->id, 'code' => $video->code, 'source' => 'transcript',
-                    'start_s' => (int) floor($bufStart), 'end_s' => max($end, (int) floor($bufStart) + 1), 'lang' => $video->language,
+                    'start_s' => (int) floor($bufStart), 'end_s' => max($end, (int) floor($bufStart) + 1), 'lang' => $video->language, 'speaker' => $who,
                     'text' => $text, 'text_en' => null, 'question' => null, 'answer' => null,
                     'search_text' => MitraChunk::searchable($text),
                 ];
@@ -121,6 +162,12 @@ class Ingest
         };
         foreach ($segments as $i => $s) {
             $start = (float) $s['start'];
+            // A passage never mixes a teacher with a guest or a member's own long talk.
+            $now = self::speakerAt($video, $start);
+            if ($buf !== [] && $now !== $who) {
+                $flush($start);
+            }
+            $who = $now;
             if ($bufStart === null) {
                 $bufStart = $start;
             }
@@ -197,6 +244,7 @@ class Ingest
                 }
                 $inserts[] = [
                     'video_id' => $video->id, 'code' => $code, 'source' => 'qa', 'start_s' => (int) $start, 'end_s' => (int) $end, 'lang' => 'en',
+                    'speaker' => self::speakerAt($video, (float) ($r['at'] ?? $start)),
                     'text' => $r['a'] !== '' ? $r['a'] : $r['q'], 'text_en' => $r['a'] !== '' ? $r['a'] : null, 'question' => $r['q'] !== '' ? $r['q'] : null, 'answer' => $r['a'] !== '' ? $r['a'] : null,
                     'search_text' => MitraChunk::searchable($r['q'], $r['a']),
                 ];

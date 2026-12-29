@@ -38,21 +38,21 @@
   },
   "d9r8Ou7J3Ks": {
     "type": "teaching",
-    "speaker": "other",
-    "included": false,
-    "notes": "Master Sreedhar, not Sir (What is Anxiety?). Switch on in Admin → Talks to answer from it."
+    "speaker": "sreedhar",
+    "included": true,
+    "notes": "Master Sreedhar."
   },
   "Jn1FtqdlVHQ": {
     "type": "teaching",
-    "speaker": "other",
-    "included": false,
-    "notes": "Master Sreedhar, not Sir (4 Ways To Eliminate Anxiety)."
+    "speaker": "sreedhar",
+    "included": true,
+    "notes": "Master Sreedhar (Mind Over Matters series)."
   },
   "vwocvwZWDWw": {
     "type": "practice",
-    "speaker": "other",
-    "included": false,
-    "notes": "Master Sreedhar's inner child healing session."
+    "speaker": "sreedhar",
+    "included": true,
+    "notes": "Master Sreedhar (Mind Over Matters series)."
   },
   "x0OBtuGL_DI": {
     "type": "experience",
@@ -68,9 +68,9 @@
   },
   "Dhnh8jxNmqw": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Sir's own spiritual journey, told by him."
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "q40uBRkR_Vo": {
     "type": "experience",
@@ -121,8 +121,9 @@
   },
   "_7xG_Y0RBUo": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
   },
   "Nljcb42_V1I": {
     "type": "teaching",
@@ -153,13 +154,15 @@
   },
   "NArMs_dc5E8": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "zLe1u2uQdmw": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "0PLuVVuNAYM": {
     "type": "teaching",
@@ -169,8 +172,9 @@
   },
   "6Hdorw0EZSs": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "ol_QJlocSNg": {
     "type": "teaching",
@@ -180,28 +184,33 @@
   },
   "EG9CmHikjfk": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "TrwOe00TwVY": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "Ss7RX1ha17I": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "SbGYEnniCRw": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "kVADR1-QSbM": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "qZh7KKBUUag": {
     "type": "teaching",
@@ -210,23 +219,27 @@
   },
   "RYKHHDvWuvI": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "KjtaYsi7eTg": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "S7TsyPO9P-M": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "c-hl0dGcjcg": {
     "type": "teaching",
-    "speaker": "sir",
-    "included": true
+    "speaker": "mixed",
+    "included": true,
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "3xNoLt5BDOw": {
     "type": "other",
@@ -238,7 +251,7 @@
     "type": "teaching",
     "speaker": "mixed",
     "included": true,
-    "notes": "Gemini review: Dr. HariKrishna delivers an extensive teaching session discussing sankalpa, Ho'oponopono, and witnessing consciousness, followed by Q&A with devotees. Others speaking: devotees."
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "-pFk3WUCryQ": {
     "type": "experience",
@@ -286,7 +299,7 @@
     "type": "teaching",
     "speaker": "mixed",
     "included": true,
-    "notes": "Gemini review: Dr. HariKrishna explains various stages and symptoms of meditation experiences, kundalini, and decalcification, while interacting with devotees. Others speaking: Devotees (Anantha, Mohan Rao, etc.)."
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "73Ot2OL-raE": {
     "type": "experience",
@@ -358,7 +371,7 @@
     "type": "practice",
     "speaker": "mixed",
     "included": true,
-    "notes": "Gemini review: Guided meditation for world peace followed by a Q&A and spiritual experiences discussion session. Others speaking: Buchi Babu, Shilpa, Adilakshmi."
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "RJRvduBa2hE": {
     "type": "practice",
@@ -394,7 +407,7 @@
     "type": "teaching",
     "speaker": "mixed",
     "included": true,
-    "notes": "Gemini review: Snehalatha shares her mystical experiences, followed by Dr. Hari Krishna giving extensive spiritual teaching and explanations on kundalini, brainwaves, and healing. Others speaking: Snehalatha."
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "Y_3UVZB9nd4": {
     "type": "experience",
@@ -412,7 +425,7 @@
     "type": "teaching",
     "speaker": "mixed",
     "included": true,
-    "notes": "Gemini review: Dr. HariKrishna answers questions on Sufi dance, self-healing, subconscious programming, and spiritual ego, followed by an event announcement. Others speaking: Anasuya, Sushma, Venkatesh."
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "_cC3JiFCBhQ": {
     "type": "practice",
@@ -530,9 +543,9 @@
   },
   "-Qyq1U76P-0": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Guruji on why meditation heals some fast and others slowly (checked: Guruji speaks)."
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "9P5legOuaP0": {
     "type": "teaching",
@@ -548,57 +561,57 @@
   },
   "nxLrXg2yAMM": {
     "type": "practice",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Yoga Nidra part 2, led by Guruji (checked)."
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "rS3-pm32i7Y": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Introduction to Yoga Nidra by Guruji (checked)."
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "kz7wbCGnI00": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Live session: Guruji answers members (checked: Guruji speaks most)."
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
   },
   "PPfwct_dsxg": {
     "type": "teaching",
-    "speaker": "other",
-    "included": false,
-    "notes": "Sreedhar Saraswathi (Master Sreedhar), not Guruji."
+    "speaker": "sreedhar",
+    "included": true,
+    "notes": "Master Sreedhar."
   },
   "YZTiVt7G7AM": {
     "type": "teaching",
-    "speaker": "other",
-    "included": false,
-    "notes": "Ho'oponopono session by Sreedhar Saraswathi, not Guruji."
+    "speaker": "sreedhar",
+    "included": true,
+    "notes": "Master Sreedhar."
   },
   "4SjbD7A6jU8": {
     "type": "teaching",
-    "speaker": "other",
-    "included": false,
-    "notes": "Master Sreedhar (EFT)."
+    "speaker": "sreedhar",
+    "included": true,
+    "notes": "Master Sreedhar."
   },
   "4M1V1aF5_r0": {
     "type": "practice",
-    "speaker": "other",
-    "included": false,
-    "notes": "Master Sreedhar (grounding meditation)."
+    "speaker": "sreedhar",
+    "included": true,
+    "notes": "Master Sreedhar."
   },
   "NE08UrqwxbY": {
     "type": "practice",
-    "speaker": "other",
-    "included": false,
-    "notes": "Master Sreedhar (five senses meditation)."
+    "speaker": "sreedhar",
+    "included": true,
+    "notes": "Master Sreedhar."
   },
   "htrVwVvTOvs": {
     "type": "practice",
-    "speaker": "other",
-    "included": false,
-    "notes": "Master Sreedhar (inner child meditation)."
+    "speaker": "sreedhar",
+    "included": true,
+    "notes": "Master Sreedhar."
   },
   "QxIrq-lG0IA": {
     "type": "teaching",
@@ -831,16 +844,16 @@
   },
   "BkTbb-X715Y": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Live session renamed on YouTube; Guruji speaks (checked).",
+    "notes": "Guruji, with others: only the parts where he speaks are searched.",
     "title": "What you think you become by DR Hari krishna I Golden Spiritual Movement I. Knowledge of true spirit"
   },
   "PPFw01NciD4": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Live session renamed on YouTube; Guruji speaks (checked).",
+    "notes": "Guruji, with others: only the parts where he speaks are searched.",
     "title": "Knowledge of the True Spirit By Spiritual Guru Dr Hari Krishna "
   },
   "UHx_GrrOguA": {
@@ -852,37 +865,37 @@
   },
   "VM-rbmMV9OM": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Live session renamed on YouTube; Guruji speaks (checked).",
+    "notes": "Guruji, with others: only the parts where he speaks are searched.",
     "title": "The Universal Code That Removes All Fear: Let It Go 🌌💫"
   },
   "hEX_ihOqbxc": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Live session renamed on YouTube; Guruji speaks (checked).",
+    "notes": "Guruji, with others: only the parts where he speaks are searched.",
     "title": "🌟 బిందువు - పూర్ణత్వం: Centering Guided Meditation | Dr. Harikrishna 🌿"
   },
   "vcpu_TflHK4": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Live session renamed on YouTube; Guruji speaks (checked).",
+    "notes": "Guruji, with others: only the parts where he speaks are searched.",
     "title": "🕉️ ⚡ ధ్యానంలో తల భాగంలో వేడి, చల్లటి గాలి ఎందుకు వస్తుంది? 🧘‍♂️ | Dr. Hari Krishna ✨"
   },
   "w2aDf0a2Be0": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Live session renamed on YouTube; Guruji speaks (checked).",
+    "notes": "Guruji, with others: only the parts where he speaks are searched.",
     "title": "మీ ఆరాని శాస్త్రీయంగా ఎలా తెలుసుకోవాలి? 🌿Science of Aura & Bio-Energy | Dr. Hari Krishna 🌿"
   },
   "x68H2Ynxspw": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Live session renamed on YouTube; Guruji speaks (checked).",
+    "notes": "Guruji, with others: only the parts where he speaks are searched.",
     "title": "🕉️ సిద్ధ మహాయోగం & కుండలినీ జాగరణ | Dr. Hari Krishna ✨"
   },
   "yezumiq6Nvg": {
@@ -894,9 +907,1026 @@
   },
   "z1YG3C12bjw": {
     "type": "teaching",
-    "speaker": "sir",
+    "speaker": "mixed",
     "included": true,
-    "notes": "Live session renamed on YouTube; Guruji speaks (checked).",
+    "notes": "Guruji, with others: only the parts where he speaks are searched.",
     "title": "🌿 కుండలినీ జాగరణ, ఆస్ట్రల్ ట్రావెల్ & ధ్యాన సందేహాలు | Dr. Harikrishna 🙏"
+  },
+  "-rRfkE5YeBE": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "0U-twjsZ1nc": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "0qZYElbtXdM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "1khSrRYQjFk": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "2-lhAEJ7eiE": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "2MdhUHlmiME": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "2dhJ-Xj8B8Q": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "2eP6m6K1wFU": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "3-s3Y6skklM": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "48sElrjPdz8": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "4B8Yg1OZHTY": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "4NiG4Ob8D_g": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "4oz5gImAw2A": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "59lIxva6Rp4": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "5_sbOpRVwUE": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "5a7S7G-Cjh4": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "6A3ccXwykLI": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sreedhar",
+    "notes": "Master Sreedhar (Mind Over Matters series)."
+  },
+  "6Wl-dC-GHdg": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "6hskk0Apr-E": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "6iZtTqHTpug": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "6rZSP62bMlA": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "7IDztpjQexI": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "7OBpz0Kmv3s": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "7Q5K7YTSh9c": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "7oMWJWloTxk": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "9AZSgV0naMc": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "9ZYXMjDffsQ": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "9moLFl63ljc": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "A2JfbAuxFEs": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sreedhar",
+    "notes": "Master Sreedhar (Mind Over Matters series)."
+  },
+  "AGil2DVOsxk": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "AQSk4HbfEX4": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "ATmzqJ46M0o": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "AhW6kxLU-qQ": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "B6o9klYXlQI": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "BGNshv_xHEo": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "BRpPVkALq2Y": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "CVervdy87iM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "CvoM1X7AAvs": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "CztdOVqVgcY": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "D7Y9P-kraB0": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "D7tWuzLKMrw": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "DDWRlB_4Jns": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Ez4LFC92TVk": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "F7hnSs3oQCw": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "F9mAGPFoaFs": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "FjPW6t_PGp4": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "FjeBnFQPn_g": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "GhrBu2qsszg": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "HZ5gC22X6fY": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "Hk5yT3rQ59A": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "ICFnYnS417s": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "IEQeF4oKyFw": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "ITkJGuo_WdM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "IU3RKKR8COQ": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "Ip-cyWxP45s": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "JWiA_ecHak8": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Jc8fAFD2Krg": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Jcq-bjvkqwo": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "JrWFtgXYySA": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Jvc3j1PhRVs": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "K2q1S5HHH_E": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "LKhkRw2AJyo": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "MN6D2kY2OKY": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Motnn5IjPvI": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "NORW0z7uExg": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "O6ARbWh8wUg": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "OKF9-MSC0sE": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "OjXFlc0MzZc": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "PO-mefDLKO0": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "PlgX633PJY8": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "RF2ckVEm85M": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "RTiUJu3EVqM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "RpfQB2PcsBc": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "S_bX9FXo0vk": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "T7XZomkkdRc": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Tb8FCpCPc_E": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "UWqdRv8GsW0": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Ums5ELgWBtI": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "VI1P7LKVDNc": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "VeCfPah2LFg": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Vu6OqaWr5k4": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "WUGZ4fmqIP8": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "WuGuo0lq0mM": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "Wv-wKdUzKus": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "X9xRZ-4MwHs": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Xgtlj8vwKLs": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "XkiSAQaTy_o": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Xu86TEGOcEw": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "YPEydqVjrXo": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Yoa_yHsH2jA": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "Yv15wXoaSmY": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Z5qEpSMId_8": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "Z8hRp6TjlAY": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "Z9z7k8r5vDc": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "ZAMUvE5VODE": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "ZEWWSmML7DM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "ZEqeSHbZ_5M": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "_D5bOu8DLZw": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "_TURsLi2vB0": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "_tYFyRSdLR8": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "aVOPd6w8FLI": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "apWbtgg-a2Q": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "bDk7RsX-9nA": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "bg9O_m8JB5A": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "cO3a49HxSRg": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "cRUaKr-AQaM": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "cbbO1QgcOIc": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "cn_q_pKz79k": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "d3cz1q9pBsA": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "dJ4R6po81es": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "dQm-fZpXYt4": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "dd0OCEhS8no": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "dgOqyjUNj9M": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "dl_ZSe7dVJ0": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "eLOmMf-ZFzQ": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "ee9hzy4UXYg": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "esP-TC7bsl0": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "ewCtCKpuW3c": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "exfIkj2XnYw": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "f0ZfM4Pw73s": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "f2aD8fTUt_w": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "fE9ROAMCTGQ": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "fJr4kQvJJVY": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "fVyMQ_MOeqk": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "gQ2cZxlhCMM": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "gccZ1LWDL8o": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "gd_GYmu43tk": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "gqFLsm-iqig": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "gzROLbMfhS0": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "i7A34FFxA14": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "iaRyVRpSTjM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "jC6-dC1zmi8": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "jEL-9evG6sc": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "jGOYK9CNAJM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "jHJErL2a6f0": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "jNTrJq-NCo4": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "jqZEGWOYsKk": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "l6JgP0AS3P0": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "luE94b7uEjw": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "lvd1og6fj1E": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "mGwqpvel7jM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "mJMqRiaGHP8": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "mk4jFI_EmaI": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "pOTcqIpChng": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "puRABgmo1FQ": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "qV6nXzPDKM0": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "qc0-TaUPTYo": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "qtRygU9Is78": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sreedhar",
+    "notes": "Master Sreedhar (Mind Over Matters series)."
+  },
+  "qvk2fAgywy8": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "r10w9a7STpM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "rIB9YH-ph2g": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "rxoDN2G7Y30": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "s5e7Yq1NLcU": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "s65FC2NgrN4": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "s8vfGgpJSkk": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "tePt6zVlqjM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "u-XIH3MVObM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "uGiXrxdfT18": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "ubevVR2Hl7s": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
+  },
+  "uhsctVHfA1Y": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "vU0h5FR5Jkc": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "vVlAXLC3fGs": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "vYgmtP0kx1M": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "vZLkHIuweVg": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "w0vsPtg7O-g": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "wEzMQyJkPok": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "wUF1N0JdxcY": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "w_8_4fA6Tvs": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "x0K_6gRhPuM": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "sir"
+  },
+  "xUF6Fj_AHbk": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "zEvk7n9Dp_w": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "zWfquOE3CWc": {
+    "type": "teaching",
+    "included": true,
+    "speaker": "mixed",
+    "notes": "Guruji, with others: only the parts where he speaks are searched."
+  },
+  "zXrWQrXCpU8": {
+    "type": "other",
+    "speaker": "other",
+    "included": false,
+    "notes": "Guruji is not the speaker here, or it cannot be confirmed (checked minute by minute, 29 Dec 2026)."
   }
 }

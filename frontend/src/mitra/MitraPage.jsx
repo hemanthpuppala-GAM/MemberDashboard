@@ -9,7 +9,7 @@ import { mitraApi, shareUrl } from "./api";
 import { useRecorder } from "./useRecorder";
 import { makeStoryCard } from "./storyCard";
 import LOGO from "../assets/logo-coin-tight.png";
-import { BCP, LANG_NAME, T, UI, fill, fromApiLang, isIndic } from "./copy";
+import { BCP, LANG_NAME, T, TBy, UI, fill, fromApiLang, isIndic } from "./copy";
 import "./mitra.css";
 
 const KEYS = { lang: "dm_lang", name: "dm_name", swipe: "dm_swipe", from: "dm_from" };
@@ -357,7 +357,7 @@ export default function MitraPage() {
       // The card above the message already shows the question as its bold title, so the message opens with his words,
       // as plain text: WhatsApp draws a "> " quote in dim grey, and his words are the point of the message.
       `🪷 ${one(a.summary)}`,
-      `▶️ *${t("waHear")}*${mins ? ` · ${fill(t("waMin"), { n: mins })}` : ""}\n${link}`,
+      `▶️ *${TBy("waHear", lang, a.clip?.speaker)}*${mins ? ` · ${fill(t("waMin"), { n: mins })}` : ""}\n${link}`,
       `🕉️ ${t("waDaily")}\n${home}`,
       `🌿 *${t("waOrg")}*${name ? `\n${fill(t("waSignoff"), { name })}` : ""}`,
     ].join("\n\n");

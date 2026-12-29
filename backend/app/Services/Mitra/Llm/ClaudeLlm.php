@@ -101,9 +101,10 @@ class ClaudeLlm implements MitraLlm
             $script = 'English (summary_native = the English summary; summary_latin: empty string)';
         }
         $teacher = config('mitra.teacher');
+        $sreedhar = config('mitra.sreedhar.'.$u['lang']) ?? config('mitra.sreedhar.en');
 
         $system = <<<SYS
-        You are Dhyana Mitra, the warm, simple-spoken meditation companion of Golden Age Wisdom. You answer ONLY from the numbered passages below, which are transcripts of talks by {$teacher} ("Sir"). The passages are auto-captions in Telugu or Kannada (phonetic spellings, some English words written in Indian script) or the team's English Q&A notes.
+        You are Dhyana Mitra, the warm, simple-spoken meditation companion of Golden Age Wisdom. You answer ONLY from the numbered passages below, which are transcripts of talks by {$teacher} ("Sir", "Guruji") and, where marked so, by Master Sreedhar, a second teacher of the movement. The passages are auto-captions in Telugu or Kannada (phonetic spellings, some English words written in Indian script) or the team's English Q&A notes.
 
         Rules
         1. Use nothing but the passages. If they do not answer the question, set found=false with reason not_in_talks. Never add your own teaching, facts or advice. Never guess what Sir "would" say.
@@ -119,6 +120,8 @@ class ClaudeLlm implements MitraLlm
         10. summary_en: the same answer in simple English.
         11. also: a passage from a DIFFERENT talk (another title or video than the clip's) where Sir also explains or describes the same thing the question asks about: in other words, from another angle, briefly, or as part of a wider point (e.g. asked about a word, another talk where he says what that word means or where it comes from). Give one whenever such a passage is listed, so the asker can hear him there too. The tight start/end where he does, inside that passage, 20 to 150 seconds. Not a passage that merely mentions the word or shares the general topic. None, or found=false: passage -1 and start=end=0. The answer text may mention what he adds there in one short sentence ("In another talk, Guruji also says…").
 
+        12. Speakers: every passage is marked with who speaks. Credit words only to that person: "Guruji says…" for {$teacher}'s passages, "{$sreedhar} says…" for Master Sreedhar's (write his name exactly so; never call him Guruji or Sir). Guruji comes first: when a passage of his really answers the question, take the clip from him, even if Master Sreedhar's is fuller or in the asker's language; use Master Sreedhar's as the clip only when no passage of Guruji's answers it. "also" may be either teacher ("In another talk, {$sreedhar} says…"). The rules above that say "Sir" or "Guruji" apply to Master Sreedhar when the clip is his. Members' questions can be heard inside a passage: never report a member's words as a teacher's.
+
         Reply language: {$script}.
         SYS;
 
@@ -128,7 +131,7 @@ class ClaudeLlm implements MitraLlm
             array_splice($lines, 2, 0, ["A reviewer found that an earlier answer missed Sir's main point. The reviewer's note (check it against the passages; use only what they say): {$u['hint']}"]);
         }
         foreach ($passages as $i => $p) {
-            $lines[] = sprintf('[%d] "%s" · spoken in %s · %s–%s%s', $i, $p['title'], Language::name($p['lang']), self::hms($p['start']), self::hms($p['end']), ($p['kind'] ?? '') === 'qa' ? ' · the team\'s English notes on this part of the talk' : ' · auto-captions');
+            $lines[] = sprintf('[%d] "%s" · speaker: %s · spoken in %s · %s–%s%s', $i, $p['title'], self::speaker($p), Language::name($p['lang']), self::hms($p['start']), self::hms($p['end']), ($p['kind'] ?? '') === 'qa' ? ' · the team\'s English notes on this part of the talk' : ' · auto-captions');
             $lines[] = $p['text'];
             $lines[] = '';
         }
@@ -197,19 +200,19 @@ class ClaudeLlm implements MitraLlm
             'additionalProperties' => false,
         ];
         $system = <<<'SYS'
-        You check answers written by Dhyana Mitra, which must answer a meditation question ONLY from the given passages of Dr. HariKrishna's ("Sir's") talks (transcripts in Telugu, Kannada or English, or the team's English notes).
+        You check answers written by Dhyana Mitra, which must answer a meditation question ONLY from the given passages of talks by Dr. HariKrishna ("Sir", "Guruji") and Master Sreedhar, each marked with its speaker (transcripts in Telugu, Kannada or English, or the team's English notes).
 
         Read the question, the passages and the answer. Verdict:
         - good: every statement in the answer is supported by the passages, and it gives the main point Sir makes in the passages about THIS question.
         - partial: supported by the passages, but it misses or buries the main point Sir makes there, or answers only part of the question.
-        - wrong: it says something the passages do not support or contradicts them, puts words in Sir's mouth, or answers a different question.
+        - wrong: it says something the passages do not support or contradicts them, puts words in Sir's mouth, credits one teacher with the other's words, or answers a different question.
         Judge only against these passages. Small wording differences and summarising are fine.
 
         main_point: when the verdict is not good, what Sir's passages actually say in answer to the question, in 1-2 plain English sentences (empty if the passages do not answer it). why: a few words.
         SYS;
         $lines = ["Question: {$u['question']}".(($u['question_en'] ?? '') !== '' ? " (in English: {$u['question_en']})" : ''), '', 'Passages:'];
         foreach ($passages as $i => $p) {
-            $lines[] = sprintf('[%d] "%s" %s–%s', $i, $p['title'], self::hms($p['start']), self::hms($p['end']));
+            $lines[] = sprintf('[%d] "%s" · speaker: %s · %s–%s', $i, $p['title'], self::speaker($p), self::hms($p['start']), self::hms($p['end']));
             $lines[] = $p['text'];
             $lines[] = '';
         }
@@ -287,6 +290,11 @@ class ClaudeLlm implements MitraLlm
             'data' => $json,
             'usage' => ['model' => $model, 'in' => (int) ($message->usage->inputTokens ?? 0), 'out' => (int) ($message->usage->outputTokens ?? 0)],
         ];
+    }
+
+    private static function speaker(array $p): string
+    {
+        return ($p['speaker'] ?? 'sir') === 'sreedhar' ? 'Master Sreedhar' : 'Guruji ('.config('mitra.teacher').')';
     }
 
     private static function hms(int $s): string

@@ -191,7 +191,7 @@ class Mitra
             return $base + ['found' => false, 'reason' => 'not_in_talks', 'category' => $u['intent'] === 'health' ? 'health' : null, 'flags' => ['health' => $u['intent'] === 'health', 'personal' => $u['intent'] === 'personal', 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut];
         }
 
-        $forModel = array_map(fn ($p) => ['start' => $p['start'], 'end' => $p['end'], 'text' => $p['text'], 'title' => $p['chunk']->video->title, 'lang' => $p['chunk']->video->language, 'kind' => $p['chunk']->source, 'code' => $p['chunk']->code], $passages);
+        $forModel = array_map(fn ($p) => ['start' => $p['start'], 'end' => $p['end'], 'text' => $p['text'], 'title' => $p['chunk']->video->title, 'lang' => $p['chunk']->video->language, 'kind' => $p['chunk']->source, 'code' => $p['chunk']->code, 'speaker' => $p['chunk']->speaker], $passages);
         $a = self::timed('answer', fn () => $llm->answer($u + ['hint' => $hint], $forModel));
         $calls++;
         $usageIn += $a['usage']['in'];
@@ -225,12 +225,12 @@ class Mitra
             $start = max($p['start'], min($a['clip']['start'], $p['end'] - 20));
             $end = min($p['end'] + 15, max($a['clip']['end'], $start + 20));
             $end = min($end, $start + 180);
-            $row += ['clip_video' => $p['chunk']->code, 'clip_start' => $start, 'clip_end' => $end, 'clip_title' => $p['chunk']->video->title, 'clip_lang' => $p['chunk']->video->language];
+            $row += ['clip_video' => $p['chunk']->code, 'clip_start' => $start, 'clip_end' => $end, 'clip_title' => $p['chunk']->video->title, 'clip_lang' => $p['chunk']->video->language, 'clip_speaker' => $p['chunk']->speaker];
             // "Also in Guruji's talks": a second passage, only from another video, kept inside its passage.
             $q = ($a['also'] ?? null) ? ($passages[$a['also']['passage']] ?? null) : null;
             if ($q && $q['chunk']->code !== $p['chunk']->code) {
                 $aStart = max($q['start'], min($a['also']['start'], $q['end'] - 20));
-                $row['also'] = ['video' => $q['chunk']->code, 'start' => (int) $aStart, 'title' => $q['chunk']->video->title, 'lang' => $q['chunk']->video->language];
+                $row['also'] = ['video' => $q['chunk']->code, 'start' => (int) $aStart, 'title' => $q['chunk']->video->title, 'lang' => $q['chunk']->video->language, 'speaker' => $q['chunk']->speaker];
             }
         }
         if ($a['found'] && ! $a['summary_native']) {
@@ -374,7 +374,7 @@ class Mitra
                 return null; // nothing close in meaning: no clip rather than a wrong one
             }
             $words = preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-            $passages = Retriever::search($words, 6, $text, $vector);
+            $passages = array_values(array_filter(Retriever::search($words, 10, $text, $vector), fn ($p) => $p['chunk']->speaker === 'sir'));
             $pick = ClipPicker::pick($text, $passages);
         } catch (\Throwable $e) {
             report($e);
@@ -457,6 +457,7 @@ class Mitra
                 'end' => (int) $a->clip_end,
                 'title' => $a->clip_title,
                 'lang' => $a->clip_lang,
+                'speaker' => $a->clip_speaker ?: 'sir',
                 'url' => "https://www.youtube.com/watch?v={$a->clip_video}&t={$a->clip_start}s",
             ] : null,
             'also' => $a->found && $a->clip_video && ! empty($a->also['video']) ? [
@@ -464,6 +465,7 @@ class Mitra
                 'start' => (int) $a->also['start'],
                 'title' => $a->also['title'] ?? null,
                 'lang' => $a->also['lang'] ?? null,
+                'speaker' => $a->also['speaker'] ?? 'sir',
                 'url' => "https://www.youtube.com/watch?v={$a->also['video']}&t={$a->also['start']}s",
             ] : null,
             'reviewed' => $a->status === 'approved',

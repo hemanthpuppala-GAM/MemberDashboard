@@ -596,7 +596,7 @@ function Talks() {
   };
   const editable = can("cms.edit");
   return (
-    <Card title="Talks in the library" description="Only talks marked 'Searched' are used for answers (Sir's teachings). Members' experience videos and guided practices are kept out. Add transcripts with `php artisan mitra:ingest`.">
+    <Card title="Talks in the library" description="Only talks marked 'Searched' are used for answers, and in them only the parts where Guruji or Master Sreedhar speaks. Guests and members are never shown as a teacher. Add transcripts with `php artisan mitra:ingest`.">
       {!rows ? (
         <p className="text-[13.5px] text-[var(--a-text-muted)]">Loading…</p>
       ) : (
@@ -606,6 +606,7 @@ function Talks() {
               <th className="py-2 pr-2">Searched</th>
               <th className="py-2 pr-2">Title</th>
               <th className="py-2 pr-2">Type</th>
+              <th className="py-2 pr-2">Speaker</th>
               <th className="py-2 pr-2">Spoken</th>
               <th className="py-2 pr-2">Length</th>
               <th className="py-2 pr-2">Passages</th>
@@ -628,6 +629,15 @@ function Talks() {
                     {["teaching", "practice", "experience", "event", "other"].map((t) => (
                       <option key={t} value={t}>
                         {t}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td className="py-2 pr-2">
+                  <select className={`${input} w-auto`} value={v.speaker} onChange={(e) => change(v, { speaker: e.target.value })} disabled={!editable}>
+                    {Object.entries({ sir: "Guruji", sreedhar: "Master Sreedhar", member: "A member", other: "A guest", mixed: "Guruji + others", unknown: "Not known" }).map(([k, label]) => (
+                      <option key={k} value={k}>
+                        {label}
                       </option>
                     ))}
                   </select>

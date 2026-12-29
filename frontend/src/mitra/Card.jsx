@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, SPOKEN, T, fill, isIndic } from "./copy";
+import { CATEGORIES, SPOKEN, T, TBy, fill, isIndic, speakerName } from "./copy";
 
 /** A YouTube title without its emojis and "| Dr Hari Krishna | Golden Age…" tail: "Human Evolution". */
 const shortTitle = (t) =>
@@ -32,6 +32,7 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
   const [script, setScript] = useState("native");
   const iframeRef = useRef(null);
   const clip = a.clip;
+  const by = clip?.speaker; // who speaks in the clip: "sir" | "sreedhar"
   const dur = clip ? clip.end - clip.start : 0;
   const caps = useMemo(() => a.captions || [], [a.captions]);
   const indic = isIndic(lang);
@@ -101,7 +102,7 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
           ✕
         </button>
       </div>
-      <div className="eyebrow">{T("sirExplains", lang)}</div>
+      <div className="eyebrow">{TBy("sirExplains", lang, by)}</div>
       <h2 className={indic ? "q indic" : "q"}>{a.question}</h2>
 
       {clip && (
@@ -117,22 +118,25 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
               />
             </div>
           ) : (
-            <button type="button" className="clip" onClick={play} aria-label={T("watch", lang)}>
+            <button type="button" className="clip" onClick={play} aria-label={TBy("watch", lang, by)}>
               <img className="poster" src={`https://i.ytimg.com/vi/${clip.video}/hqdefault.jpg`} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} />
               <svg className="leafbg" viewBox="0 0 120 120" aria-hidden="true">
                 <path d={LEAF} fill="#e8cf83" />
               </svg>
-              <span className="src">{clip.title}</span>
+              <span className="src">
+                <b className="who">{speakerName(lang, by)}</b>
+                {clip.title}
+              </span>
               {spoken && (
                 <span className="lang">
-                  {T("spokenIn", lang)}: {spoken}
+                  {TBy("spokenIn", lang, by)}: {spoken}
                 </span>
               )}
               <span className="play">
                 <span className="btn">▶</span>
                 <span className="meta">
                   <b>
-                    {T("watch", lang)} · {fmt(dur)}
+                    {TBy("watch", lang, by)} · {fmt(dur)}
                   </b>
                   <span>
                     {T("startsAt", lang)} {fmt(clip.start)} · YouTube
@@ -141,10 +145,10 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
               </span>
             </button>
           )}
-          {playing && <p className="press-play">{T("pressPlay", lang)}</p>}
+          {playing && <p className="press-play">{TBy("pressPlay", lang, by)}</p>}
           {a.also && (
             <a className="also" href={a.also.url} target="_blank" rel="noopener noreferrer">
-              <span>{T("alsoIn", lang)}</span> <b>{shortTitle(a.also.title)}</b> · {fmt(a.also.start)} ↗
+              <span>{TBy("alsoIn", lang, a.also.speaker)}</span> <b>{shortTitle(a.also.title)}</b> · {fmt(a.also.start)} ↗
             </a>
           )}
           <div className="clip-links">
@@ -163,7 +167,7 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
       {caps.length > 0 && (
         <div className="caps">
           <div className="h">
-            <span>{T("captions", lang)}</span>
+            <span>{TBy("captions", lang, by)}</span>
           </div>
           <ol>
             {caps.map((c, i) => (
@@ -188,7 +192,7 @@ export default function Card({ a, lang, first, via, swipeHint, channel, onClose,
         <p className="s">{summary}</p>
         {a.flags?.partial && (
           <div className="doc">
-            💡 <span>{T("partialNote", lang)}</span>
+            💡 <span>{TBy("partialNote", lang, by)}</span>
           </div>
         )}
         {a.flags?.health && (

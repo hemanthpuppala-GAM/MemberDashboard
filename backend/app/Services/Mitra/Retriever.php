@@ -76,7 +76,7 @@ class Retriever
         $sig = MitraVideo::max('updated_at').'|'.MitraChunk::max('id').'|'.MitraChunk::count();
 
         return Cache::remember('mitra.allowed.'.md5($sig), 3600, fn () => array_fill_keys(MitraChunk::query()
-            ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->pluck('mitra_chunks.id')->all(), true));
+            ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS)->pluck('mitra_chunks.id')->all(), true));
     }
 
     /**
@@ -92,8 +92,9 @@ class Retriever
         $videos = MitraVideo::whereIn('id', $scored->map(fn ($r) => $r['chunk']->video_id)->unique()->values())->get(['id', 'language', 'format'])->keyBy('id');
         $w = function (MitraChunk $c) use ($videos, $weights): float {
             $v = $videos[$c->video_id] ?? null;
+            $by = (float) config("mitra.speaker_preference.{$c->speaker}", 1.0); // Guruji first
 
-            return $v ? (float) ($weights["{$v->language}.{$v->format}"] ?? $weights[$v->language] ?? 1.0) : 1.0;
+            return $by * ($v ? (float) ($weights["{$v->language}.{$v->format}"] ?? $weights[$v->language] ?? 1.0) : 1.0);
         };
 
         return $scored->map(fn ($r) => ['chunk' => $r['chunk'], 'score' => $r['score'] * $w($r['chunk'])])->sortByDesc('score')->values();
@@ -109,12 +110,12 @@ class Retriever
 
         // How many passages each word appears in: a rare word ("ghee", "ಗ್ರಹಣ") says far more than a common one
         // ("mind", "energy"). Candidates come from the rarest words first, so common words cannot crowd them out.
-        $base = fn () => MitraChunk::query()->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true);
+        $base = fn () => MitraChunk::query()->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS);
         $indexed = Terms::ready();
         if ($indexed) {
             // The word index: each count is an index lookup, not a scan of every passage.
             $terms = fn () => DB::table('mitra_terms')->join('mitra_chunks', 'mitra_chunks.id', '=', 'mitra_terms.chunk_id')
-                ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true);
+                ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS);
             $total = max(1, $base()->count());
             $df = [];
             foreach ($kws as $kw) {
@@ -241,6 +242,26 @@ class Retriever
         return preg_match_all('/(?<![\\p{L}\\p{M}])'.preg_quote($kw, '/').'/u', $hay);
     }
 
+    private static function someoneElseBetween(MitraChunk $c, int $from, int $to): bool
+    {
+        return MitraChunk::where('video_id', $c->video_id)->where('speaker', '!=', $c->speaker)
+            ->where('start_s', '<', $to)->where('end_s', '>', $from)->exists();
+    }
+
+    /**
+     * The transcript passages just before and after, only while the same person goes on speaking.
+     *
+     * @return array{0: ?MitraChunk, 1: ?MitraChunk}
+     */
+    public static function neighbours(MitraChunk $c, int $start, int $end): array
+    {
+        $near = fn () => MitraChunk::where('video_id', $c->video_id)->where('source', 'transcript');
+        $before = $near()->where('end_s', '<=', $start)->orderByDesc('start_s')->first();
+        $after = $near()->where('start_s', '>=', $end)->orderBy('start_s')->first();
+
+        return [$before?->speaker === $c->speaker ? $before : null, $after?->speaker === $c->speaker ? $after : null];
+    }
+
     /**
      * Top chunks become passages: a transcript chunk brings its neighbours along (what Sir said just before and
      * after), and two hits close together in the same talk merge into one passage.
@@ -255,7 +276,8 @@ class Retriever
             $c = $row['chunk'];
             foreach ($out as &$p) {
                 if ($p['chunk']->video_id === $c->video_id && $p['chunk']->source === $c->source
-                    && abs($p['start'] - $c->start_s) <= 150) {
+                    && $p['chunk']->speaker === $c->speaker && abs($p['start'] - $c->start_s) <= 150
+                    && ! self::someoneElseBetween($c, min($p['start'], $c->start_s), max($p['end'], $c->end_s))) {
                     $p['start'] = min($p['start'], $c->start_s);
                     $p['end'] = max($p['end'], $c->end_s);
                     $p['merged'][] = $c;
@@ -274,8 +296,7 @@ class Retriever
             $parts = collect($p['merged'])->sortBy('start_s');
             if ($p['chunk']->source === 'transcript' && $i < 4) {
                 // Neighbours for the strongest hits only: context without flooding the prompt.
-                $before = MitraChunk::where('video_id', $p['chunk']->video_id)->where('source', 'transcript')->where('end_s', '<=', $p['start'])->orderByDesc('start_s')->first();
-                $after = MitraChunk::where('video_id', $p['chunk']->video_id)->where('source', 'transcript')->where('start_s', '>=', $p['end'])->orderBy('start_s')->first();
+                [$before, $after] = self::neighbours($p['chunk'], $p['start'], $p['end']);
                 if ($before) {
                     $parts->prepend($before);
                     $p['start'] = $before->start_s;
