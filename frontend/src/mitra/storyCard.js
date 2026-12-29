@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import { T, fill, isIndic } from "./copy";
+import { T, TBy, fill, isIndic } from "./copy";
 import LOGO from "../assets/logo-coin-tight.png";
 
 /**
@@ -164,8 +164,8 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
     : `700 24px "Manrope", sans-serif`;
   ctx.fillText(
     indic
-      ? T("storyLabel", lang)
-      : T("storyLabel", lang).toUpperCase().split("").join(" "),
+      ? TBy("storyLabel", lang, a.clip?.speaker)
+      : TBy("storyLabel", lang, a.clip?.speaker).toUpperCase().split("").join(" "),
     X,
     y,
   );
@@ -196,7 +196,7 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
   }
   ctx.fillStyle = GOLD;
   ctx.font = `600 26px "${face}", sans-serif`;
-  ctx.fillText(T("storyCredit", lang), X + 40, y + 6);
+  ctx.fillText(TBy("storyCredit", lang, a.clip?.speaker), X + 40, y + 6);
   y += 36;
   ctx.fillRect(X, ansTop, 6, y - ansTop);
   y += 50;
@@ -239,13 +239,13 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
     ctx.fillStyle = "#ffffff";
     ctx.font = `700 38px "${face}", "Manrope", sans-serif`;
     ctx.fillText(
-      `${T("watch", lang)} · ${mmss((a.clip.end || 0) - (a.clip.start || 0))}`,
+      `${TBy("watch", lang, a.clip?.speaker)} · ${mmss((a.clip.end || 0) - (a.clip.start || 0))}`,
       cx + 90,
       cy - 4,
     );
     ctx.fillStyle = MUTED;
     ctx.font = `400 25px "${face}", "Manrope", sans-serif`;
-    ctx.fillText(T("storyPlays", lang), cx + 90, cy + 40);
+    ctx.fillText(TBy("storyPlays", lang, a.clip?.speaker), cx + 90, cy + 40);
   }
 
   // Footer: QR (the sharer's own link) and how to ask
@@ -263,7 +263,7 @@ export async function makeStoryCard({ a, lang, link, sharer }) {
   const tx = X + 256;
   ctx.fillStyle = CREAM;
   ctx.font = `700 36px "${face}", "Manrope", sans-serif`;
-  ctx.fillText(T("storyScan", lang), tx, qy + 70);
+  ctx.fillText(TBy("storyScan", lang, a.clip?.speaker), tx, qy + 70);
   ctx.fillStyle = MUTED;
   ctx.font = `400 25px "${face}", "Manrope", sans-serif`;
   const host = new URL(link).host;

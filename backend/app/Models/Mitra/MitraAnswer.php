@@ -21,12 +21,12 @@ class MitraAnswer extends Model
     protected $fillable = [
         'code', 'question', 'question_norm', 'question_native', 'question_en', 'lang', 'script', 'found', 'reason', 'category',
         'confidence', 'flags', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip_video', 'clip_start', 'clip_end', 'also',
-        'clip_title', 'clip_lang', 'sources', 'status', 'asks', 'llm_calls', 'model', 'tokens_in', 'tokens_out', 'member_id', 'ip_hash', 'ticket_id', 'q_vector', 'check_verdict', 'check_note', 'checked_at',
+        'clip_title', 'clip_lang', 'clip_speaker', 'sources', 'status', 'asks', 'llm_calls', 'model', 'tokens_in', 'tokens_out', 'member_id', 'ip_hash', 'ticket_id', 'q_vector', 'check_verdict', 'check_note', 'checked_at',
     ];
 
     protected $hidden = ['q_vector'];
 
-    protected $attributes = ['asks' => 1, 'up' => 0, 'down' => 0, 'llm_calls' => 0, 'tokens_in' => 0, 'tokens_out' => 0, 'status' => 'new', 'found' => false];
+    protected $attributes = ['asks' => 1, 'up' => 0, 'down' => 0, 'llm_calls' => 0, 'tokens_in' => 0, 'tokens_out' => 0, 'status' => 'new', 'found' => false, 'clip_speaker' => 'sir'];
 
     protected function casts(): array
     {

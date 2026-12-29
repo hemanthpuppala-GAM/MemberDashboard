@@ -10,7 +10,7 @@ class MitraVideo extends Model
 {
     public const TYPES = ['teaching', 'practice', 'experience', 'event', 'other'];
 
-    public const SPEAKERS = ['sir', 'member', 'mixed', 'unknown'];
+    public const SPEAKERS = ['sir', 'sreedhar', 'member', 'other', 'mixed', 'unknown'];
 
     protected $fillable = ['code', 'title', 'url', 'language', 'kind', 'format', 'type', 'speaker', 'included', 'duration_s', 'segments', 'notes'];
 
@@ -43,6 +43,16 @@ class MitraVideo extends Model
         }
 
         return 'other';
+    }
+
+    /** Whose passages this video's are, outside the stretches speakers.json gives to someone else. */
+    public function mainSpeaker(): string
+    {
+        return match ($this->speaker) {
+            'sir', 'mixed' => 'sir',
+            'sreedhar' => 'sreedhar',
+            default => 'other', // a member, a guest or not known: never offered as a teacher's words
+        };
     }
 
     public static function speakerFor(string $type): string

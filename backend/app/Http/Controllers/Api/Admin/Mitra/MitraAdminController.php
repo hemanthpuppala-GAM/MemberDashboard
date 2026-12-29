@@ -195,7 +195,12 @@ class MitraAdminController extends Controller
             'speaker' => ['nullable', Rule::in(MitraVideo::SPEAKERS)],
             'notes' => ['nullable', 'string', 'max:500'],
         ]);
+        $was = $video->mainSpeaker();
         $video->fill(array_filter($data, fn ($v) => $v !== null))->save();
+        if ($was !== $video->mainSpeaker()) {
+            // The team corrected who speaks: the video's own passages follow at once.
+            MitraChunk::where('video_id', $video->id)->where('speaker', $was)->update(['speaker' => $video->mainSpeaker()]);
+        }
         ActivityLog::create(['user_id' => auth('sanctum')->id(), 'action' => 'changed dhyana mitra talk', 'target_type' => 'MitraVideo', 'target_id' => $video->id, 'meta' => ['included' => $video->included, 'type' => $video->type], 'ip_address' => request()->ip()]);
 
         return response()->json(['ok' => true, 'included' => $video->included, 'type' => $video->type, 'speaker' => $video->speaker]);

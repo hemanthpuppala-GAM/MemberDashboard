@@ -631,6 +631,7 @@ class DhyanaMitraTest extends TestCase
         // Both fixture talks speak of sleep in meditation; switch the second one on so the question matches two talks.
         $this->travel(1)->minutes();
         MitraVideo::where('code', 'TESTVID0002')->update(['included' => true, 'updated_at' => now()]);
+        MitraChunk::where('code', 'TESTVID0002')->update(['speaker' => 'sir']);
         foreach (['dhyanam lo nidra enduku vastundi', 'ధ్యానంలో నిద్ర ఎందుకు వస్తుంది'] as $q) {
             $r = $this->ask($q)->assertCreated();
             $also = $r->json('also');
@@ -835,5 +836,59 @@ class DhyanaMitraTest extends TestCase
         $this->get("/api/v1/mitra/answers/{$code}/audio?lang=te")->assertOk();
         Http::assertSentCount(2); // speech-to-text + one read-aloud; the second play came from the saved file
         $this->assertSame(1, MitraAudio::where('answer_id', $id)->count());
+    }
+
+    /** A library of two talks: a live session with a guest in the middle, and one by Master Sreedhar. */
+    private function speakerLibrary(array $speakers): string
+    {
+        $dir = sys_get_temp_dir().'/mitra-speakers-'.uniqid();
+        mkdir($dir.'/transcripts', 0777, true);
+        $talk = fn (string $id, string $title, array $lines) => file_put_contents("{$dir}/transcripts/{$id}.json", json_encode(['video_id' => $id, 'title' => $title, 'language' => 'te',
+            'segments' => array_map(fn ($t, $x) => ['start' => $t, 'text' => $x], array_keys($lines), $lines)]));
+        $talk('LIVESESSION', 'Knowledge of the True Spirit', [0 => 'కుండలిని గురించి గురూజీ మాట', 20 => 'కుండలిని శక్తి', 40 => 'భయం పోతుంది', 100 => 'జ్ఞానోదయం గురించి అతిథి మాట', 130 => 'అతిథి ఇంకా మాట్లాడుతున్నారు', 200 => 'గురూజీ మళ్ళీ మాట్లాడతారు']);
+        $talk('SREEDHAR001', 'What is Anxiety? | Master Sreedhar', [0 => 'చెమట ఎందుకు వస్తుంది', 30 => 'మనసు గురించి']);
+        file_put_contents("{$dir}/videos.json", json_encode(['SREEDHAR001' => ['type' => 'teaching', 'speaker' => 'sreedhar', 'included' => true]]));
+        file_put_contents("{$dir}/speakers.json", json_encode($speakers));
+
+        return $dir;
+    }
+
+    public function test_a_guest_in_a_live_session_is_never_an_answer(): void
+    {
+        $this->artisan('mitra:ingest', ['--path' => $this->speakerLibrary(['LIVESESSION' => [[95, 195, 'other']]])])->assertSuccessful();
+
+        $guest = MitraChunk::where('code', 'LIVESESSION')->where('speaker', 'other')->get();
+        $this->assertSame([100], $guest->pluck('start_s')->all(), 'the guest has a passage of their own');
+        $this->assertStringNotContainsString('గురూజీ', $guest[0]->text);
+
+        $this->ask('జ్ఞానోదయం', ['lang' => 'te'])->assertCreated()->assertJsonPath('found', false);
+        $res = $this->ask('కుండలిని', ['lang' => 'te'])->assertJsonPath('found', true)->assertJsonPath('clip.speaker', 'sir');
+        $this->assertLessThanOrEqual(115, $res->json('clip.end'));
+        $this->assertStringNotContainsString('అతిథి', $res->json('summary'), 'the guest\'s next words are not added as context');
+    }
+
+    public function test_master_sreedhars_clips_carry_his_name(): void
+    {
+        $this->artisan('mitra:ingest', ['--path' => $this->speakerLibrary([])])->assertSuccessful();
+
+        $code = $this->ask('చెమట', ['lang' => 'te'])->assertJsonPath('clip.video', 'SREEDHAR001')->assertJsonPath('clip.speaker', 'sreedhar')->json('code');
+        $html = $this->get("/api/v1/mitra/og/a/{$code}")->assertOk()->getContent();
+        $this->assertStringContainsString('మాస్టర్ శ్రీధర్', $html);
+        $this->assertStringNotContainsString('Guruji Dr. HariKrishna&#039;s answer', $html);
+    }
+
+    public function test_stored_answers_showing_a_guest_are_dropped_when_the_speaker_becomes_known(): void
+    {
+        $this->artisan('mitra:ingest', ['--path' => $this->speakerLibrary([])])->assertSuccessful();
+        $bad = $this->ask('జ్ఞానోదయం', ['lang' => 'te'])->assertJsonPath('found', true)->json('code');
+        MitraAnswer::where('code', $bad)->update(['clip_start' => 110]);
+        $approved = MitraAnswer::create(['question' => 'q', 'question_norm' => 'q', 'found' => true, 'status' => 'approved', 'clip_video' => 'SREEDHAR001', 'clip_start' => 0, 'clip_end' => 30, 'also' => ['video' => 'LIVESESSION', 'start' => 120]]);
+
+        $this->artisan('mitra:ingest', ['--path' => $this->speakerLibrary(['LIVESESSION' => [[95, 195, 'other']]])])->assertSuccessful();
+
+        $this->assertSame('hidden', MitraAnswer::where('code', $bad)->first()->status);
+        $this->assertNull($approved->refresh()->also);
+        $this->assertSame('approved', $approved->status);
+        $this->ask('జ్ఞానోదయం', ['lang' => 'te'])->assertJsonPath('found', false);
     }
 }

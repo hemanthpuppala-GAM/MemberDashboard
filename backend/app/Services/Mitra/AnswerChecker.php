@@ -80,7 +80,7 @@ class AnswerChecker
         }
 
         if ($retry !== null) {
-            $keep = array_intersect_key($retry, array_flip(['found', 'reason', 'category', 'confidence', 'flags', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'sources', 'clip_video', 'clip_start', 'clip_end', 'clip_title', 'clip_lang', 'also', 'model']));
+            $keep = array_intersect_key($retry, array_flip(['found', 'reason', 'category', 'confidence', 'flags', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'sources', 'clip_video', 'clip_start', 'clip_end', 'clip_title', 'clip_lang', 'clip_speaker', 'also', 'model']));
             $a->fill($keep);
             self::finish($a, 'checked', 'improved', 'First answer: '.$first['verdict'].' ('.$first['why'].'). Answered again with more passages.', $calls, $tokensIn, $tokensOut);
 
@@ -116,11 +116,10 @@ class AnswerChecker
         foreach (MitraChunk::with('video')->whereIn('id', $ids)->get()->sortBy(fn ($c) => array_search($c->id, $ids)) as $c) {
             $parts = collect([$c]);
             if ($c->source === 'transcript') {
-                $before = MitraChunk::where('video_id', $c->video_id)->where('source', 'transcript')->where('end_s', '<=', $c->start_s)->orderByDesc('start_s')->first();
-                $after = MitraChunk::where('video_id', $c->video_id)->where('source', 'transcript')->where('start_s', '>=', $c->end_s)->orderBy('start_s')->first();
+                [$before, $after] = Retriever::neighbours($c, $c->start_s, $c->end_s);
                 $parts = collect([$before, $c, $after])->filter();
             }
-            $out[] = ['start' => (int) $parts->min('start_s'), 'end' => (int) $parts->max('end_s'), 'text' => $parts->map->passageText()->implode("\n"), 'title' => $c->video->title, 'lang' => $c->video->language, 'code' => $c->video->code];
+            $out[] = ['start' => (int) $parts->min('start_s'), 'end' => (int) $parts->max('end_s'), 'text' => $parts->map->passageText()->implode("\n"), 'title' => $c->video->title, 'lang' => $c->video->language, 'code' => $c->video->code, 'speaker' => $c->speaker];
         }
 
         return $out;

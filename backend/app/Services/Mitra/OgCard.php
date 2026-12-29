@@ -62,7 +62,7 @@ class OgCard
             .'<meta property="og:description" content="'.$e($desc).'">'
             .'<meta property="og:image" content="'.$e($image).'">'
             .'<meta property="og:image:width" content="'.self::W.'"><meta property="og:image:height" content="'.self::H.'">'
-            .'<meta property="og:image:alt" content="'.$e("Guruji Dr. HariKrishna's answer · Dhyana Mitra").'">'
+            .'<meta property="og:image:alt" content="'.$e(($a?->clip_speaker === 'sreedhar' ? "Master Sreedhar's answer" : "Guruji Dr. HariKrishna's answer").' · Dhyana Mitra').'">'
             .'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="'.$e($image).'">'
             .'</head><body><a href="'.$e($url).'">'.$e($title).'</a></body></html>';
     }
@@ -80,6 +80,10 @@ class OgCard
         ];
         $key = $a->lang === 'te' && $a->script === 'latin' ? 'te_latn' : ($t[$a->lang] ?? null ? $a->lang : 'en');
         [$watch, $min, $ask] = $t[$key];
+        if ($a->clip_speaker === 'sreedhar') {
+            $name = config("mitra.sreedhar.{$key}") ?? config('mitra.sreedhar.en');
+            $watch = ['te' => "{$name} వివరణ చూడండి", 'te_latn' => "{$name} vivarana chudandi", 'kn' => "{$name} ಅವರ ವಿವರಣೆ ನೋಡಿ", 'ta' => "{$name} விளக்கத்தைப் பாருங்கள்", 'hi' => "{$name} का समझाना देखें"][$key] ?? "Watch {$name} explain";
+        }
         if ($askOnly) {
             return $ask;
         }
@@ -101,7 +105,7 @@ class OgCard
 
     private static function version(MitraAnswer $a): string
     {
-        return substr(md5(self::VERSION.'|'.$a->clip_video.'|'.$a->clip_start.'|'.$a->clip_end), 0, 10);
+        return substr(md5(self::VERSION.'|'.$a->clip_video.'|'.$a->clip_start.'|'.$a->clip_end.($a->clip_speaker === 'sreedhar' ? '|sreedhar' : '')), 0, 10);
     }
 
     /** Path of the PNG for this answer (null: the generic card). Drawn once, then served from disk. */
@@ -139,7 +143,8 @@ class OgCard
         $thumb = $a && $a->clip_video ? self::thumbnail($a->clip_video) : null;
         if ($a && $a->clip_video && (! $thumb || self::isDark($thumb))) {
             $thumb && imagedestroy($thumb);
-            $thumb = @imagecreatefromjpeg(resource_path('mitra/og/guruji.jpg')) ?: null;
+            // (Guruji's photo only on his own answers.)
+            $thumb = $a->clip_speaker === 'sir' ? (@imagecreatefromjpeg(resource_path('mitra/og/guruji.jpg')) ?: null) : null;
         }
         if ($thumb) {
             // Cover-fit into 1200×630 (crop the middle).
@@ -177,7 +182,7 @@ class OgCard
         // in the corner so the title printed on Guruji's thumbnail stays readable.
         self::logo($im, 40, self::H - 128, 84);
         imagettftext($im, 46, 0, 140, self::H - 72, $cream, $serif, 'Dhyana Mitra');
-        $ask = 'Ask anything · Guruji answers in his own words';
+        $ask = $a?->clip_speaker === 'sreedhar' ? 'Ask anything · Master Sreedhar answers in his own words' : 'Ask anything · Guruji answers in his own words';
         imagettftext($im, self::fit($font, 23, $ask, 760), 0, 143, self::H - 36, $gold, $font, $ask);
         if ($a && $a->clip_video) {
             $cx = self::W - 82;

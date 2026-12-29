@@ -2,6 +2,11 @@
 
 Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code change to mirror in Design / ↩ mirrored in Design)
 
+## 2026-12-29 — Dhyana Mitra: every clip names its speaker
+- ⬅ code change (Mitra speakers): live sessions have guests and members talking too, and a guest's words were once shown as Guruji's. Every library passage now has a speaker (`sir`, `sreedhar`, `other`); only the two teachers' passages are searched or shown. Who speaks when is in `backend/database/mitra/speakers.json` (checked minute by minute); a talk's main speaker is set in Admin → Dhyana Mitra → Talks.
+- ⬅ code change (Mitra card): the clip shows the speaker's name above the talk title ("Guruji Dr. HariKrishna" / "Master Sreedhar"), and the labels around it follow the speaker ("What Master Sreedhar says in his talk", "Master Sreedhar in his talk too"). The language pill moved down so it no longer covers the title; text over thumbnails has a soft shadow. Same names on shared cards; Guruji's photo appears only on his own answers.
+- ⬅ code change (Mitra library): Master Sreedhar's mind talks (12) are now answered from; Guruji comes first when both speak on a question. Page and footer lines say answers come from the talks of Sir and Master Sreedhar. Seven new live sessions with Guruji added.
+
 ## 2026-10-16 — Volunteer column, phone prompt, event registration on the desk
 - ⬅ code change: admin Members has a "Volunteer" column (status + teams) and an Everyone / Volunteers only / Not volunteers filter.
 - ⬅ code change: member dashboard Overview shows a dismissible "Add your phone number" card when the account has no phone (Google gives none); saving it joins an event-registered (phone-only) member to this account, keeping the older member ID. Design: Member Flow.dc.html overview.

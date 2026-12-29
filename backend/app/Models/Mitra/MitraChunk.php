@@ -8,9 +8,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** A passage of a talk (about a minute of transcript, or one row of the team's Q&A sheet). */
 class MitraChunk extends Model
 {
+    /** Only these speakers' passages answer questions; 'other' (guests, members) never does. */
+    public const TEACHERS = ['sir', 'sreedhar'];
+
     public $timestamps = false;
 
-    protected $fillable = ['video_id', 'code', 'source', 'start_s', 'end_s', 'lang', 'text', 'text_en', 'question', 'answer', 'search_text'];
+    protected $fillable = ['video_id', 'code', 'source', 'start_s', 'end_s', 'lang', 'speaker', 'text', 'text_en', 'question', 'answer', 'search_text'];
 
     public function video(): BelongsTo
     {
