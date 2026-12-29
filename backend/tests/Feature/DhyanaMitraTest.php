@@ -14,6 +14,7 @@ use App\Models\People\Member;
 use App\Models\Settings\Setting;
 use App\Models\Support\Ticket;
 use App\Services\Mitra\Embeddings;
+use App\Services\Mitra\Llm\ClaudeLlm;
 use App\Services\Mitra\Mitra;
 use App\Services\Mitra\Naming;
 use App\Services\Mitra\Speech;
@@ -904,5 +905,19 @@ class DhyanaMitraTest extends TestCase
 
         $this->ask('ఆందోళన', ['lang' => 'te'])->assertJsonPath('clip.speaker', 'sreedhar')->assertJsonPath('also.speaker', 'sir');
         $this->ask('కర్మ', ['lang' => 'te'])->assertJsonPath('clip.speaker', 'sir')->assertJsonPath('also.speaker', 'sreedhar');
+    }
+
+    public function test_the_clip_is_telugu_first_for_the_same_teacher(): void
+    {
+        $p = fn (string $lang, string $by) => ['lang' => $lang, 'speaker' => $by, 'start' => 0, 'end' => 90];
+        $passages = [$p('en', 'sreedhar'), $p('te', 'sreedhar'), $p('te', 'sir')];
+        $clip = fn (int $i) => ['passage' => $i, 'start' => 5, 'end' => 60];
+        $first = fn (int $te, int $clipAt) => ClaudeLlm::teluguFirst(['telugu' => $clip($te), 'clip' => $clip($clipAt), 'also' => $clip(2), 'captions' => [['t' => 0, 'text' => 'x']]], $passages);
+
+        $out = $first(1, 0);
+        $this->assertSame([1, 0, []], [$out['clip']['passage'], $out['also']['passage'], $out['captions']], 'his Telugu talk leads, the English one is second');
+        $this->assertSame(0, $first(2, 0)['clip']['passage'], 'never swaps to the other teacher');
+        $this->assertSame(0, $first(-1, 0)['clip']['passage'], 'no Telugu passage: the clip stays');
+        $this->assertSame(1, $first(1, 1)['clip']['passage']);
     }
 }
