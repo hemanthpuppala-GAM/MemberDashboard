@@ -28,7 +28,7 @@ const FALLBACKS = {
   titleAccent: "& gatherings",
   indiaKicker: "India · IST",
   indiaNote: "Every day · including Sunday",
-  abroadKicker: "USA & UK",
+  abroadKicker: "USA, UK & UAE",
   abroadNote: "Local time · every day",
   watchLabel: "▶ Watch live on YouTube — free, worldwide",
   watchHref: "https://www.youtube.com/@GoldenAgeGurus/streams",
@@ -201,7 +201,7 @@ export default function EventsPage() {
     india = (c.sessionsIndia || []).map((s) => buildSession(s, "Asia/Kolkata", "IST", now, tz));
     abroad = (c.sessionsAbroad || []).map((s) => buildSession(s, s.tz || "UTC", s.zone || "", now, tz));
   }
-  const abroadKicker = live.daily && abroad.some((s) => !/^(America|Europe\/London)/.test(s.tz)) ? "Around the world" : c.abroadKicker;
+  const abroadKicker = live.daily && abroad.some((s) => !/^(America|Europe\/London|Asia\/Dubai)/.test(s.tz)) ? "Around the world" : c.abroadKicker;
   const upcoming = live.upcoming ? live.upcoming.slice(0, 5).map((e) => eventRow(e)) : c.upcoming || [];
   const past = live.past ? live.past.map((e) => eventRow(e, { inEventZone: true })) : c.past || [];
 

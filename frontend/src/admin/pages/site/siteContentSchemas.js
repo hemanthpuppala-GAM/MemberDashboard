@@ -805,7 +805,7 @@ export const SITE_CONTENT_SCHEMAS = {
         ],
       },
       {
-        title: "USA & UK sessions",
+        title: "USA, UK & UAE sessions",
         columns: 2,
         fields: [
           { key: "abroadKicker", label: "Block heading", type: "text" },
