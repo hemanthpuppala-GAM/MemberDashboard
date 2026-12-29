@@ -8,6 +8,7 @@ use Anthropic\Core\Exceptions\APIStatusException;
 use Anthropic\Core\Exceptions\RateLimitException;
 use App\Models\Settings\Setting;
 use App\Services\Mitra\Language;
+use App\Services\Mitra\Retriever;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -86,7 +87,7 @@ class ClaudeLlm implements MitraLlm
                 'category' => ['type' => 'string', 'enum' => ['wisdom', 'practice', 'experience', 'health', 'personal']],
                 'confidence' => ['type' => 'integer'],
                 'flags' => ['type' => 'object', 'properties' => ['health' => ['type' => 'boolean'], 'personal' => ['type' => 'boolean'], 'crisis' => ['type' => 'boolean']], 'required' => ['health', 'personal', 'crisis'], 'additionalProperties' => false],
-                'telugu' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer'], 'start' => ['type' => 'integer'], 'end' => ['type' => 'integer']], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
+                'first_language' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer'], 'start' => ['type' => 'integer'], 'end' => ['type' => 'integer']], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
                 'question_native' => ['type' => 'string'],
                 'summary_native' => ['type' => 'string'],
                 'summary_latin' => ['type' => 'string'],
@@ -95,7 +96,7 @@ class ClaudeLlm implements MitraLlm
                 'clip' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer'], 'start' => ['type' => 'integer'], 'end' => ['type' => 'integer']], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
                 'also' => ['type' => 'object', 'properties' => ['passage' => ['type' => 'integer'], 'start' => ['type' => 'integer'], 'end' => ['type' => 'integer']], 'required' => ['passage', 'start', 'end'], 'additionalProperties' => false],
             ],
-            'required' => ['found', 'partial', 'reason', 'category', 'confidence', 'flags', 'telugu', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip', 'also'],
+            'required' => ['found', 'partial', 'reason', 'category', 'confidence', 'flags', 'first_language', 'question_native', 'summary_native', 'summary_latin', 'summary_en', 'captions', 'clip', 'also'],
             'additionalProperties' => false,
         ];
 
@@ -106,6 +107,10 @@ class ClaudeLlm implements MitraLlm
         }
         $teacher = config('mitra.teacher');
         $sreedhar = config('mitra.sreedhar.'.$u['lang']) ?? config('mitra.sreedhar.en');
+
+        // Telugu, Kannada, English; Kannada first when the asker writes or chose Kannada.
+        [$l1, $l2, $l3] = array_map(Language::name(...), Retriever::clipLanguages($u['lang']));
+        $order = "{$l1} first, then {$l2}, then {$l3}".($u['lang'] === 'kn' ? ' (the asker uses Kannada)' : ', whatever language the asker uses (an English question also gets the Telugu clip; an English talk can be "also")');
 
         // Who leads: Master Sreedhar on the mind and emotions, Guruji on everything else.
         $lead = ($u['mind_topic'] ?? false)
@@ -124,7 +129,7 @@ class ClaudeLlm implements MitraLlm
         5. Personal: set flags.personal=true if the asker is asking about their own specific situation that needs a person (then still answer from the passages if they help). crisis=true if the question suggests self-harm or danger (and set found=false).
         6. question_native: the question restated clearly in the asker's language and script (one line, ≤ 90 characters).
         7. captions: 3–6 short lines, in the asker's language (native script), following what Sir says in the chosen clip in order; t = seconds from the clip start (ascending, first 0–5).
-        8. clip: Guruji teaches mainly in Telugu. Language order for the clip: Telugu first, then Kannada, then English, whatever language the asker uses (an English question also gets the Telugu clip; its English talk can be "also"). First fill `telugu`: the best passage marked "spoken in Telugu", by the teacher who leads (rule 12), that speaks to the question, with its tight start/end; passage -1 and start=end=0 only when none does. When `telugu` is filled, `clip` is the same passage. Whenever a passage spoken in Telugu speaks to the question, take the clip (and base the answer) from it, even when a passage in another language is fuller, more direct or a closer match in words; that one is then "also" (rule 11), and the answer may add its point in one sentence. Use a Kannada or English passage as the clip only when no Telugu passage speaks to the question at all. (Which teacher comes first, rule 12, is decided before the language: apply this order among the passages of the teacher who leads.) Passages are listed in order of preference (Telugu talks and edited videos first); among equally good ones, take the earlier. The passage number (0-based) and the tight start/end in whole seconds, inside that passage's time range, where Sir addresses the question — 20 to 150 seconds long. When found=false, give passage 0 and start=end=0.
+        8. clip: Guruji teaches mainly in Telugu. Language order for the clip: {$order}. First fill `first_language`: the best passage marked "spoken in {$l1}", by the teacher who leads (rule 12), that speaks to the question, with its tight start/end; passage -1 and start=end=0 only when none does. When `first_language` is filled, `clip` is the same passage. Whenever a passage spoken in {$l1} speaks to the question, take the clip (and base the answer) from it, even when a passage in another language is fuller, more direct or a closer match in words; that one is then "also" (rule 11), and the answer may add its point in one sentence. Take the clip from a {$l2} passage only when no {$l1} passage speaks to the question at all, and from a {$l3} one only when neither does. (Which teacher comes first, rule 12, is decided before the language: apply this order among the passages of the teacher who leads.) Passages are listed in order of preference ({$l1} talks and edited videos first); among equally good ones, take the earlier. The passage number (0-based) and the tight start/end in whole seconds, inside that passage's time range, where Sir addresses the question — 20 to 150 seconds long. When found=false, give passage 0 and start=end=0.
         9. category: wisdom (understanding, life, spirituality), practice (how to meditate, posture, sleep in meditation, time, place), experience (sensations, visions, energy, kundalini), health (body or mind symptoms), personal.
         10. summary_en: the same answer in simple English.
         11. also: a passage from a DIFFERENT talk (another title or video than the clip's) where Sir also explains or describes the same thing the question asks about: in other words, from another angle, briefly, or as part of a wider point (e.g. asked about a word, another talk where he says what that word means or where it comes from). Give one whenever such a passage is listed, so the asker can hear him there too. The tight start/end where he does, inside that passage, 20 to 150 seconds. Not a passage that merely mentions the word or shares the general topic. None, or found=false: passage -1 and start=end=0. The answer text may mention what he adds there in one short sentence ("In another talk, Guruji also says…").
@@ -148,7 +153,7 @@ class ClaudeLlm implements MitraLlm
         $json = $this->call((string) config('mitra.model'), (string) config('mitra.effort', 'medium'), 2500, $system, implode("\n", $lines), $schema, fast: Setting::mitraFastAnswers());
         $out = $json['data'];
         $found = (bool) $out['found'] && $out['reason'] === 'answered';
-        $out = self::teluguFirst($out, $passages);
+        $out = self::firstLanguage($out, $passages, $u['lang']);
         $clip = $out['clip'] ?? null;
 
         return [
@@ -171,20 +176,22 @@ class ClaudeLlm implements MitraLlm
     }
 
     /**
-     * Telugu first, for both teachers: when the model names a Telugu passage that speaks to the question but still took
-     * the clip from the same teacher's talk in another language, the Telugu one becomes the clip and the other "also".
+     * The clip's language order, for both teachers: when the model names a passage in the first language that speaks to
+     * the question but still took the clip from the same teacher's talk in another one, it becomes the clip and the
+     * other "also".
      */
-    public static function teluguFirst(array $out, array $passages): array
+    public static function firstLanguage(array $out, array $passages, ?string $asker): array
     {
-        $te = $out['telugu'] ?? null;
+        $lang = Retriever::clipLanguages($asker)[0];
+        $best = $out['first_language'] ?? null;
         $clip = $out['clip'] ?? null;
-        $t = is_array($te) ? ($passages[(int) ($te['passage'] ?? -1)] ?? null) : null;
+        $b = is_array($best) ? ($passages[(int) ($best['passage'] ?? -1)] ?? null) : null;
         $c = is_array($clip) ? ($passages[(int) ($clip['passage'] ?? -1)] ?? null) : null;
-        if (! $t || ! $c || $t['lang'] !== 'te' || $c['lang'] === 'te' || ($t['speaker'] ?? 'sir') !== ($c['speaker'] ?? 'sir')) {
+        if (! $b || ! $c || $b['lang'] !== $lang || $c['lang'] === $lang || ($b['speaker'] ?? 'sir') !== ($c['speaker'] ?? 'sir')) {
             return $out;
         }
 
-        return ['clip' => $te, 'also' => $clip, 'captions' => []] + $out; // the captions followed the other clip
+        return ['clip' => $best, 'also' => $clip, 'captions' => []] + $out; // the captions followed the other clip
     }
 
     public function sameQuestion(string $question, array $candidates): array

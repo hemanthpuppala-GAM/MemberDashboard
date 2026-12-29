@@ -25,8 +25,9 @@ class Retriever
      * @param  list<string>  $keywords  words in English and in the talks' own scripts (Telugu, Kannada…)
      * @return list<array{chunk: MitraChunk, score: float, start: int, end: int, text: string}>
      */
-    public static function search(array $keywords, int $limit = 8, ?string $question = null, ?string $vector = null, ?string $questionEn = null, bool $mindTopic = false): array
+    public static function search(array $keywords, int $limit = 8, ?string $question = null, ?string $vector = null, ?string $questionEn = null, bool $mindTopic = false, ?string $lang = null): array
     {
+        $clipLang = self::clipLanguages($lang)[0];
         $words = self::wordSearch($keywords);
         $meaning = [];
         if ($question !== null && trim($question) !== '' && Embeddings::configured()) {
@@ -46,7 +47,7 @@ class Retriever
             }
         }
         if ($meaning === []) {
-            return self::lead(self::prefer($words), $limit, $mindTopic);
+            return self::lead(self::prefer($words, $clipLang), $limit, $mindTopic, $clipLang);
         }
 
         // Both searches vote (reciprocal rank fusion): a passage near the top of either list ranks high, and one
@@ -66,9 +67,19 @@ class Retriever
         }
         arsort($fused);
         $scored = self::prefer(collect($fused)->filter(fn ($s, $id) => isset($chunks[$id]))
-            ->map(fn ($s, $id) => ['chunk' => $chunks[$id], 'score' => round($s * 1000, 2)])->values());
+            ->map(fn ($s, $id) => ['chunk' => $chunks[$id], 'score' => round($s * 1000, 2)])->values(), $clipLang);
 
-        return self::lead($scored, $limit, $mindTopic);
+        return self::lead($scored, $limit, $mindTopic, $clipLang);
+    }
+
+    /**
+     * The order of clip languages: Telugu, Kannada, English; Kannada first for someone asking in Kannada.
+     *
+     * @return list<string>
+     */
+    public static function clipLanguages(?string $asker): array
+    {
+        return $asker === 'kn' ? ['kn', 'te', 'en'] : ['te', 'kn', 'en'];
     }
 
     /**
@@ -89,9 +100,9 @@ class Retriever
      * Guruji's preferred sources first: Telugu, and edited videos before past live streams (config mitra.preference).
      * A multiplier on the score, so a clearly better passage in another language or a stream still comes first.
      */
-    private static function prefer(Collection $scored): Collection
+    private static function prefer(Collection $scored, string $clipLang): Collection
     {
-        $weights = (array) config('mitra.preference', []);
+        $weights = (array) config($clipLang === 'kn' ? 'mitra.preference_kn' : 'mitra.preference', []);
         if ($weights === [] || $scored->isEmpty()) {
             return $scored;
         }
@@ -109,24 +120,30 @@ class Retriever
 
     /**
      * On the mind and emotions Master Sreedhar leads: his best passages come first and fill up to half the list
-     * (Guruji has some fifteen times as many talks, which would otherwise crowd his out). Elsewhere the ranking stands.
+     * (Guruji has some fifteen times as many talks, which would otherwise crowd his out). Everywhere, talks in
+     * the asker's clip language come first: Kannada for a Kannada question, Telugu for everyone else.
      */
-    private static function lead(Collection $scored, int $limit, bool $mindTopic): array
+    private static function lead(Collection $scored, int $limit, bool $mindTopic, string $clipLang): array
     {
         if (! $mindTopic) {
-            return self::passages($scored, $limit);
+            return self::languageFirst($scored, $limit, $clipLang);
         }
         [$his, $rest] = $scored->partition(fn ($r) => $r['chunk']->speaker === 'sreedhar');
-        $places = max(1, intdiv($limit, 2));
-        // His Telugu talks first, then the others: the ranking decides how many, but Telugu gets at least half of his
-        // places, whatever language the question is in.
-        $isTe = fn (array $r) => $r['chunk']->video?->language === 'te';
-        [$te, $other] = $his->partition($isTe);
-        $ranked = count(array_filter(self::passages($his->values(), $places), $isTe));
-        $first = self::passages($te->values(), max($ranked, intdiv($places + 1, 2)));
-        $first = [...$first, ...($places > count($first) ? self::passages($other->values(), $places - count($first)) : [])];
+        // His talks are in Telugu and English: Telugu first, whatever language the question is in.
+        $first = self::languageFirst($his->values(), max(1, intdiv($limit, 2)), 'te');
 
         return [...$first, ...self::passages($rest->values(), $limit - count($first))];
+    }
+
+    /** Talks in this language first, then the others: the ranking decides how many, but at least half the places. */
+    private static function languageFirst(Collection $scored, int $places, string $lang): array
+    {
+        $in = fn (array $r) => $r['chunk']->video?->language === $lang;
+        [$same, $other] = $scored->partition($in);
+        $ranked = count(array_filter(self::passages($scored->values(), $places), $in));
+        $first = self::passages($same->values(), max($ranked, intdiv($places + 1, 2)));
+
+        return [...$first, ...($places > count($first) ? self::passages($other->values(), $places - count($first)) : [])];
     }
 
     /** Word search alone, best first. */
