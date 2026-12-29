@@ -912,12 +912,30 @@ class DhyanaMitraTest extends TestCase
         $p = fn (string $lang, string $by) => ['lang' => $lang, 'speaker' => $by, 'start' => 0, 'end' => 90];
         $passages = [$p('en', 'sreedhar'), $p('te', 'sreedhar'), $p('te', 'sir')];
         $clip = fn (int $i) => ['passage' => $i, 'start' => 5, 'end' => 60];
-        $first = fn (int $te, int $clipAt) => ClaudeLlm::teluguFirst(['telugu' => $clip($te), 'clip' => $clip($clipAt), 'also' => $clip(2), 'captions' => [['t' => 0, 'text' => 'x']]], $passages);
+        $first = fn (int $te, int $clipAt) => ClaudeLlm::firstLanguage(['first_language' => $clip($te), 'clip' => $clip($clipAt), 'also' => $clip(2), 'captions' => [['t' => 0, 'text' => 'x']]], $passages, 'en');
 
         $out = $first(1, 0);
         $this->assertSame([1, 0, []], [$out['clip']['passage'], $out['also']['passage'], $out['captions']], 'his Telugu talk leads, the English one is second');
         $this->assertSame(0, $first(2, 0)['clip']['passage'], 'never swaps to the other teacher');
         $this->assertSame(0, $first(-1, 0)['clip']['passage'], 'no Telugu passage: the clip stays');
         $this->assertSame(1, $first(1, 1)['clip']['passage']);
+    }
+
+    public function test_a_kannada_question_gets_kannada_first_and_everyone_else_telugu(): void
+    {
+        $dir = $this->speakerLibrary([]);
+        foreach (['TELUGUTALK1' => 'te', 'KANNADATALK' => 'kn'] as $id => $lang) {
+            file_put_contents("{$dir}/transcripts/{$id}.json", json_encode(['video_id' => $id, 'title' => 'Karma '.$lang, 'language' => $lang, 'segments' => [['start' => 0, 'text' => 'karma కర్మ ಕರ್ಮ']]]));
+        }
+        file_put_contents("{$dir}/videos.json", json_encode(array_fill_keys(['TELUGUTALK1', 'KANNADATALK'], ['type' => 'teaching', 'speaker' => 'sir', 'included' => true])));
+        $this->artisan('mitra:ingest', ['--path' => $dir])->assertSuccessful();
+
+        $this->ask('ಕರ್ಮ', ['lang' => 'kn'])->assertJsonPath('clip.video', 'KANNADATALK')->assertJsonPath('also.video', 'TELUGUTALK1');
+        $this->ask('కర్మ', ['lang' => 'te'])->assertJsonPath('clip.video', 'TELUGUTALK1')->assertJsonPath('also.video', 'KANNADATALK');
+        $this->ask('karma', ['lang' => 'en'])->assertJsonPath('clip.video', 'TELUGUTALK1');
+
+        $p = [['lang' => 'te', 'speaker' => 'sir'], ['lang' => 'kn', 'speaker' => 'sir']];
+        $out = fn (int $best, int $clip, string $asker) => ClaudeLlm::firstLanguage(['first_language' => ['passage' => $best], 'clip' => ['passage' => $clip]], $p, $asker)['clip']['passage'];
+        $this->assertSame([1, 0], [$out(1, 0, 'kn'), $out(0, 1, 'te')]);
     }
 }

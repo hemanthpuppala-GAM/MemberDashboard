@@ -46,6 +46,11 @@ return [
         'te.video' => 1.5, 'te.short' => 1.5, 'te.stream' => 1.35, 'te' => 1.35,
         'kn.video' => 1.1, 'en.video' => 1.1,
     ],
+    // The same for someone asking in Kannada: Kannada talks first, then Telugu.
+    'preference_kn' => [
+        'kn.video' => 1.5, 'kn.short' => 1.5, 'kn.stream' => 1.35, 'kn' => 1.35,
+        'te.video' => 1.1, 'te.short' => 1.1,
+    ],
     // Guruji's talks come before Master Sreedhar's, except on the mind and emotions (anxiety, stress, inner child…),
     // where Master Sreedhar leads: see Retriever::lead.
     'speaker_preference' => ['sir' => 1.0, 'sreedhar' => 0.85],

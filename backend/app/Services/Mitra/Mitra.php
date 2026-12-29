@@ -186,7 +186,7 @@ class Mitra
         $limit ??= (int) config('mitra.passages', 8);
         $script = $u['script'];
         $keywords = array_merge($u['keywords'], preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: []);
-        $passages = self::timed('search', fn () => Retriever::search($keywords, $limit, $text, $vector, $u['question_en'], (bool) ($u['mind_topic'] ?? false)));
+        $passages = self::timed('search', fn () => Retriever::search($keywords, $limit, $text, $vector, $u['question_en'], (bool) ($u['mind_topic'] ?? false), $u['lang']));
         if ($passages === []) {
             return $base + ['found' => false, 'reason' => 'not_in_talks', 'category' => $u['intent'] === 'health' ? 'health' : null, 'flags' => ['health' => $u['intent'] === 'health', 'personal' => $u['intent'] === 'personal', 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut];
         }
@@ -374,7 +374,7 @@ class Mitra
                 return null; // nothing close in meaning: no clip rather than a wrong one
             }
             $words = preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];
-            $passages = array_values(array_filter(Retriever::search($words, 10, $text, $vector), fn ($p) => $p['chunk']->speaker === 'sir'));
+            $passages = array_values(array_filter(Retriever::search($words, 10, $text, $vector, lang: Language::detect($text)['lang']), fn ($p) => $p['chunk']->speaker === 'sir'));
             $pick = ClipPicker::pick($text, $passages);
         } catch (\Throwable $e) {
             report($e);
