@@ -891,4 +891,18 @@ class DhyanaMitraTest extends TestCase
         $this->assertSame('approved', $approved->status);
         $this->ask('జ్ఞానోదయం', ['lang' => 'te'])->assertJsonPath('found', false);
     }
+
+    public function test_master_sreedhar_leads_on_the_mind_and_guruji_on_the_rest(): void
+    {
+        $dir = $this->speakerLibrary([]);
+        $line = 'ఆందోళన మరియు కర్మ గురించి ఒకే మాట';
+        foreach (['GURUJITALK1' => 'Karma', 'SREEDHAR001' => 'Mind | Master Sreedhar'] as $id => $title) {
+            file_put_contents("{$dir}/transcripts/{$id}.json", json_encode(['video_id' => $id, 'title' => $title, 'language' => 'te', 'segments' => [['start' => 0, 'text' => $line]]]));
+        }
+        file_put_contents("{$dir}/videos.json", json_encode(['SREEDHAR001' => ['type' => 'teaching', 'speaker' => 'sreedhar', 'included' => true], 'GURUJITALK1' => ['type' => 'teaching', 'speaker' => 'sir', 'included' => true]]));
+        $this->artisan('mitra:ingest', ['--path' => $dir])->assertSuccessful();
+
+        $this->ask('ఆందోళన', ['lang' => 'te'])->assertJsonPath('clip.speaker', 'sreedhar')->assertJsonPath('also.speaker', 'sir');
+        $this->ask('కర్మ', ['lang' => 'te'])->assertJsonPath('clip.speaker', 'sir')->assertJsonPath('also.speaker', 'sreedhar');
+    }
 }

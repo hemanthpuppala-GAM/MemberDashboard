@@ -51,6 +51,7 @@ class FakeLlm implements MitraLlm
             'keywords' => array_values(array_unique($keywords)),
             'intent' => $intent,
             'region' => 'unknown',
+            'mind_topic' => (bool) preg_match('/anxiety|stress|ఆందోళన/u', $lower),
             'usage' => ['model' => 'fake', 'in' => 0, 'out' => 0],
         ];
     }

@@ -46,7 +46,8 @@ return [
         'te.video' => 1.5, 'te.short' => 1.5, 'te.stream' => 1.35, 'te' => 1.35,
         'kn.video' => 1.1, 'en.video' => 1.1,
     ],
-    // Guruji's own talks come before Master Sreedhar's (mind, emotions, anxiety) when both speak to the question.
+    // Guruji's talks come before Master Sreedhar's, except on the mind and emotions (anxiety, stress, inner child…),
+    // where Master Sreedhar leads: see Retriever::lead.
     'speaker_preference' => ['sir' => 1.0, 'sreedhar' => 0.85],
     // The second teacher's name, as answers write it. (Same names in frontend/src/mitra/copy.js.)
     'sreedhar' => ['en' => 'Master Sreedhar', 'te' => 'మాస్టర్ శ్రీధర్', 'ta' => 'மாஸ்டர் ஸ்ரீதர்', 'kn' => 'ಮಾಸ್ಟರ್ ಶ್ರೀಧರ್', 'hi' => 'मास्टर श्रीधर'],

@@ -186,7 +186,7 @@ class Mitra
         $limit ??= (int) config('mitra.passages', 8);
         $script = $u['script'];
         $keywords = array_merge($u['keywords'], preg_split('/[^\p{L}\p{M}\p{N}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: []);
-        $passages = self::timed('search', fn () => Retriever::search($keywords, $limit, $text, $vector, $u['question_en']));
+        $passages = self::timed('search', fn () => Retriever::search($keywords, $limit, $text, $vector, $u['question_en'], (bool) ($u['mind_topic'] ?? false)));
         if ($passages === []) {
             return $base + ['found' => false, 'reason' => 'not_in_talks', 'category' => $u['intent'] === 'health' ? 'health' : null, 'flags' => ['health' => $u['intent'] === 'health', 'personal' => $u['intent'] === 'personal', 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut];
         }
