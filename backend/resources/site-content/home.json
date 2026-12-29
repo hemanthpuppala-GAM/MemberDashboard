@@ -59,6 +59,13 @@
       "end": "05:00",
       "tz": "Europe/London",
       "zone": "UK"
+    },
+    {
+      "name": "UAE",
+      "start": "04:30",
+      "end": "05:30",
+      "tz": "Asia/Dubai",
+      "zone": "UAE"
     }
   ],
   "joinShortLabel": "Join",

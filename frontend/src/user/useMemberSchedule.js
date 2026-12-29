@@ -27,7 +27,7 @@ export const YOUTUBE_LIVE = {
 
 function bundledDaily() {
   const india = (events.sessionsIndia || []).map((s) => ({ ...s, tz: "Asia/Kolkata", zone: "IST", region: "India" }));
-  const abroad = (events.sessionsAbroad || []).map((s) => ({ ...s, region: s.title?.startsWith("USA") ? "USA" : "UK" }));
+  const abroad = (events.sessionsAbroad || []).map((s) => ({ ...s, region: s.title?.startsWith("USA") ? "USA" : s.zone || "UK" }));
   return [...india, ...abroad];
 }
 
