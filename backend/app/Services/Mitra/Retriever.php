@@ -117,7 +117,14 @@ class Retriever
             return self::passages($scored, $limit);
         }
         [$his, $rest] = $scored->partition(fn ($r) => $r['chunk']->speaker === 'sreedhar');
-        $first = self::passages($his->values(), max(1, intdiv($limit, 2)));
+        $places = max(1, intdiv($limit, 2));
+        // His Telugu talks first, then the others: the ranking decides how many, but Telugu gets at least half of his
+        // places, whatever language the question is in.
+        $isTe = fn (array $r) => $r['chunk']->video?->language === 'te';
+        [$te, $other] = $his->partition($isTe);
+        $ranked = count(array_filter(self::passages($his->values(), $places), $isTe));
+        $first = self::passages($te->values(), max($ranked, intdiv($places + 1, 2)));
+        $first = [...$first, ...($places > count($first) ? self::passages($other->values(), $places - count($first)) : [])];
 
         return [...$first, ...self::passages($rest->values(), $limit - count($first))];
     }
