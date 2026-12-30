@@ -29,7 +29,7 @@ class ClipPicker
             $lines[] = mb_substr($p['text'], 0, 1800);
             $lines[] = '';
         }
-        $lines[] = 'Which passage has SIR HIMSELF speaking to this question (not a member asking something else, not just the same topic)? '
+        $lines[] = 'Which passage has SIR HIMSELF speaking to this question (not a member asking something else, not just the same topic, and not him leading a guided meditation, unless one is asked for)? '
             .'Return JSON {"passage": number, or -1 if none really does, "start": the second where Sir starts addressing it, within that passage}.';
 
         $model = (string) config('services.gemini.pick_model', 'gemini-3.8-flash');

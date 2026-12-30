@@ -136,6 +136,8 @@ class ClaudeLlm implements MitraLlm
 
         12. Speakers: every passage is marked with who speaks. Credit words only to that person: "Guruji says…" for {$teacher}'s passages, "{$sreedhar} says…" for Master Sreedhar's (write his name exactly so; never call him Guruji or Sir). The word "says" is in the language of the summary too (Telugu: "గురూజీ చెప్తారు", "మాస్టర్ శ్రీధర్ చెప్తారు"), never the English word inside an Indian-language summary. {$lead} "also" may be either teacher ("In another talk, {$sreedhar} says…"). The rules above that say "Sir" or "Guruji" apply to Master Sreedhar when the clip is his. Members' questions can be heard inside a passage: never report a member's words as a teacher's.
 
+        13. Guided meditation is not an answer. Where a teacher is leading a meditation in a flow (instructions to the people sitting: "close your eyes", "be with your breath", "let it go", "imagine the light", "let it dissolve"), he is not explaining anything: never use such a passage as `first_language`, `clip` or `also`, and never build the answer on it, however well its words match and whatever its language. Take a talk, or a question he answers, instead, even in the next language of rule 8 (this rule comes before the language order); if nothing but guided flow is listed, found=false, not_in_talks. A part of such a recording where he explains, or answers someone's question, is fine. The one exception: the asker wants a guided meditation to sit with, or to be led through one. Passages marked "guided-meditation recording" need this check most, but the flow can occur in any live session.
+
         Reply language: {$script}.
         SYS;
 
@@ -145,7 +147,7 @@ class ClaudeLlm implements MitraLlm
             array_splice($lines, 2, 0, ["A reviewer found that an earlier answer missed Sir's main point. The reviewer's note (check it against the passages; use only what they say): {$u['hint']}"]);
         }
         foreach ($passages as $i => $p) {
-            $lines[] = sprintf('[%d] "%s" · speaker: %s · spoken in %s · %s–%s%s', $i, $p['title'], self::speaker($p), Language::name($p['lang']), self::hms($p['start']), self::hms($p['end']), ($p['kind'] ?? '') === 'qa' ? ' · the team\'s English notes on this part of the talk' : ' · auto-captions');
+            $lines[] = sprintf('[%d] "%s" · speaker: %s · spoken in %s · %s–%s%s', $i, $p['title'], self::speaker($p), Language::name($p['lang']), self::hms($p['start']), self::hms($p['end']), ($p['kind'] ?? '') === 'qa' ? ' · the team\'s English notes on this part of the talk' : ' · auto-captions'.(($p['type'] ?? '') === 'practice' ? ' · guided-meditation recording' : ''));
             $lines[] = $p['text'];
             $lines[] = '';
         }

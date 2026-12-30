@@ -17,6 +17,7 @@ use App\Services\Mitra\Embeddings;
 use App\Services\Mitra\Llm\ClaudeLlm;
 use App\Services\Mitra\Mitra;
 use App\Services\Mitra\Naming;
+use App\Services\Mitra\Retriever;
 use App\Services\Mitra\Speech;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -937,5 +938,19 @@ class DhyanaMitraTest extends TestCase
         $p = [['lang' => 'te', 'speaker' => 'sir'], ['lang' => 'kn', 'speaker' => 'sir']];
         $out = fn (int $best, int $clip, string $asker) => ClaudeLlm::firstLanguage(['first_language' => ['passage' => $best], 'clip' => ['passage' => $clip]], $p, $asker)['clip']['passage'];
         $this->assertSame([1, 0], [$out(1, 0, 'kn'), $out(0, 1, 'te')]);
+    }
+
+    public function test_a_talk_ranks_above_a_guided_meditation_unless_one_is_asked_for(): void
+    {
+        $dir = $this->speakerLibrary([]);
+        foreach (['GUIDEDFLOW1' => 'light light light let it dissolve', 'TALKEXPLAIN' => 'light is what the soul is made of'] as $id => $text) {
+            file_put_contents("{$dir}/transcripts/{$id}.json", json_encode(['video_id' => $id, 'title' => $id, 'language' => 'te', 'segments' => [['start' => 0, 'text' => $text]]]));
+        }
+        file_put_contents("{$dir}/videos.json", json_encode(['GUIDEDFLOW1' => ['type' => 'practice', 'speaker' => 'sir', 'included' => true], 'TALKEXPLAIN' => ['type' => 'teaching', 'speaker' => 'sir', 'included' => true]]));
+        $this->artisan('mitra:ingest', ['--path' => $dir])->assertSuccessful();
+
+        $first = fn (string $q) => Retriever::search(['light'], 8, $q)[0]['chunk']->code;
+        $this->assertSame('TALKEXPLAIN', $first('what is light'));
+        $this->assertSame('GUIDEDFLOW1', $first('give me a guided meditation on light'));
     }
 }

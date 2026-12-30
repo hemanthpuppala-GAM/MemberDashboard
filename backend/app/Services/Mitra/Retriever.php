@@ -28,6 +28,7 @@ class Retriever
     public static function search(array $keywords, int $limit = 8, ?string $question = null, ?string $vector = null, ?string $questionEn = null, bool $mindTopic = false, ?string $lang = null): array
     {
         $clipLang = self::clipLanguages($lang)[0];
+        $guided = self::wantsGuided($question.' '.$questionEn.' '.implode(' ', $keywords));
         $words = self::wordSearch($keywords);
         $meaning = [];
         if ($question !== null && trim($question) !== '' && Embeddings::configured()) {
@@ -47,7 +48,7 @@ class Retriever
             }
         }
         if ($meaning === []) {
-            return self::lead(self::prefer($words, $clipLang), $limit, $mindTopic, $clipLang);
+            return self::lead(self::prefer($words, $clipLang, $guided), $limit, $mindTopic, $clipLang);
         }
 
         // Both searches vote (reciprocal rank fusion): a passage near the top of either list ranks high, and one
@@ -67,9 +68,15 @@ class Retriever
         }
         arsort($fused);
         $scored = self::prefer(collect($fused)->filter(fn ($s, $id) => isset($chunks[$id]))
-            ->map(fn ($s, $id) => ['chunk' => $chunks[$id], 'score' => round($s * 1000, 2)])->values(), $clipLang);
+            ->map(fn ($s, $id) => ['chunk' => $chunks[$id], 'score' => round($s * 1000, 2)])->values(), $clipLang, $guided);
 
         return self::lead($scored, $limit, $mindTopic, $clipLang);
+    }
+
+    /** Does the asker want a guided meditation itself (not an explanation)? */
+    public static function wantsGuided(string $text): bool
+    {
+        return (bool) preg_match('/guided|గైడెడ్|ಗೈಡೆಡ್|गाइडेड|கைடட்/iu', $text);
     }
 
     /**
@@ -100,17 +107,20 @@ class Retriever
      * Guruji's preferred sources first: Telugu, and edited videos before past live streams (config mitra.preference).
      * A multiplier on the score, so a clearly better passage in another language or a stream still comes first.
      */
-    private static function prefer(Collection $scored, string $clipLang): Collection
+    private static function prefer(Collection $scored, string $clipLang, bool $guided): Collection
     {
         $weights = (array) config($clipLang === 'kn' ? 'mitra.preference_kn' : 'mitra.preference', []);
         if ($weights === [] || $scored->isEmpty()) {
             return $scored;
         }
-        $videos = MitraVideo::whereIn('id', $scored->map(fn ($r) => $r['chunk']->video_id)->unique()->values())->get(['id', 'language', 'format'])->keyBy('id');
+        $videos = MitraVideo::whereIn('id', $scored->map(fn ($r) => $r['chunk']->video_id)->unique()->values())->get(['id', 'language', 'format', 'type'])->keyBy('id');
         $lead = (array) config('mitra.speaker_preference', []);
-        $w = function (MitraChunk $c) use ($videos, $weights, $lead): float {
+        $w = function (MitraChunk $c) use ($videos, $weights, $lead, $guided): float {
             $v = $videos[$c->video_id] ?? null;
             $by = (float) ($lead[$c->speaker] ?? 1.0); // Guruji first
+            if (! $guided && $v?->type === 'practice' && $c->source !== 'qa') {
+                $by *= (float) config('mitra.guided_weight', 0.5); // a guided meditation flows, it does not explain
+            }
 
             return $by * ($v ? (float) ($weights["{$v->language}.{$v->format}"] ?? $weights[$v->language] ?? 1.0) : 1.0);
         };
