@@ -28,6 +28,7 @@ class Ingest
         $overrides = is_file("{$path}/videos.json") ? (json_decode((string) file_get_contents("{$path}/videos.json"), true) ?: []) : [];
         self::$formats = is_file("{$path}/formats.json") ? (json_decode((string) file_get_contents("{$path}/formats.json"), true) ?: []) : [];
         self::$speakers = is_file("{$path}/speakers.json") ? (json_decode((string) file_get_contents("{$path}/speakers.json"), true) ?: []) : [];
+        self::$guided = is_file("{$path}/guided.json") ? (json_decode((string) file_get_contents("{$path}/guided.json"), true) ?: []) : [];
         $stats = ['videos' => 0, 'chunks' => 0, 'qa' => 0, 'skipped' => []];
 
         foreach (glob("{$path}/transcripts/*.json") ?: [] as $file) {
@@ -95,6 +96,18 @@ class Ingest
     /** @var array<string, list<array{0: int, 1: int, 2: string}>> video id => [from, to, speaker] where someone other than the main speaker talks */
     private static array $speakers = [];
 
+    /** Is a guided meditation being led at this second? (database/mitra/guided.json: video id => [[from, to], ...]) */
+    private static function guidedAt(string $code, float $t): bool
+    {
+        foreach (self::$guided[$code] ?? [] as [$from, $to]) {
+            if ($t >= $from && $t < $to) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /** Who is speaking at this second: sir | sreedhar | other. */
     private static function speakerAt(MitraVideo $video, float $t): string
     {
@@ -106,6 +119,9 @@ class Ingest
 
         return $video->mainSpeaker();
     }
+
+    /** @var array<string, list<array{int, int}>> */
+    private static array $guided = [];
 
     /** @var array<string, string> video id => video | stream | short (database/mitra/formats.json) */
     private static array $formats = [];
@@ -143,7 +159,8 @@ class Ingest
         $buf = [];
         $bufStart = null;
         $who = null;
-        $flush = function (?float $nextStart) use (&$rows, &$buf, &$bufStart, &$who, $video) {
+        $led = false;
+        $flush = function (?float $nextStart) use (&$rows, &$buf, &$bufStart, &$who, &$led, $video) {
             if ($buf === []) {
                 return;
             }
@@ -152,7 +169,7 @@ class Ingest
             if ($text !== '') {
                 $rows[] = [
                     'video_id' => $video->id, 'code' => $video->code, 'source' => 'transcript',
-                    'start_s' => (int) floor($bufStart), 'end_s' => max($end, (int) floor($bufStart) + 1), 'lang' => $video->language, 'speaker' => $who,
+                    'start_s' => (int) floor($bufStart), 'end_s' => max($end, (int) floor($bufStart) + 1), 'lang' => $video->language, 'speaker' => $who, 'guided' => $led,
                     'text' => $text, 'text_en' => null, 'question' => null, 'answer' => null,
                     'search_text' => MitraChunk::searchable($text),
                 ];
@@ -162,12 +179,15 @@ class Ingest
         };
         foreach ($segments as $i => $s) {
             $start = (float) $s['start'];
-            // A passage never mixes a teacher with a guest or a member's own long talk.
+            // A passage never mixes a teacher with a guest or a member's own long talk, nor a guided meditation with
+            // the talk before it or the questions after it.
             $now = self::speakerAt($video, $start);
-            if ($buf !== [] && $now !== $who) {
+            $guided = self::guidedAt($video->code, $start);
+            if ($buf !== [] && ($now !== $who || $guided !== $led)) {
                 $flush($start);
             }
             $who = $now;
+            $led = $guided;
             if ($bufStart === null) {
                 $bufStart = $start;
             }
@@ -219,6 +239,11 @@ class Ingest
         }
         fclose($fh);
 
+        // A video whose notes were all taken out of the sheet loses them here too (never on an unreadable, empty sheet).
+        if ($byVideo !== []) {
+            MitraChunk::where('source', 'qa')->whereNotIn('code', array_map('strval', array_keys($byVideo)))->delete();
+        }
+
         $n = 0;
         foreach ($byVideo as $code => $rows) {
             $video = MitraVideo::firstOrNew(['code' => $code]);
@@ -242,9 +267,12 @@ class Ingest
                 if ($next !== null && $next > $start + 30) {
                     $end = min($end, $next);
                 }
+                foreach (self::$guided[$code] ?? [] as [$from]) {
+                    $end = $from > $start ? min($end, $from) : $end; // stop where the guided meditation begins
+                }
                 $inserts[] = [
                     'video_id' => $video->id, 'code' => $code, 'source' => 'qa', 'start_s' => (int) $start, 'end_s' => (int) $end, 'lang' => 'en',
-                    'speaker' => self::speakerAt($video, (float) ($r['at'] ?? $start)),
+                    'speaker' => self::speakerAt($video, (float) ($r['at'] ?? $start)), 'guided' => self::guidedAt($code, (float) ($r['at'] ?? $start)),
                     'text' => $r['a'] !== '' ? $r['a'] : $r['q'], 'text_en' => $r['a'] !== '' ? $r['a'] : null, 'question' => $r['q'] !== '' ? $r['q'] : null, 'answer' => $r['a'] !== '' ? $r['a'] : null,
                     'search_text' => MitraChunk::searchable($r['q'], $r['a']),
                 ];

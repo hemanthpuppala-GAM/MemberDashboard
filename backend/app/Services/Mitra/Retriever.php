@@ -28,11 +28,12 @@ class Retriever
     public static function search(array $keywords, int $limit = 8, ?string $question = null, ?string $vector = null, ?string $questionEn = null, bool $mindTopic = false, ?string $lang = null): array
     {
         $clipLang = self::clipLanguages($lang)[0];
-        $words = self::wordSearch($keywords);
+        $guided = self::wantsGuided($question.' '.$questionEn.' '.implode(' ', $keywords));
+        $words = self::wordSearch($keywords, $guided);
         $meaning = [];
         if ($question !== null && trim($question) !== '' && Embeddings::configured()) {
             try {
-                $allowed = self::allowed();
+                $allowed = self::allowed($guided);
                 $also = $questionEn !== null && trim($questionEn) !== '' && mb_strtolower(trim($questionEn)) !== mb_strtolower(trim($question))
                     ? Embeddings::question($questionEn) : null;
                 $meaning = Embeddings::nearest($question, $allowed, self::FUSE_DEPTH, $vector, $also);
@@ -72,6 +73,12 @@ class Retriever
         return self::lead($scored, $limit, $mindTopic, $clipLang);
     }
 
+    /** Does the asker want a guided meditation itself (not an explanation)? */
+    public static function wantsGuided(string $text): bool
+    {
+        return (bool) preg_match('/guided|గైడెడ్|ಗೈಡೆಡ್|गाइडेड|கைடட்/iu', $text);
+    }
+
     /**
      * The order of clip languages: Telugu, Kannada, English; Kannada first for someone asking in Kannada.
      *
@@ -88,12 +95,12 @@ class Retriever
      *
      * @return array<int, true>
      */
-    public static function allowed(): array
+    public static function allowed(bool $guided = false): array
     {
         $sig = MitraVideo::max('updated_at').'|'.MitraChunk::max('id').'|'.MitraChunk::count();
 
-        return Cache::remember('mitra.allowed.'.md5($sig), 3600, fn () => array_fill_keys(MitraChunk::query()
-            ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS)->pluck('mitra_chunks.id')->all(), true));
+        return Cache::remember('mitra.allowed.'.($guided ? 'guided.' : '').md5($sig), 3600, fn () => array_fill_keys(MitraChunk::query()
+            ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS)->whereIn('mitra_chunks.guided', $guided ? [false, true] : [false])->pluck('mitra_chunks.id')->all(), true));
     }
 
     /**
@@ -147,7 +154,7 @@ class Retriever
     }
 
     /** Word search alone, best first. */
-    private static function wordSearch(array $keywords): Collection
+    private static function wordSearch(array $keywords, bool $guided): Collection
     {
         $kws = self::keywords($keywords);
         if ($kws === []) {
@@ -156,12 +163,13 @@ class Retriever
 
         // How many passages each word appears in: a rare word ("ghee", "ಗ್ರಹಣ") says far more than a common one
         // ("mind", "energy"). Candidates come from the rarest words first, so common words cannot crowd them out.
-        $base = fn () => MitraChunk::query()->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS);
+        $flow = $guided ? [false, true] : [false]; // guided meditations only for someone who asks for one
+        $base = fn () => MitraChunk::query()->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS)->whereIn('mitra_chunks.guided', $flow);
         $indexed = Terms::ready();
         if ($indexed) {
             // The word index: each count is an index lookup, not a scan of every passage.
             $terms = fn () => DB::table('mitra_terms')->join('mitra_chunks', 'mitra_chunks.id', '=', 'mitra_terms.chunk_id')
-                ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS);
+                ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS)->whereIn('mitra_chunks.guided', $flow);
             $total = max(1, $base()->count());
             $df = [];
             foreach ($kws as $kw) {
@@ -290,7 +298,7 @@ class Retriever
 
     private static function someoneElseBetween(MitraChunk $c, int $from, int $to): bool
     {
-        return MitraChunk::where('video_id', $c->video_id)->where('speaker', '!=', $c->speaker)
+        return MitraChunk::where('video_id', $c->video_id)->where(fn ($q) => $q->where('speaker', '!=', $c->speaker)->orWhere('guided', '!=', $c->guided))
             ->where('start_s', '<', $to)->where('end_s', '>', $from)->exists();
     }
 
@@ -305,7 +313,9 @@ class Retriever
         $before = $near()->where('end_s', '<=', $start)->orderByDesc('start_s')->first();
         $after = $near()->where('start_s', '>=', $end)->orderBy('start_s')->first();
 
-        return [$before?->speaker === $c->speaker ? $before : null, $after?->speaker === $c->speaker ? $after : null];
+        $same = fn (?MitraChunk $x) => $x !== null && $x->speaker === $c->speaker && $x->guided === $c->guided;
+
+        return [$same($before) ? $before : null, $same($after) ? $after : null];
     }
 
     /**

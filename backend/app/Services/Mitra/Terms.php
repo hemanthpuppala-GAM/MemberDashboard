@@ -42,7 +42,7 @@ class Terms
         }
 
         return (int) DB::table('mitra_terms')->join('mitra_chunks', 'mitra_chunks.id', '=', 'mitra_terms.chunk_id')
-            ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS)
+            ->join('mitra_videos as v', 'v.id', '=', 'mitra_chunks.video_id')->where('v.included', true)->whereIn('mitra_chunks.speaker', MitraChunk::TEACHERS)->where('mitra_chunks.guided', false)
             ->where(fn ($q) => self::where($q, $word))->distinct()->count('mitra_terms.chunk_id');
     }
 

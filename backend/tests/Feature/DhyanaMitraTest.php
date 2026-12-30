@@ -17,6 +17,7 @@ use App\Services\Mitra\Embeddings;
 use App\Services\Mitra\Llm\ClaudeLlm;
 use App\Services\Mitra\Mitra;
 use App\Services\Mitra\Naming;
+use App\Services\Mitra\Retriever;
 use App\Services\Mitra\Speech;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -937,5 +938,39 @@ class DhyanaMitraTest extends TestCase
         $p = [['lang' => 'te', 'speaker' => 'sir'], ['lang' => 'kn', 'speaker' => 'sir']];
         $out = fn (int $best, int $clip, string $asker) => ClaudeLlm::firstLanguage(['first_language' => ['passage' => $best], 'clip' => ['passage' => $clip]], $p, $asker)['clip']['passage'];
         $this->assertSame([1, 0], [$out(1, 0, 'kn'), $out(0, 1, 'te')]);
+    }
+
+    public function test_the_guided_part_of_a_session_is_not_an_answer_but_the_questions_after_it_are(): void
+    {
+        $dir = $this->speakerLibrary([]);
+        $lines = [0 => 'karma talk before', 30 => 'more karma talk', 100 => 'light close your eyes', 160 => 'light let it dissolve', 300 => 'question about karma', 330 => 'light is what the soul is made of'];
+        file_put_contents("{$dir}/transcripts/GUIDEDTITLE.json", json_encode(['video_id' => 'GUIDEDTITLE', 'title' => 'Guided Meditation', 'language' => 'te', 'segments' => array_map(fn ($t, $x) => ['start' => $t, 'text' => $x], array_keys($lines), $lines)]));
+        file_put_contents("{$dir}/videos.json", json_encode(['GUIDEDTITLE' => ['type' => 'practice', 'speaker' => 'sir', 'included' => true]]));
+        file_put_contents("{$dir}/guided.json", json_encode(['GUIDEDTITLE' => [[100, 300]]]));
+        $this->artisan('mitra:ingest', ['--path' => $dir])->assertSuccessful();
+
+        $flow = MitraChunk::where('code', 'GUIDEDTITLE')->where('guided', true)->orderBy('start_s')->get();
+        $this->assertSame([100], $flow->pluck('start_s')->all());
+        $this->assertStringNotContainsString('karma', $flow->implode('text', ' '), 'the talk and the questions are passages of their own');
+
+        $texts = fn (string $q) => implode(' ', array_column(Retriever::search(['light'], 8, $q), 'text'));
+        $this->assertStringContainsString('soul is made of', $texts('what is light'), 'Q&A after the meditation answers, whatever the title');
+        $this->assertStringNotContainsString('dissolve', $texts('what is light'));
+        $this->assertStringContainsString('dissolve', $texts('give me a guided meditation on light'));
+    }
+
+    public function test_notes_taken_out_of_the_sheet_leave_the_library(): void
+    {
+        $dir = $this->speakerLibrary([]);
+        $sheet = fn (string ...$codes) => file_put_contents("{$dir}/qa.csv", "Video Link,Question,Answer\n".implode('', array_map(fn ($c) => "https://www.youtube.com/watch?v={$c},What is light? [00:01:00],Light is the soul. [00:01:10]\n", $codes)));
+        $notes = fn () => MitraChunk::where('source', 'qa')->orderBy('code')->pluck('code')->all();
+
+        $sheet('NOTESVIDEO1', 'NOTESVIDEO2');
+        $this->artisan('mitra:ingest', ['--path' => $dir])->assertSuccessful();
+        $this->assertSame(['NOTESVIDEO1', 'NOTESVIDEO2'], $notes());
+
+        $sheet('NOTESVIDEO1');
+        $this->artisan('mitra:ingest', ['--path' => $dir])->assertSuccessful();
+        $this->assertSame(['NOTESVIDEO1'], $notes());
     }
 }
