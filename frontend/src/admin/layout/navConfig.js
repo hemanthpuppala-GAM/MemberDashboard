@@ -58,6 +58,7 @@ export const NAV = [
     type: "group", key: "volunteers", label: "Volunteers", icon: HeartHandshake,
     items: [
       { to: "/admin/volunteers", label: "Applications", icon: Inbox, permission: "volunteers.view" },
+      { to: "/admin/volunteers/events", label: "Event requests", icon: CalendarClock, permission: "volunteers.view" },
       { to: "/admin/volunteers/categories", label: "Categories", icon: ListChecks, permission: "volunteers.view" },
     ],
   },
@@ -105,6 +106,7 @@ export const BREADCRUMB_RULES = [
   { pattern: /^\/admin\/registration-forms\/([^/]+)\/results\/?$/, crumbs: (m) => ["Engage", "Registration Forms", m[1], "Results"] },
   { pattern: /^\/admin\/registration-forms\/([^/]+)\/?$/, crumbs: (m) => ["Engage", "Registration Forms", m[1]] },
   { pattern: /^\/admin\/registration-forms\/?$/, crumbs: () => ["Engage", "Registration Forms"] },
+  { pattern: /^\/admin\/volunteers\/events\/?$/, crumbs: () => ["Volunteers", "Event requests"] },
   { pattern: /^\/admin\/volunteers\/categories\/?$/, crumbs: () => ["Volunteers", "Categories"] },
   { pattern: /^\/admin\/volunteers\/?$/, crumbs: () => ["Volunteers", "Applications"] },
   { pattern: /^\/admin\/reports\/?$/, crumbs: () => ["Reports"] },

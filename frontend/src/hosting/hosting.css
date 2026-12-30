@@ -1,0 +1,273 @@
+/* Volunteer events: the event form (member area + admin) and the public event page. */
+.hf {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.hf-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hf-legend,
+.hf-field > span {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--a-text-primary, #2e3a33);
+}
+.hf-group .hf-legend:not(:first-child) {
+  margin-top: 8px;
+}
+.hf-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.hf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.hf-field.full {
+  grid-column: 1 / -1;
+}
+.hf-field small {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--a-text-muted, #5a5546);
+}
+.hf .hf-err,
+.ev .hf-err {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--a-danger, #9b2c2c);
+}
+.hf-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--a-border, rgba(138, 111, 52, 0.4));
+  background: var(--a-bg-base, #fffdf8);
+  color: var(--a-text-primary, #12201a);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+textarea.hf-input {
+  line-height: 1.55;
+  resize: vertical;
+}
+.hf-input::placeholder {
+  color: var(--a-text-faint, #8b8471);
+}
+.hf-input:focus {
+  outline: none;
+  border-color: #a8853a;
+  box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.25);
+}
+.hf-input.bad {
+  border-color: var(--a-danger, #b04646);
+}
+.hf-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hf-choice label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--a-border, rgba(138, 111, 52, 0.4));
+  background: var(--a-bg-base, #fffdf8);
+  color: var(--a-text-primary, #2e3a33);
+  font-size: 14.5px;
+  cursor: pointer;
+}
+.hf-choice label.on {
+  border-color: #14241c;
+  background: #14241c;
+  color: #e8cf83;
+  font-weight: 600;
+}
+.hf-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.hf-choice label:focus-within {
+  box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.45);
+}
+.hf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(138, 111, 52, 0.55);
+  background: transparent;
+  color: var(--a-text-primary, #14241c);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.hf-btn:hover {
+  background: rgba(201, 162, 74, 0.14);
+}
+.hf-btn.gold {
+  border-color: transparent;
+  background: linear-gradient(135deg, #e8cf83, #c9a24a 60%, #b8923f);
+  color: #14241c;
+}
+.hf-btn.gold:hover {
+  filter: brightness(1.05);
+}
+.hf-btn:focus-visible {
+  outline: 3px solid rgba(201, 162, 74, 0.6);
+  outline-offset: 2px;
+}
+.hf-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.hf-btn.small {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 13.5px;
+}
+
+/* Public event page */
+.ev {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+.ev h1 {
+  margin: 0;
+  font-weight: 500;
+  font-size: clamp(34px, 4.4vw, 56px);
+  line-height: 1.06;
+  color: #12201a;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.ev-kind {
+  margin: 0 0 10px;
+  font-size: 15px;
+  color: #7a5e22;
+  font-weight: 600;
+}
+.ev-facts {
+  margin: 24px 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.ev-facts div {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1b3328;
+}
+.ev-facts svg {
+  margin-top: 2px;
+  color: #a8853a;
+}
+.ev-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ev-facts dd small {
+  display: block;
+  font-size: 14px;
+  color: #5a5546;
+}
+.ev-facts a {
+  color: #7a4a0a;
+}
+.ev-about {
+  margin: 0;
+  max-width: 62ch;
+  white-space: pre-line;
+  font-size: 16.5px;
+  line-height: 1.65;
+  color: #2e3a33;
+  overflow-wrap: anywhere;
+}
+.ev-card {
+  padding: clamp(20px, 2.6vw, 30px);
+  border-radius: 22px;
+  background: #fffdf8;
+  border: 1px solid rgba(138, 111, 52, 0.22);
+  box-shadow: 0 14px 34px -18px rgba(60, 42, 16, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.ev-card h2 {
+  margin: 0;
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.15;
+  color: #12201a;
+}
+.ev-card p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: #2e3a33;
+}
+.ev-card.done {
+  background: linear-gradient(165deg, #1b3328, #14241c);
+  border-color: transparent;
+}
+.ev-card.done h2 {
+  color: #e8cf83;
+}
+.ev-card.done p {
+  color: rgba(246, 241, 230, 0.86);
+}
+.ev-card.done .hf-btn:not(.gold) {
+  color: #f6f1e6;
+  border-color: rgba(232, 207, 131, 0.5);
+}
+.ev-card .hf-btn.gold {
+  width: 100%;
+  min-height: 52px;
+  font-size: 16px;
+}
+
+@media (max-width: 860px) {
+  .ev {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ev-card.done {
+    order: -1; /* the WhatsApp button is the first thing they see after registering */
+  }
+}
+@media (max-width: 560px) {
+  .hf-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -66,7 +66,7 @@ export default function Sidebar({ onNavigate }) {
       )}
 
       <nav className="flex flex-1 flex-col gap-1" onClick={() => !hasActiveSit && onNavigate?.()}>
-        {NAV.map(({ to, end, icon: Icon, label }) => (
+        {NAV.filter((n) => !n.volunteersOnly || user?.volunteer).map(({ to, end, icon: Icon, label }) => (
           <NavLink
             key={to}
             to={to}

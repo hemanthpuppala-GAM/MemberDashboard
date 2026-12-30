@@ -162,6 +162,11 @@ export const api = {
   reorderVolunteerCategories: (categoryIds) =>
     apiFetch("/admin/volunteer-categories/reorder", { method: "PUT", body: { category_ids: categoryIds } }),
 
+  volunteerEvents: () => apiFetch("/admin/volunteer-events"),
+  updateVolunteerEvent: (id, payload) => apiFetch(`/admin/volunteer-events/${id}`, { method: "PUT", body: payload }),
+  decideVolunteerEvent: (id, status, note) => apiFetch(`/admin/volunteer-events/${id}/decide`, { method: "POST", body: { status, note } }),
+  cancelVolunteerEvent: (id, note) => apiFetch(`/admin/volunteer-events/${id}/cancel`, { method: "POST", body: { note } }),
+  volunteerEventPeople: (id) => apiFetch(`/admin/volunteer-events/${id}/registrations`),
   volunteerApplications: (params = {}) => apiFetch(`/admin/volunteer-applications?${new URLSearchParams({ per_page: 20, ...params })}`),
   updateVolunteerApplicationStatus: (id, status) =>
     apiFetch(`/admin/volunteer-applications/${id}/status`, { method: "PATCH", body: { status } }),
@@ -351,6 +356,8 @@ export const publicApi = {
   contactChannels: () => apiFetch("/contact-channels", { auth: false }),
   donationMethods: () => apiFetch("/donation-methods", { auth: false }),
   broadcasts: (page) => apiFetch(`/broadcasts/active${page ? `?page=${encodeURIComponent(page)}` : ""}`, { auth: false }),
+  volunteerEvent: (slug, token) => apiFetch(`/volunteer-events/${encodeURIComponent(slug)}${token ? `?r=${encodeURIComponent(token)}` : ""}`, { auth: false }),
+  registerForVolunteerEvent: (slug, payload) => apiFetch(`/volunteer-events/${encodeURIComponent(slug)}/register`, { method: "POST", body: payload, auth: false }),
   kidsProgram: () => apiFetch("/kids/program", { auth: false }),
   registrationForm: (slug) => apiFetch(`/registration-forms/${slug}`, { auth: false }),
   submitRegistration: (slug, payload) => apiFetch(`/registration-forms/${slug}/submit`, { method: "POST", body: payload, auth: false }),

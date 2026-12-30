@@ -101,6 +101,14 @@ export const memberAuthApi = {
   updatePassword: (payload) => memberFetch("/member/password", { method: "PUT", body: payload }),
   contact: (payload) => memberFetch("/contact", { method: "POST", body: payload }),
 
+  // Events this volunteer holds
+  events: () => memberFetch("/member/events"),
+  proposeEvent: (payload) => memberFetch("/member/events", { method: "POST", body: payload }),
+  updateEvent: (id, payload) => memberFetch(`/member/events/${id}`, { method: "PUT", body: payload }),
+  eventWhatsapp: (id, whatsapp_url, tell_everyone) => memberFetch(`/member/events/${id}/whatsapp`, { method: "PUT", body: { whatsapp_url, tell_everyone } }),
+  cancelEvent: (id) => memberFetch(`/member/events/${id}/cancel`, { method: "POST" }),
+  eventPeople: (id) => memberFetch(`/member/events/${id}/registrations`),
+
   // Kids Meditation Circle — the parent's own household
   kids: () => memberFetch("/member/kids"),
   saveKids: (payload) => memberFetch("/member/kids", { method: "POST", body: payload }),

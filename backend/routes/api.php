@@ -57,6 +57,7 @@ use App\Http\Controllers\Api\Public\Languages\LanguageController;
 use App\Http\Controllers\Api\Public\Languages\UiStringController;
 use App\Http\Controllers\Api\Public\Member\JournalController;
 use App\Http\Controllers\Api\Public\Member\KidsController as MemberKidsController;
+use App\Http\Controllers\Api\Public\Member\HostedEventController;
 use App\Http\Controllers\Api\Public\Member\LiveSessionController;
 use App\Http\Controllers\Api\Public\Member\OverviewController as MemberOverviewController;
 use App\Http\Controllers\Api\Public\Member\PracticeSessionController;
@@ -65,6 +66,8 @@ use App\Http\Controllers\Api\Public\Member\ReferralController;
 use App\Http\Controllers\Api\Public\Mitra\MitraController;
 use App\Http\Controllers\Api\Public\People\ContactController;
 use App\Http\Controllers\Api\Public\People\VolunteerApplicationController;
+use App\Http\Controllers\Api\Public\Volunteers\VolunteerEventController;
+use App\Http\Controllers\Api\Admin\Volunteers\VolunteerEventController as AdminVolunteerEventController;
 use App\Http\Controllers\Api\Public\Settings\SettingController;
 use App\Http\Controllers\Api\Public\Site\SiteContentController;
 use App\Http\Controllers\Api\Public\Support\GrievanceController;
@@ -107,6 +110,10 @@ Route::prefix('v1')->group(function () {
 
     Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:5,1');
     Route::post('/volunteer-applications', [VolunteerApplicationController::class, 'store'])->middleware('throttle:5,1');
+
+    // Events held by volunteers (approved by admin): details and registration.
+    Route::get('/volunteer-events/{slug}', [VolunteerEventController::class, 'show']);
+    Route::post('/volunteer-events/{slug}/register', [VolunteerEventController::class, 'register'])->middleware('throttle:10,1,event-register');
 
     Route::get('/kids/program', [KidsProgramController::class, 'show']);
     // Grievance cell: only the grievance chief can read what is sent here.
@@ -167,6 +174,14 @@ Route::prefix('v1')->group(function () {
             Route::get('/live-sessions', [LiveSessionController::class, 'index']);
             Route::get('/referral', [ReferralController::class, 'index']);
             Route::put('/profile', [MemberProfileController::class, 'update']);
+
+            // Events this volunteer holds.
+            Route::get('/events', [HostedEventController::class, 'index']);
+            Route::post('/events', [HostedEventController::class, 'store'])->middleware('throttle:10,1,event-propose');
+            Route::put('/events/{event}', [HostedEventController::class, 'update']);
+            Route::put('/events/{event}/whatsapp', [HostedEventController::class, 'whatsapp'])->middleware('throttle:10,1,event-whatsapp');
+            Route::post('/events/{event}/cancel', [HostedEventController::class, 'cancel']);
+            Route::get('/events/{event}/registrations', [HostedEventController::class, 'registrations']);
 
             // Kids Meditation Circle: the parent's own household, consents and photo choices.
             Route::get('/kids', [MemberKidsController::class, 'show']);
@@ -320,6 +335,15 @@ Route::prefix('v1')->group(function () {
             Route::get('/volunteer-applications/export', [AdminVolunteerApplicationController::class, 'export']);
             Route::get('/volunteer-applications/{volunteerApplication}', [AdminVolunteerApplicationController::class, 'show']);
         });
+        // Events proposed by volunteers
+        Route::middleware('permission:volunteers.view')->get('/volunteer-events', [AdminVolunteerEventController::class, 'index']);
+        Route::middleware('permission:volunteers.view')->get('/volunteer-events/{event}/registrations', [AdminVolunteerEventController::class, 'registrations']);
+        Route::middleware('permission:volunteers.edit')->group(function () {
+            Route::put('/volunteer-events/{event}', [AdminVolunteerEventController::class, 'update']);
+            Route::post('/volunteer-events/{event}/decide', [AdminVolunteerEventController::class, 'decide']);
+            Route::post('/volunteer-events/{event}/cancel', [AdminVolunteerEventController::class, 'cancel']);
+        });
+
         Route::middleware('permission:volunteers.edit')->patch('/volunteer-applications/{volunteerApplication}/status', [AdminVolunteerApplicationController::class, 'update']);
         Route::middleware('permission:volunteers.delete')->delete('/volunteer-applications/{volunteerApplication}', [AdminVolunteerApplicationController::class, 'destroy']);
 

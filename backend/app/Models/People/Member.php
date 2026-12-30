@@ -137,6 +137,8 @@ class Member extends Authenticatable
             'oauth_provider' => $this->oauth_provider,
             // On the support team as a volunteer → the member area shows a "Support desk" link.
             'support_desk' => $this->email && SupportAgent::where('kind', 'volunteer')->where('is_active', true)->where('email', strtolower($this->email))->exists(),
+            // 'approved' volunteers may hold events; 'waiting' = form sent, not approved yet; null = not a volunteer.
+            'volunteer' => \App\Services\Volunteers\VolunteerEvents::standing($this),
         ];
     }
 }
