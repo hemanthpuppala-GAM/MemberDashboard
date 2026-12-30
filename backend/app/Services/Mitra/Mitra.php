@@ -9,6 +9,7 @@ use App\Models\Mitra\MitraAnswerAlias;
 use App\Models\Mitra\MitraShare;
 use App\Models\Mitra\MitraVideo;
 use App\Models\People\Member;
+use App\Models\Settings\Setting;
 use App\Services\Mitra\Llm\ClaudeLlm;
 use App\Services\Mitra\Llm\FakeLlm;
 use App\Services\Mitra\Llm\LlmUnavailable;
@@ -86,7 +87,7 @@ class Mitra
         // Partial answers (what Guruji says in general, when he never spoke about the asker's exact case) came later:
         // an earlier "not in the talks" is asked afresh once, so such a question can get its partial answer now.
         if ($cached && ! $cached->found && in_array($cached->reason, ['not_in_talks', 'unclear'], true) && $cached->status !== 'approved'
-            && $cached->created_at < Carbon::parse(self::PARTIAL_SINCE) && Carbon::now() >= Carbon::parse(self::PARTIAL_SINCE)) {
+            && $cached->created_at < self::partialSince() && Carbon::now() >= self::partialSince()) {
             $cached = null;
         }
         // Answered before meaning search went on and never approved: answer it again with the better search.
@@ -243,6 +244,12 @@ class Mitra
 
     /** When partial answers started (widened to specific details on 24 Dec): earlier "not in the talks" replies are asked afresh. */
     public const PARTIAL_SINCE = '2026-12-24 16:00:00';
+
+    /** The setting is written by the migration that ships a wider rule, so the date is the moment it went live. */
+    public static function partialSince(): Carbon
+    {
+        return Carbon::parse(Setting::where('key', 'mitra.partial_since')->value('value') ?: self::PARTIAL_SINCE);
+    }
 
     /** When meaning search went on (null while it is off): unapproved answers from before it are not reused. */
     public static function meaningSince(): ?Carbon

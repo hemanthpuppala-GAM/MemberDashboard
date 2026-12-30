@@ -154,12 +154,12 @@ class DhyanaMitraTest extends TestCase
     public function test_old_not_found_replies_are_asked_again_for_partial_answers_and_the_flag_reaches_the_page(): void
     {
         $this->ingest();
-        MitraVideo::query()->update(['updated_at' => Carbon::parse(Mitra::PARTIAL_SINCE)->subDays(3)]);
-        $this->travelTo(Carbon::parse(Mitra::PARTIAL_SINCE)->subDay());
+        MitraVideo::query()->update(['updated_at' => Mitra::partialSince()->subDays(3)]);
+        $this->travelTo(Mitra::partialSince()->subDay());
         $first = $this->ask('నా అనుభవం గురించి చెప్పండి')->assertJsonPath('reason', 'not_in_talks')->json('code');
         $this->assertSame($first, $this->ask('నా అనుభవం గురించి చెప్పండి')->json('code'), 'before the change: served from the store');
 
-        $this->travelTo(Carbon::parse(Mitra::PARTIAL_SINCE)->addHour());
+        $this->travelTo(Mitra::partialSince()->addHour());
         $again = $this->ask('నా అనుభవం గురించి చెప్పండి')->json('code');
         $this->assertNotSame($first, $again, 'an old "not in the talks" is asked afresh once');
         $this->assertSame($again, $this->ask('నా అనుభవం గురించి చెప్పండి')->json('code'), 'and the new reply is then reused');
