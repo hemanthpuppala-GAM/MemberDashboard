@@ -24,7 +24,7 @@ class VolunteerEvents
 
     private const PHONE = ['required', 'string', 'regex:/^[0-9+()\-.\s]{7,30}$/'];
 
-    /** 'approved' (may propose events), 'waiting' (form sent, not approved yet) or null (not a volunteer). */
+    /** Shown to the admin who decides: 'approved' volunteer, 'waiting' (form sent, not approved yet) or null (no volunteer form). */
     public static function standing(Member $member): ?string
     {
         $email = strtolower(trim((string) $member->email));
@@ -33,6 +33,12 @@ class VolunteerEvents
             ->pluck('status');
 
         return $statuses->contains('approved') ? 'approved' : ($statuses->isNotEmpty() ? 'waiting' : null);
+    }
+
+    /** Who asked, for the admin. */
+    public static function host(?Member $member): ?array
+    {
+        return $member ? $member->only(['id', 'name', 'email', 'phone', 'member_code']) + ['volunteer' => self::standing($member)] : null;
     }
 
     public static function rules(): array

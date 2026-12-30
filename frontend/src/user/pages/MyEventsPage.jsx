@@ -16,7 +16,7 @@ const TONE = {
   cancelled: "bg-[#EFEAE0] text-[#5A5546]",
 };
 
-/** Dashboard → My events: an approved volunteer proposes events, follows the decision, keeps the WhatsApp link current. */
+/** Dashboard → My events: a member proposes events, follows the decision, keeps the WhatsApp link current. */
 export default function MyEventsPage() {
   const { user } = useMemberAuth();
   const [data, setData] = useState(null);
@@ -61,7 +61,7 @@ export default function MyEventsPage() {
         <h2 className="font-display text-[22px] text-[var(--color-ink)]">My events</h2>
         <p className="mt-1 text-[14px] text-[var(--color-ink-soft)]">Hold a meditation, a gathering or a workshop. The team checks each one before it goes on the website.</p>
       </div>
-      {data?.standing === "approved" && !editing && !city && (
+      {data && !editing && !city && (
         <div className="flex flex-wrap gap-2">
         <button type="button" className="hf-btn" onClick={() => openCity("new")}><MapPin size={18} /> New city</button>
         <button type="button" className="hf-btn gold" onClick={() => { setEditing("new"); setSent(false); }}><CalendarPlus size={18} /> New event</button>
@@ -91,21 +91,11 @@ export default function MyEventsPage() {
     body = (
       <>
         {sent && <p role="status" className="rounded-2xl bg-[#DDEBDF] px-4 py-3 text-[14.5px] text-[#1F5132]">Sent. The team will check it and you will get an email.</p>}
-        {data.standing !== "approved" && (
-          <Card>
-            <p className="text-[14.5px] leading-relaxed text-[var(--color-ink-soft)]">
-              {data.standing === "waiting"
-                ? "Thank you for your volunteer form. Once the team approves you as a volunteer, you can add events here."
-                : "Only approved volunteers can hold events. Please fill in the volunteer form first."}
-            </p>
-            {!data.standing && <Link to="/volunteer" className="hf-btn gold mt-4">Become a volunteer</Link>}
-          </Card>
-        )}
-        {data.standing === "approved" && !data.events.length && (
+        {!data.events.length && (
           <Card><p className="text-[14.5px] text-[var(--color-ink-soft)]">You have no events yet. Press “New event” to add your first one.</p></Card>
         )}
-        {data.standing === "approved" && data.my_cities.map((c) => <CityCard key={c.id} c={c} onEdit={() => openCity(c)} onChange={load} />)}
-        {data.events.map((e) => <EventCard key={e.id} e={e} canEdit={data.standing === "approved"} onEdit={() => { setEditing(e); setSent(false); }} onChange={load} />)}
+        {data.my_cities.map((c) => <CityCard key={c.id} c={c} onEdit={() => openCity(c)} onChange={load} />)}
+        {data.events.map((e) => <EventCard key={e.id} e={e} onEdit={() => { setEditing(e); setSent(false); }} onChange={load} />)}
       </>
     );
   }
@@ -145,7 +135,7 @@ function CopyLink({ url, label }) {
   return <button type="button" className="hf-btn small" onClick={() => navigator.clipboard.writeText(url).then(() => setCopied(true), () => window.prompt(label, url))}>{copied ? "Link copied" : label}</button>;
 }
 
-function EventCard({ e, canEdit, onEdit, onChange }) {
+function EventCard({ e, onEdit, onChange }) {
   const [people, setPeople] = useState(null);
   const [error, setError] = useState("");
   const [asking, setAsking] = useState(false);
@@ -174,15 +164,15 @@ function EventCard({ e, canEdit, onEdit, onChange }) {
 
       {e.admin_note && e.status !== "approved" && <div className="mt-4 -mb-4"><Note text={e.admin_note} /></div>}
 
-      {canEdit && !e.is_over && !["cancelled", "declined"].includes(e.status) && <WhatsappLink e={e} onChange={onChange} />}
+      {!e.is_over && !["cancelled", "declined"].includes(e.status) && <WhatsappLink e={e} onChange={onChange} />}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        {e.status === "approved" && canEdit && (
+        {e.status === "approved" && (
           <button type="button" className="hf-btn small" onClick={showPeople} aria-expanded={Boolean(people)}>{e.registered} registered</button>
         )}
         {live && <CopyLink url={e.url} label="Copy the event link" />}
         {live && <Link className="hf-btn small" to={`/event/${e.slug}`}>See the page</Link>}
-        {canEdit && ["pending", "changes", "declined"].includes(e.status) && <button type="button" className="hf-btn small" onClick={onEdit}>Change details</button>}
+        {["pending", "changes", "declined"].includes(e.status) && <button type="button" className="hf-btn small" onClick={onEdit}>Change details</button>}
         {!e.is_over && !["cancelled", "declined"].includes(e.status) && !asking && <button type="button" className="hf-btn small" onClick={() => setAsking(true)}>Cancel event</button>}
       </div>
       {asking && (

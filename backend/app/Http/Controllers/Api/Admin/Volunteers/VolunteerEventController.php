@@ -48,6 +48,6 @@ class VolunteerEventController extends Controller
 
     private function row(VolunteerEvent $event): array
     {
-        return $event->toManage() + ['host' => $event->member?->only(['id', 'name', 'email', 'phone', 'member_code'])];
+        return $event->toManage() + ['host' => VolunteerEvents::host($event->member)];
     }
 }

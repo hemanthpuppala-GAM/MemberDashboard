@@ -77,15 +77,22 @@ class VolunteerEventTest extends TestCase
         Artisan::call('queue:work', ['connection' => 'database', '--stop-when-empty' => true]);
     }
 
-    public function test_only_approved_volunteers_can_ask(): void
+    public function test_any_member_can_ask_and_admin_sees_who_is_a_volunteer(): void
     {
-        Sanctum::actingAs($this->volunteer('new'));
-        $this->getJson('/api/v1/member/events')->assertOk()->assertJsonPath('standing', 'waiting');
-        $this->postJson('/api/v1/member/events', $this->payload())->assertForbidden();
+        $this->getJson('/api/v1/member/events')->assertUnauthorized();
+        $this->postJson('/api/v1/member/events', $this->payload())->assertUnauthorized();
 
+        Sanctum::actingAs($this->volunteer('new'));
+        $this->postJson('/api/v1/member/events', $this->payload())->assertCreated()->assertJsonPath('status', 'pending');
         Sanctum::actingAs(Member::create(['name' => 'Someone', 'email' => 'x@example.com', 'password' => 'secret-pass', 'category' => 'meditation', 'join_date' => now()]));
-        $this->getJson('/api/v1/auth/me')->assertJsonPath('user.volunteer', null);
-        $this->postJson('/api/v1/member/events', $this->payload())->assertForbidden();
+        $this->postJson('/api/v1/member/events', $this->payload())->assertCreated()->assertJsonPath('status', 'pending');
+        $this->postJson('/api/v1/member/cities', ['name' => 'Guntur', 'country' => 'India'])->assertCreated()->assertJsonPath('status', 'pending');
+        $this->getJson('/api/v1/events')->assertOk()->assertDontSee('Morning meditation in the park');
+
+        Sanctum::actingAs($this->admin());
+        $hosts = collect($this->getJson('/api/v1/admin/volunteer-events')->assertOk()->json())->pluck('host.volunteer', 'host.name');
+        $this->assertSame('waiting', $hosts['Lakshmi Devi']);
+        $this->assertNull($hosts['Someone']);
     }
 
     public function test_nothing_is_public_until_admin_approves(): void
@@ -180,9 +187,6 @@ class VolunteerEventTest extends TestCase
 
     public function test_new_city_needs_approval_before_events(): void
     {
-        Sanctum::actingAs($this->volunteer('new', 'w@example.com'));
-        $this->postJson('/api/v1/member/cities', ['name' => 'Vizag', 'country' => 'India'])->assertForbidden();
-
         $me = $this->volunteer();
         Sanctum::actingAs($me);
         $c = $this->postJson('/api/v1/member/cities', ['name' => ' Vizag ', 'country' => 'India', 'whatsapp_url' => self::LINK])->assertCreated()->assertJsonPath('status', 'pending')->json();

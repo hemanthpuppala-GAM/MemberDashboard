@@ -29,20 +29,27 @@ export default function AuthCallbackPage() {
       return;
     }
 
+    let current = true;
     setMemberToken(token);
     memberAuthApi
       .me()
       .then(({ user: u }) => {
+        if (!current) return;
         applySession(token, u);
         navigate(takeReturnPath(), { replace: true });
       })
       .catch(() => {
+        if (!current) return;
         setMemberToken(null);
         setError("Could not finish sign-in. Please try again.");
       });
+    return () => {
+      current = false;
+    };
   }, [params, applySession, navigate]);
 
-  if (user) return <Navigate to="/dashboard" replace />;
+  // With a token, the effect above picks the page to open.
+  if (user && !params.get("token")) return <Navigate to="/dashboard" replace />;
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-[var(--color-bg)] px-4">
