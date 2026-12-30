@@ -2,15 +2,14 @@
 
 Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code change to mirror in Design / ↩ mirrored in Design)
 
+## 2026-12-31 — Kids Circle: parents' WhatsApp link set in Admin
+- ⬅ code change: Admin → Kids Circle has a "Parents' WhatsApp group" box. Registered parents see the link after registering, in the confirmation email (now a gold button) and in My family; never on the public page.
+- 🟡 Phone calendar and Today page (`/today`): built in commit 5c5ef4f, set aside for now by the team.
+
 ## 2026-12-30 — Events held by volunteers, approved by admin
 - ⬅ code change (member area): "My events" (`/dashboard/events`), in the menu for volunteers only. A volunteer whose application is approved proposes a meditation, gathering, workshop or other event, in person or online, with all details. The WhatsApp group link has its own box on each event and can be changed any time, with a tick to email the new link to everyone registered.
 - ⬅ code change (admin): Volunteers → Event requests: Waiting / Approved / Past and closed; approve, ask for changes, decline, edit, cancel, see who registered. Nothing is public before approval.
 - ⬅ code change (new page `/event/:slug`, no design file): details + Register. Full address, online link, WhatsApp link and the host's number show only after registering (and by email). Approved events also appear in Events → Upcoming gatherings with "See details and register".
-
-## 2026-12-30 — 2027 calendar on the phone (/today)
-- ⬅ code change (new page `/today`, no design file): one phone-width column. Month artwork + today's date, weekday and festival (English + Telugu), "Lamp n of 365 · Day n of 41"; the month's Telugu sutra; next/live session with Join and the day's list in the phone's own time; the month with special days and full moons; the month's "Guruji answers" clip; "Keep it on my phone"; home-screen steps; the month's lock-screen picture. Cream page, forest cards, gold buttons. Words, dates and pictures are the printed 2027 calendar's.
-- ⬅ code change (phone calendars): `/cal/golden-age-{india,uae,uk,usa-*}.ics` (morning sit, World Peace Meditation, Wisdom session, special days, sutras) and `golden-age-days.ics` (special days only), made from `frontend/src/today/calendar2027.json` by `frontend/scripts/make-calendar.mjs`. UK morning sit is 4:00 on 1–2 January and 4:30 from 3 January.
-- ⬅ code change: an icon added from `/today` opens Today (own `today.webmanifest`).
 
 ## 2026-12-29 — Dhyana Mitra: every clip names its speaker
 - ⬅ code change (Mitra speakers): live sessions have guests and members talking too, and a guest's words were once shown as Guruji's. Every library passage now has a speaker (`sir`, `sreedhar`, `other`); only the two teachers' passages are searched or shown. Who speaks when is in `backend/database/mitra/speakers.json` (checked minute by minute); a talk's main speaker is set in Admin → Dhyana Mitra → Talks.

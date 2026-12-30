@@ -261,6 +261,7 @@ export const api = {
   registrationSubmissionsExportPath: (formId) => `/admin/registration-forms/${formId}/submissions/export`,
 
   // Kids Meditation Circle (children's data — members.view / members.edit)
+  saveKidsWhatsapp: (whatsapp_link) => apiFetch("/admin/kids/whatsapp", { method: "PUT", body: { whatsapp_link } }),
   kidsAnalytics: () => apiFetch("/admin/kids/analytics"),
   kids: (params = {}) => apiFetch(`/admin/kids?${new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([, v]) => v)))}`),
   kidsExportPath: (params = {}) => `/admin/kids/export?${new URLSearchParams(Object.fromEntries(Object.entries(params).filter(([, v]) => v)))}`,

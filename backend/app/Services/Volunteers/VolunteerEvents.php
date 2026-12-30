@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 class VolunteerEvents
 {
     /** WhatsApp group, community or channel invite. */
-    private const WHATSAPP = ['nullable', 'string', 'max:300', 'regex:~^https://(chat\.whatsapp\.com/[A-Za-z0-9]+|(www\.)?whatsapp\.com/channel/[A-Za-z0-9]+)/?(\?\S*)?$~'];
+    public const WHATSAPP = ['nullable', 'string', 'max:300', 'regex:~^https://(chat\.whatsapp\.com/[A-Za-z0-9]+|(www\.)?whatsapp\.com/channel/[A-Za-z0-9]+)/?(\?\S*)?$~'];
 
     private const PHONE = ['required', 'string', 'regex:/^[0-9+()\-.\s]{7,30}$/'];
 

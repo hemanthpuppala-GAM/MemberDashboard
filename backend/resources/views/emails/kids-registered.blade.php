@@ -36,13 +36,16 @@
                 Please keep these details private. They are only for registered families.
             </td></tr>
         </table>
+        @if ($join['whatsapp_link'])
+        <p style="margin:18px 0 6px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.6;color:#2E3A33;">Please join the parents' WhatsApp group for class reminders.</p>
+        <p style="margin:0 0 6px;text-align:center;"><a href="{{ $join['whatsapp_link'] }}" style="display:inline-block;padding:13px 28px;border-radius:999px;background:#C9A24A;color:#14241C;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;text-decoration:none;">Join the parents' WhatsApp group</a></p>
+        @endif
         <ol style="margin:14px 0 0;padding-left:20px;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.7;color:#2E3A33;">
-            @if ($join['whatsapp_link'])<li>Join the parents' WhatsApp group for reminders: <a href="{{ $join['whatsapp_link'] }}" style="color:#7A5E22;">{{ $join['whatsapp_link'] }}</a></li>@endif
             <li>Set up a quiet corner with a cushion or chair before class.</li>
             <li>Join Zoom five minutes early, with your child's first name as the Zoom name. An adult stays at home during the session.</li>
             <li>Try a few minutes of breathing together during the week. Children learn by watching you.</li>
         </ol>
-        <p style="margin:16px 0 0;text-align:center;"><a href="{{ $dashboardUrl }}" style="display:inline-block;padding:12px 26px;border-radius:999px;background:#C9A24A;color:#14241C;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;text-decoration:none;">Open My family</a></p>
+        <p style="margin:16px 0 0;text-align:center;"><a href="{{ $dashboardUrl }}" style="display:inline-block;padding:12px 26px;border-radius:999px;border:1px solid #C9A24A;color:#14241C;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;text-decoration:none;">Open My family</a></p>
     </td></tr>
     @if ($consent)
     <tr><td style="padding:22px 32px 8px;">

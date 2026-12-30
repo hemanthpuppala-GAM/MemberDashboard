@@ -8,9 +8,11 @@ use App\Models\Kids\KidAttendance;
 use App\Models\Kids\KidConsent;
 use App\Models\Kids\KidRegistration;
 use App\Models\Reports\ActivityLog;
+use App\Models\Settings\Setting;
 use App\Services\Kids\KidsAnalytics;
 use App\Services\Kids\KidsConsent;
 use App\Services\Kids\KidsProgram;
+use App\Services\Volunteers\VolunteerEvents;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
@@ -21,7 +23,19 @@ class KidsAdminController extends Controller
 {
     public function analytics()
     {
-        return response()->json(KidsAnalytics::summary() + ['groups' => KidsProgram::groups(), 'consent_version' => KidsConsent::VERSION]);
+        return response()->json(KidsAnalytics::summary() + ['groups' => KidsProgram::groups(), 'consent_version' => KidsConsent::VERSION, 'whatsapp_link' => Setting::kidsWhatsapp()]);
+    }
+
+    /** The parents' WhatsApp group: shown after registering, in the confirmation email and on My family. */
+    public function whatsapp(Request $request)
+    {
+        $data = $request->validate(['whatsapp_link' => VolunteerEvents::WHATSAPP], ['whatsapp_link.regex' => VolunteerEvents::messages()['whatsapp_url.regex']]);
+        // Without the tracking part WhatsApp adds when a link is shared (?s=cl&p=i…).
+        $link = strtok((string) ($data['whatsapp_link'] ?? ''), '?') ?: '';
+        Setting::updateOrCreate(['key' => 'kids.whatsapp_link'], ['value' => $link]);
+        $this->log('changed', "Kids Circle parents' WhatsApp link");
+
+        return response()->json(['whatsapp_link' => Setting::kidsWhatsapp()]);
     }
 
     public function index(Request $request)

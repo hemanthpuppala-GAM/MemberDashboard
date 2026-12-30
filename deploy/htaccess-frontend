@@ -21,11 +21,8 @@
   </FilesMatch>
 </IfModule>
 
-# Phone calendars people subscribe to (/cal/*.ics)
-AddType text/calendar .ics
-
-# Never cache the shell, service worker, manifests or calendars (after the rule above, so it wins) — a fresh upload must show immediately
-<FilesMatch "^(index\.html|sw\.js|sw-v2\.js|manifest-v2\.webmanifest|today\.webmanifest|golden-age-[a-z-]+\.ics|version\.json)$">
+# Never cache the shell, service worker or manifest (after the rule above, so it wins) — a fresh upload must show immediately
+<FilesMatch "^(index\.html|sw\.js|sw-v2\.js|manifest-v2\.webmanifest|version\.json)$">
   Header set Cache-Control "no-cache, no-store, must-revalidate"
   Header set Pragma "no-cache"
   Header set Expires "0"

@@ -406,6 +406,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/kids/families/{registration}', [KidsAdminController::class, 'show']);
             Route::get('/kids', [KidsAdminController::class, 'index']);
         });
+        Route::middleware('permission:members.edit')->put('/kids/whatsapp', [KidsAdminController::class, 'whatsapp']);
         Route::middleware('permission:members.edit')->post('/kids/attendance', [KidsAdminController::class, 'attendance']);
 
         // ---- Members ----

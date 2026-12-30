@@ -40,11 +40,46 @@ export default function KidsCirclePage() {
         </p>
       </div>
       <Tabs tabs={TABS} active={tab} onChange={setTab} />
-      {tab === "overview" && <Overview stats={stats} />}
+      {tab === "overview" && (
+        <>
+          {stats && <WhatsappCard link={stats.whatsapp_link || ""} onSaved={loadStats} />}
+          <Overview stats={stats} />
+        </>
+      )}
       {tab === "children" && <Children groups={stats?.groups ?? []} onOpen={setFamily} />}
       {tab === "roster" && <Roster groups={stats?.groups ?? []} onChange={loadStats} />}
       <FamilyDrawer id={family} onClose={() => setFamily(null)} />
     </div>
+  );
+}
+
+function WhatsappCard({ link, onSaved }) {
+  const canEdit = usePermissions().can("members.edit");
+  const [url, setUrl] = useState(link);
+  const [busy, setBusy] = useState(false);
+
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const res = await api.saveKidsWhatsapp(url.trim() || null);
+      setUrl(res.whatsapp_link || "");
+      toast.success("Saved. Registered parents see this link now.");
+      await onSaved();
+    } catch (err) {
+      toast.error(err.errors ? Object.values(err.errors).flat()[0] : err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card title="Parents' WhatsApp group" description="Parents get this link after they register: on the screen, in their email and in My family. It is never on the public page.">
+      <form onSubmit={save} className="flex flex-wrap gap-2" noValidate>
+        <input aria-label="WhatsApp group link" type="url" className={`${input} min-w-[220px] flex-1`} value={url} readOnly={!canEdit} placeholder="https://chat.whatsapp.com/…" onChange={(e) => setUrl(e.target.value)} />
+        {canEdit && <Button type="submit" disabled={busy || url.trim() === link}>Save link</Button>}
+      </form>
+    </Card>
   );
 }
 
