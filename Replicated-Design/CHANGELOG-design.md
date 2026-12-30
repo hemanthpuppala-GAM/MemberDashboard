@@ -2,6 +2,11 @@
 
 Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code change to mirror in Design / ↩ mirrored in Design)
 
+## 2026-12-30 — 2027 calendar on the phone (/today)
+- ⬅ code change (new page `/today`, no design file): one phone-width column. Month artwork + today's date, weekday and festival (English + Telugu), "Lamp n of 365 · Day n of 41"; the month's Telugu sutra; next/live session with Join and the day's list in the phone's own time; the month with special days and full moons; the month's "Guruji answers" clip; "Keep it on my phone"; home-screen steps; the month's lock-screen picture. Cream page, forest cards, gold buttons. Words, dates and pictures are the printed 2027 calendar's.
+- ⬅ code change (phone calendars): `/cal/golden-age-{india,uae,uk,usa-*}.ics` (morning sit, World Peace Meditation, Wisdom session, special days, sutras) and `golden-age-days.ics` (special days only), made from `frontend/src/today/calendar2027.json` by `frontend/scripts/make-calendar.mjs`. UK morning sit is 4:00 on 1–2 January and 4:30 from 3 January.
+- ⬅ code change: an icon added from `/today` opens Today (own `today.webmanifest`).
+
 ## 2026-12-29 — Dhyana Mitra: every clip names its speaker
 - ⬅ code change (Mitra speakers): live sessions have guests and members talking too, and a guest's words were once shown as Guruji's. Every library passage now has a speaker (`sir`, `sreedhar`, `other`); only the two teachers' passages are searched or shown. Who speaks when is in `backend/database/mitra/speakers.json` (checked minute by minute); a talk's main speaker is set in Admin → Dhyana Mitra → Talks.
 - ⬅ code change (Mitra card): the clip shows the speaker's name above the talk title ("Guruji Dr. HariKrishna" / "Master Sreedhar"), and the labels around it follow the speaker ("What Master Sreedhar says in his talk", "Master Sreedhar in his talk too"). The language pill moved down so it no longer covers the title; text over thumbnails has a soft shadow. Same names on shared cards; Guruji's photo appears only on his own answers.

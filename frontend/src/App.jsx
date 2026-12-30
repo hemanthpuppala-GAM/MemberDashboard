@@ -16,6 +16,7 @@ import KidsPage from "./kids/KidsPage";
 import KidsRegisterPage from "./kids/KidsRegisterPage";
 import GrievancePage from "./kids/GrievancePage";
 import MitraPage from "./mitra/MitraPage";
+import TodayPage from "./today/TodayPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import AdminApp from "./admin/AdminApp";
 import UserApp from "./user/UserApp";
@@ -66,6 +67,9 @@ function App() {
             <Route path="/mitra" element={<MitraPage />} />
             <Route path="/mitra/s/:token" element={<MitraPage />} />
             <Route path="/mitra/a/:code" element={<MitraPage />} />
+
+            {/* The 2027 calendar on a phone: date, sutra, next session, add to calendar. QR target on the printed calendar. */}
+            <Route path="/today" element={<TodayPage />} />
 
             {/* Ask a question — QR target, no login. Poster / Zoom slide carry the QR. */}
             <Route path="/ask" element={<AskPage />} />
