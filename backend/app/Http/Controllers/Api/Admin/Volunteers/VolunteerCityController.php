@@ -44,6 +44,6 @@ class VolunteerCityController extends Controller
 
     private function row(VolunteerCity $city): array
     {
-        return $city->toManage() + ['events' => $city->events_count ?? 0, 'host' => $city->member?->only(['name', 'email', 'phone', 'member_code'])];
+        return $city->toManage() + ['events' => $city->events_count ?? 0, 'host' => VolunteerEvents::host($city->member)];
     }
 }

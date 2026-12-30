@@ -69,8 +69,8 @@ export default function CityPage() {
               )}
               <div className="ev-card">
                 <h2 className="serif">Hold a session here</h2>
-                <p>{user?.volunteer === "approved" ? `Add your session in ${city.name}. The team checks it first.` : "Become a volunteer first. Once the team approves you, you can add your sessions."}</p>
-                <Link to={user?.volunteer ? "/dashboard/events" : "/volunteer"} className="hf-btn">{user?.volunteer ? "Open my events" : "Become a volunteer"}</Link>
+                <p>{`Add your session in ${city.name}. The team checks it first.`}{!user && " Please sign in as a member."}</p>
+                <Link to="/dashboard/events" className="hf-btn">{user ? "Open my events" : "Sign in and add a session"}</Link>
               </div>
             </aside>
           </div>

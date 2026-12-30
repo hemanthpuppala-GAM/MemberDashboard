@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
-/** City pages: an approved volunteer opens one, an admin approves it, then events can be added in that city. */
+/** City pages: a member opens one, an admin approves it, then events can be added in that city. */
 class VolunteerCities
 {
     public static function rules(): array

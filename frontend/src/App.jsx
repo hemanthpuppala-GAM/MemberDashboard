@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, useLocation, Route, Navigate } from "react-router-dom";
 import SiteHomePage from "./site/pages/HomePage";
 import CmsPage from "./site/pages/CmsPage";
 import AboutPage from "./site/pages/AboutPage";
@@ -32,6 +32,7 @@ import { LanguageProvider } from "./lib/LanguageContext";
 
 function MemberGate({ children }) {
   const { user, loading } = useMemberAuth();
+  const { pathname } = useLocation();
 
   if (loading) {
     return (
@@ -41,7 +42,15 @@ function MemberGate({ children }) {
     );
   }
 
-  if (!user) return <Navigate to="/join" replace />;
+  if (!user) {
+    // A shared link such as /dashboard/events opens again after sign-in (AuthCallbackPage).
+    try {
+      if (pathname !== "/dashboard") sessionStorage.setItem("gaw_after_signin", pathname);
+    } catch {
+      /* storage blocked: they land on the dashboard */
+    }
+    return <Navigate to="/join" replace />;
+  }
 
   return children;
 }

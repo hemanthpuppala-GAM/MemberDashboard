@@ -39,7 +39,7 @@ export default function VolunteerEventsPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <Card title="Event requests" description="Volunteers ask to hold an event here. It goes on the website only after you approve it. Only volunteers whose application is approved can ask." padded>
+      <Card title="Event requests" description="Members ask to hold an event here. It goes on the website only after you approve it. Each request shows whether the person is an approved volunteer." padded>
         <Tabs
           tabs={[{ key: "pending", label: "Waiting", badge: count("pending") }, { key: "approved", label: "Approved", badge: count("approved") }, { key: "other", label: "Past and closed", badge: count("other") }, { key: "cities", label: newCities ? `Cities (${newCities} waiting)` : "Cities", badge: cities?.length ?? null }]}
           active={tab}
@@ -87,6 +87,8 @@ function Row({ label, children }) {
   );
 }
 const Out = ({ href }) => <a href={href} target="_blank" rel="noopener noreferrer" className="underline">{href}</a>;
+
+const VOLUNTEER = { approved: "Approved volunteer", waiting: "Volunteer form not approved yet", none: "Member, no volunteer form" };
 
 function Cities({ cities, onChange }) {
   const canEdit = usePermissions().can("volunteers.edit");
@@ -140,7 +142,7 @@ function Cities({ cities, onChange }) {
               <Badge tone={TONE[c.status]} dot>{{ pending: "Waiting for approval", approved: "Open", declined: "Not open" }[c.status]}</Badge>
             </div>
             <p className="text-[13px] whitespace-pre-line text-[var(--a-text-muted)]">
-              {[c.about, c.host ? `Asked by ${[c.host.name, c.host.phone, c.host.email].filter(Boolean).join(", ")}` : "Added by the team", c.note && `Their message: ${c.note}`, c.whatsapp_url && `WhatsApp: ${c.whatsapp_url}`, c.status === "approved" && `Approved events: ${c.events}`].filter(Boolean).join("\n")}
+              {[c.about, c.host ? `Asked by ${[c.host.name, c.host.phone, c.host.email, VOLUNTEER[c.host.volunteer ?? "none"]].filter(Boolean).join(", ")}` : "Added by the team", c.note && `Their message: ${c.note}`, c.whatsapp_url && `WhatsApp: ${c.whatsapp_url}`, c.status === "approved" && `Approved events: ${c.events}`].filter(Boolean).join("\n")}
             </p>
             {canEdit && declining === c.id && (
               <Field label="Note to the volunteer">
@@ -226,7 +228,7 @@ function Detail({ e, cities, onChange }) {
         <Row label="Bring">{e.bring}</Row>
         <Row label="Places">{e.capacity ? `${e.capacity} (${e.registered} taken)` : `No limit (${e.registered} registered)`}</Row>
         <Row label="WhatsApp">{e.whatsapp_url && <Out href={e.whatsapp_url} />}</Row>
-        <Row label="Volunteer">{[e.host?.name ?? e.host_name, e.host?.member_code, e.contact_phone, e.host?.email].filter(Boolean).join("\n")}</Row>
+        <Row label="Asked by">{[e.host?.name ?? e.host_name, e.host && VOLUNTEER[e.host.volunteer ?? "none"], e.host?.member_code, e.contact_phone, e.host?.email].filter(Boolean).join("\n")}</Row>
         <Row label="Their message">{e.note}</Row>
         <Row label="Your note">{e.admin_note}</Row>
       </dl>
