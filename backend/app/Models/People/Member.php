@@ -8,6 +8,7 @@ use App\Models\Support\SupportAgent;
 use App\Models\Support\Ticket;
 use App\Services\People\MemberLinker;
 use App\Services\People\MemberNumbers;
+use App\Services\Volunteers\VolunteerEvents;
 use Illuminate\Database\Eloquent\Attributes\Appends;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -138,7 +139,7 @@ class Member extends Authenticatable
             // On the support team as a volunteer → the member area shows a "Support desk" link.
             'support_desk' => $this->email && SupportAgent::where('kind', 'volunteer')->where('is_active', true)->where('email', strtolower($this->email))->exists(),
             // 'approved' volunteers may hold events; 'waiting' = form sent, not approved yet; null = not a volunteer.
-            'volunteer' => \App\Services\Volunteers\VolunteerEvents::standing($this),
+            'volunteer' => VolunteerEvents::standing($this),
         ];
     }
 }
