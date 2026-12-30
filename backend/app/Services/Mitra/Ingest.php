@@ -219,6 +219,11 @@ class Ingest
         }
         fclose($fh);
 
+        // A video whose notes were all taken out of the sheet loses them here too (never on an unreadable, empty sheet).
+        if ($byVideo !== []) {
+            MitraChunk::where('source', 'qa')->whereNotIn('code', array_map('strval', array_keys($byVideo)))->delete();
+        }
+
         $n = 0;
         foreach ($byVideo as $code => $rows) {
             $video = MitraVideo::firstOrNew(['code' => $code]);

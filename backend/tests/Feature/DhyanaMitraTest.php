@@ -953,4 +953,19 @@ class DhyanaMitraTest extends TestCase
         $this->assertSame('TALKEXPLAIN', $first('what is light'));
         $this->assertSame('GUIDEDFLOW1', $first('give me a guided meditation on light'));
     }
+
+    public function test_notes_taken_out_of_the_sheet_leave_the_library(): void
+    {
+        $dir = $this->speakerLibrary([]);
+        $sheet = fn (string ...$codes) => file_put_contents("{$dir}/qa.csv", "Video Link,Question,Answer\n".implode('', array_map(fn ($c) => "https://www.youtube.com/watch?v={$c},What is light? [00:01:00],Light is the soul. [00:01:10]\n", $codes)));
+        $notes = fn () => MitraChunk::where('source', 'qa')->orderBy('code')->pluck('code')->all();
+
+        $sheet('NOTESVIDEO1', 'NOTESVIDEO2');
+        $this->artisan('mitra:ingest', ['--path' => $dir])->assertSuccessful();
+        $this->assertSame(['NOTESVIDEO1', 'NOTESVIDEO2'], $notes());
+
+        $sheet('NOTESVIDEO1');
+        $this->artisan('mitra:ingest', ['--path' => $dir])->assertSuccessful();
+        $this->assertSame(['NOTESVIDEO1'], $notes());
+    }
 }
