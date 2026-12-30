@@ -33,6 +33,9 @@ class Setting extends Model
         'zoom.meeting_id' => '',
         'zoom.passcode' => '',
 
+        // Kids Circle: the parents' WhatsApp group. Only registered families get it. Empty = KIDS_WHATSAPP_LINK from .env.
+        'kids.whatsapp_link' => '',
+
         'banner.enabled' => 'false',
         'banner.text' => 'Daily meditation is live now — join the circle.',
         'banner.cta_label' => 'Join now',
@@ -66,6 +69,11 @@ class Setting extends Model
 
     /** Never returned by GET /admin/settings — write-only. */
     public const WRITE_ONLY_KEYS = ['email.smtp_password', 'advanced.elevenlabs_api_key', 'advanced.gemini_api_key'];
+
+    public static function kidsWhatsapp(): ?string
+    {
+        return trim((string) static::value('kids.whatsapp_link')) ?: (config('kids.whatsapp_link') ?: null);
+    }
 
     public static function mitraFastAnswers(): bool
     {

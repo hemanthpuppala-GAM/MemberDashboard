@@ -2,6 +2,16 @@
 
 Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code change to mirror in Design / ↩ mirrored in Design)
 
+## 2026-12-31 — Kids Circle: parents' WhatsApp link set in Admin
+- ⬅ code change: Admin → Kids Circle has a "Parents' WhatsApp group" box. Registered parents see the link after registering, in the confirmation email (now a gold button) and in My family; never on the public page.
+- 🟡 Phone calendar and Today page (`/today`): built in commit 5c5ef4f, set aside for now by the team.
+
+## 2026-12-30 — Events held by volunteers, approved by admin
+- ⬅ code change (member area): "My events" (`/dashboard/events`), in the menu for volunteers only. A volunteer whose application is approved proposes a meditation, gathering, workshop or other event, in person or online, with all details. The WhatsApp group link has its own box on each event and can be changed any time, with a tick to email the new link to everyone registered.
+- ⬅ code change (admin): Volunteers → Event requests: Waiting / Approved / Past and closed; approve, ask for changes, decline, edit, cancel, see who registered. Nothing is public before approval.
+- ⬅ code change (new page `/city/:slug`, no design file): one city's coming sessions, its WhatsApp group (signed-in members only) and "Hold a session here". A volunteer opens a new city page first and an admin approves it (Event requests → Cities); events in person are then added under an open city. Events can repeat every week. Events page lists the open cities; the home card keeps to the team's own gatherings.
+- ⬅ code change (new page `/event/:slug`, no design file): details + Register. Full address, online link, WhatsApp link and the host's number show only after registering (and by email). Approved events also appear in Events → Upcoming gatherings with "See details and register".
+
 ## 2026-12-29 — Dhyana Mitra: every clip names its speaker
 - ⬅ code change (Mitra speakers): live sessions have guests and members talking too, and a guest's words were once shown as Guruji's. Every library passage now has a speaker (`sir`, `sreedhar`, `other`); only the two teachers' passages are searched or shown. Who speaks when is in `backend/database/mitra/speakers.json` (checked minute by minute); a talk's main speaker is set in Admin → Dhyana Mitra → Talks.
 - ⬅ code change (Mitra card): the clip shows the speaker's name above the talk title ("Guruji Dr. HariKrishna" / "Master Sreedhar"), and the labels around it follow the speaker ("What Master Sreedhar says in his talk", "Master Sreedhar in his talk too"). The language pill moved down so it no longer covers the title; text over thumbnails has a soft shadow. Same names on shared cards; Guruji's photo appears only on his own answers.

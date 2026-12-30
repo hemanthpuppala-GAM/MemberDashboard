@@ -63,6 +63,25 @@ class KidsCircleTest extends TestCase
         return $admin;
     }
 
+    public function test_admin_sets_the_parents_whatsapp_link_and_only_registered_parents_get_it(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $this->putJson('/api/v1/admin/kids/whatsapp', ['whatsapp_link' => 'https://example.com/x'])->assertStatus(422);
+        $link = 'https://chat.whatsapp.com/ParentsGroup1';
+        $this->putJson('/api/v1/admin/kids/whatsapp', ['whatsapp_link' => $link.'?s=cl&p=i&iam=2'])->assertOk()->assertJsonPath('whatsapp_link', $link);
+        $this->getJson('/api/v1/admin/kids/analytics')->assertJsonPath('whatsapp_link', $link);
+
+        foreach (['kids/program', 'settings'] as $public) {
+            $this->assertStringNotContainsString('ParentsGroup1', $this->getJson("/api/v1/{$public}")->assertOk()->getContent());
+        }
+
+        Sanctum::actingAs($this->parent());
+        $this->putJson('/api/v1/admin/kids/whatsapp', ['whatsapp_link' => null])->assertForbidden();
+        $this->assertStringNotContainsString('ParentsGroup1', $this->getJson('/api/v1/member/kids')->getContent());
+        $this->postJson('/api/v1/member/kids', $this->payload())->assertSuccessful()->assertJsonPath('join.whatsapp_link', $link);
+        Mail::assertSent(KidsRegistrationMail::class, fn ($m) => str_contains($m->render(), 'href="'.$link.'"'));
+    }
+
     public function test_public_program_info_never_shows_zoom_details(): void
     {
         $res = $this->getJson('/api/v1/kids/program')->assertOk();

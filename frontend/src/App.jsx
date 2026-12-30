@@ -16,6 +16,8 @@ import KidsPage from "./kids/KidsPage";
 import KidsRegisterPage from "./kids/KidsRegisterPage";
 import GrievancePage from "./kids/GrievancePage";
 import MitraPage from "./mitra/MitraPage";
+import CityPage from "./hosting/CityPage";
+import EventPage from "./hosting/EventPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import AdminApp from "./admin/AdminApp";
 import UserApp from "./user/UserApp";
@@ -66,6 +68,10 @@ function App() {
             <Route path="/mitra" element={<MitraPage />} />
             <Route path="/mitra/s/:token" element={<MitraPage />} />
             <Route path="/mitra/a/:code" element={<MitraPage />} />
+
+            {/* An approved event held by a volunteer. */}
+            <Route path="/city/:slug" element={<CityPage />} />
+            <Route path="/event/:slug" element={<EventPage />} />
 
             {/* Ask a question — QR target, no login. Poster / Zoom slide carry the QR. */}
             <Route path="/ask" element={<AskPage />} />

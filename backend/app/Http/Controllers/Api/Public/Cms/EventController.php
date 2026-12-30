@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\Public\Cms;
 use App\Http\Controllers\Controller;
 use App\Models\Cms\Event;
 use App\Models\Settings\Setting;
+use App\Models\Volunteers\VolunteerEvent;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Admin "Live Sessions" for the public site. Daily sessions are the recurring sits
@@ -28,6 +30,11 @@ class EventController extends Controller
                 return $row;
             });
 
-        return response()->json($events->values());
+        // Approved events held by volunteers, beside the team's own.
+        $volunteer = Schema::hasTable('volunteer_events')
+            ? VolunteerEvent::where('status', 'approved')->orderBy('starts_at')->get()->map->toSchedule()
+            : collect();
+
+        return response()->json($events->concat($volunteer)->values());
     }
 }

@@ -4,6 +4,7 @@ namespace App\Services\Kids;
 
 use App\Models\Kids\Kid;
 use App\Models\Kids\KidRegistration;
+use App\Models\Settings\Setting;
 use Carbon\CarbonImmutable;
 
 /** Program facts shared by the public page, the register form, the parent's dashboard and emails. */
@@ -70,7 +71,7 @@ class KidsProgram
             'zoom_id' => config('kids.zoom_id'),
             'zoom_passcode' => config('kids.zoom_passcode'),
             'zoom_link' => config('kids.zoom_link'),
-            'whatsapp_link' => config('kids.whatsapp_link'),
+            'whatsapp_link' => Setting::kidsWhatsapp(),
         ];
     }
 }

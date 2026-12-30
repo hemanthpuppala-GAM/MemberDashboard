@@ -53,6 +53,7 @@ import RegistrationFormSubmissionsPage from "./pages/engage/RegistrationFormSubm
 import RegistrationFormResultsPage from "./pages/engage/RegistrationFormResultsPage";
 
 import VolunteerApplicationsPage from "./pages/volunteers/VolunteerApplicationsPage";
+import VolunteerEventsPage from "./pages/volunteers/VolunteerEventsPage";
 import VolunteerCategoriesPage from "./pages/volunteers/VolunteerCategoriesPage";
 
 import PractitionerDashboardPage from "./pages/practitioner/PractitionerDashboardPage";
@@ -118,6 +119,7 @@ export default function AdminApp() {
                 <Route path="registration-forms/:id/results" element={guarded("registration_forms.view", <RegistrationFormResultsPage />)} />
 
                 <Route path="volunteers" element={guarded("volunteers.view", <VolunteerApplicationsPage />)} />
+                <Route path="volunteers/events" element={guarded("volunteers.view", <VolunteerEventsPage />)} />
                 <Route path="volunteers/categories" element={guarded("volunteers.view", <VolunteerCategoriesPage />)} />
 
                 <Route path="reports" element={guarded("reports.view", <ReportsPage />)} />

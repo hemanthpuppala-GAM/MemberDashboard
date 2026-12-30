@@ -278,7 +278,7 @@ export default function HomePage() {
   const [quoteOpen, setQuoteOpen] = useState(false);
   const closeQuote = useCallback(() => setQuoteOpen(false), []);
   // "Upcoming" card: the next one-off Live Session from admin, else the editable default copy.
-  const nextEvent = useEventSessions().upcoming?.[0];
+  const nextEvent = useEventSessions().upcoming?.find((e) => !e.volunteer);
   const nextRow = nextEvent ? eventRow(nextEvent) : null;
 
   return (
