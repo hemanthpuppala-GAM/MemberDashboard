@@ -4,7 +4,7 @@ import { CalendarDays, MapPin, Backpack, Languages, UserRound, Phone, Video, Use
 import { SitePage, SiteHeader, Breadcrumb } from "../site/SiteChrome";
 import { publicApi } from "../lib/api";
 import { useMemberAuth } from "../auth/MemberAuthContext";
-import { TYPES, flatErrors, labelOf, placeOf, viewerZone, whenLines } from "./eventUtil";
+import { TYPES, flatErrors, labelOf, placeOf, viewerZone, weekly, whenLines } from "./eventUtil";
 import "./hosting.css";
 
 const PAD = "clamp(20px,5vw,72px)";
@@ -100,10 +100,12 @@ function About({ e, details }) {
           <strong>{day}</strong>
           <br />
           {time}
+          {e.repeat_until && <small>{weekly(e)}. Register once for all the weeks.</small>}
           {differs && <small>For you: {myDay === day ? "" : `${myDay}, `}{myTime}</small>}
         </Fact>
         <Fact icon={e.mode === "online" ? Video : MapPin}>
           {placeOf(e)}
+          {e.city_slug && <small><Link to={`/city/${e.city_slug}`}>All sessions in {e.city}</Link></small>}
           {details?.address && <small>{details.address}</small>}
           {details?.map_url && <small><a href={details.map_url} target="_blank" rel="noopener noreferrer">Open the map</a></small>}
         </Fact>

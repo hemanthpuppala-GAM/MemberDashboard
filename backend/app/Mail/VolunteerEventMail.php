@@ -38,7 +38,7 @@ class VolunteerEventMail extends Mailable
     {
         $data = $this->registration ? $this->guest() : ($this->kind === 'request' ? $this->admin() : $this->host());
 
-        return new Content(html: 'emails.volunteer-event', text: 'emails.volunteer-event-text', with: $data + ['note' => null, 'buttons' => [], 'rows' => []]);
+        return new Content(html: 'emails.volunteer-event', text: 'emails.volunteer-event-text', with: $data + ['title' => $this->event->title, 'note' => null, 'buttons' => [], 'rows' => []]);
     }
 
     private function guest(): array
@@ -55,7 +55,7 @@ class VolunteerEventMail extends Mailable
         $rows += ['Online link' => $e->join_url, 'Please bring' => $e->bring, 'Your host' => "{$e->host_name}, {$e->contact_phone}"];
         // The page opens the link saved at that moment, so an old email never leads to an old group.
         $buttons = array_filter([
-            $e->whatsapp_url ? ['label' => 'Join the WhatsApp group', 'url' => $mine.'&go=whatsapp'] : null,
+            $e->groupLink() ? ['label' => 'Join the WhatsApp group', 'url' => $mine.'&go=whatsapp'] : null,
             ['label' => 'See the event', 'url' => $mine],
         ]);
 
@@ -64,7 +64,7 @@ class VolunteerEventMail extends Mailable
             'line' => match ($this->kind) {
                 'whatsapp' => 'The WhatsApp link for this event has changed. Please join with the new one.',
                 'updated' => 'The time, place or link of this event has changed. Here are the new details.',
-                default => $e->whatsapp_url ? 'You are registered. Please join the WhatsApp group: your host shares updates there.' : 'You are registered. Your host will share updates with you.',
+                default => $e->groupLink() ? 'You are registered. Please join the WhatsApp group: your host shares updates there.' : 'You are registered. Your host will share updates with you.',
             },
             'rows' => array_filter($rows),
             'buttons' => array_values($buttons),

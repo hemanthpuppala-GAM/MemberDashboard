@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MODES, TYPES, ZONES, flatErrors, viewerZone } from "./eventUtil";
 import "./hosting.css";
 
-const KEYS = ["title", "type", "mode", "description", "starts_local", "ends_local", "timezone", "language", "venue", "city", "address", "map_url", "join_url", "bring", "capacity", "contact_phone", "whatsapp_url", "note"];
+const KEYS = ["title", "type", "mode", "description", "starts_local", "ends_local", "repeat_until", "timezone", "language", "venue", "city_id", "address", "map_url", "join_url", "bring", "capacity", "contact_phone", "whatsapp_url", "note"];
 
 const blank = (phone) => ({
   ...Object.fromEntries(KEYS.map((k) => [k, ""])),
@@ -30,8 +30,9 @@ function F({ label, hint, err, full, children }) {
 }
 
 /** Every detail of a volunteer event. `onSave(payload)` talks to the server; its field errors show here. */
-export default function EventForm({ event, phone, onSave, onCancel, saveLabel, forAdmin = false }) {
+export default function EventForm({ event, phone, cities = [], onNewCity, onSave, onCancel, saveLabel, forAdmin = false }) {
   const [v, setV] = useState(() => (event ? Object.fromEntries(KEYS.map((k) => [k, event[k] ?? ""])) : blank(phone)));
+  const [weeklyOn, setWeeklyOn] = useState(Boolean(event?.repeat_until));
   const [errs, setErrs] = useState({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -64,6 +65,11 @@ export default function EventForm({ event, phone, onSave, onCancel, saveLabel, f
 
   const submit = async (e) => {
     e.preventDefault();
+    if (weeklyOn && !v.repeat_until) {
+      setErrs({ repeat_until: "Please choose the last date." });
+      setError("Please check the marked boxes.");
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -92,6 +98,13 @@ export default function EventForm({ event, phone, onSave, onCancel, saveLabel, f
         </F>
         <F label="Starts *" err={errs.starts_local}>{input("starts_local", { type: "datetime-local" })}</F>
         <F label="Ends *" err={errs.ends_local}>{input("ends_local", { type: "datetime-local" })}</F>
+        <div className="hf-field full">
+          <label className="hf-check">
+            <input type="checkbox" checked={weeklyOn} onChange={(e) => { setWeeklyOn(e.target.checked); if (!e.target.checked) setV((o) => ({ ...o, repeat_until: "" })); }} />
+            Repeat every week, same day and time
+          </label>
+        </div>
+        {weeklyOn && <F label="Last date *" err={errs.repeat_until} hint="People register once for all the weeks.">{input("repeat_until", { type: "date", min: v.starts_local.slice(0, 10) })}</F>}
         <F label="These times are in *" err={errs.timezone}>
           <select className="hf-input" value={v.timezone} onChange={set("timezone")}>
             {zones.map(([z, label]) => <option key={z} value={z}>{label}</option>)}
@@ -102,7 +115,13 @@ export default function EventForm({ event, phone, onSave, onCancel, saveLabel, f
         {atPlace && (
           <>
             <F label="Place *" err={errs.venue}>{input("venue", { maxLength: 160, placeholder: "Park, hall or school name" })}</F>
-            <F label="City *" err={errs.city}>{input("city", { maxLength: 100 })}</F>
+            <F label="City *" err={errs.city_id}>
+              <select className={`hf-input ${errs.city_id ? "bad" : ""}`} value={v.city_id} onChange={set("city_id")}>
+                <option value="">Choose the city</option>
+                {cities.map((c) => <option key={c.id} value={c.id}>{c.name}, {c.country}</option>)}
+              </select>
+              {onNewCity && <button type="button" className="hf-link" onClick={onNewCity}>My city is not in the list</button>}
+            </F>
             <F label="Full address *" err={errs.address} hint="Shown only to people who register." full>{input("address", { maxLength: 300 })}</F>
             <F label="Google Maps link" err={errs.map_url} full>{input("map_url", { type: "url", placeholder: "https://maps.app.goo.gl/…" })}</F>
           </>
@@ -114,7 +133,7 @@ export default function EventForm({ event, phone, onSave, onCancel, saveLabel, f
         <F label="What should people bring?" err={errs.bring}>{input("bring", { maxLength: 300, placeholder: "A mat and water" })}</F>
         <F label="How many people can come?" err={errs.capacity} hint="Leave empty for no limit.">{input("capacity", { type: "number", min: 1, inputMode: "numeric" })}</F>
         <F label="Your phone number *" err={errs.contact_phone} hint="Shown only to people who register.">{input("contact_phone", { type: "tel", autoComplete: "tel" })}</F>
-        <F label="WhatsApp group link" err={errs.whatsapp_url} hint="People get it after they register. You can change it any time.">{input("whatsapp_url", { type: "url", placeholder: "https://chat.whatsapp.com/…" })}</F>
+        <F label="WhatsApp group link" err={errs.whatsapp_url} hint="People get it after they register. If you leave it empty, they get the city's group. You can change it any time.">{input("whatsapp_url", { type: "url", placeholder: "https://chat.whatsapp.com/…" })}</F>
         {!forAdmin && (
           <F label="Message to the team" err={errs.note} hint="Only the team sees this." full>
             <textarea className="hf-input" rows={2} maxLength={1000} value={v.note} onChange={set("note")} />

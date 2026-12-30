@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\VolunteerCityMail;
 use App\Mail\VolunteerEventMail;
 use App\Models\Auth\Role;
 use App\Models\Auth\User;
 use App\Models\People\Member;
 use App\Models\People\VolunteerApplication;
+use App\Models\Volunteers\VolunteerCity;
 use App\Models\Volunteers\VolunteerEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -50,7 +52,7 @@ class VolunteerEventTest extends TestCase
             'title' => 'Morning meditation in the park', 'type' => 'meditation', 'mode' => 'in_person',
             'description' => 'We sit together for one hour, then talk over tea.',
             'starts_local' => '2027-01-10T06:30', 'ends_local' => '2027-01-10T08:00', 'timezone' => 'Asia/Kolkata', 'language' => 'Telugu',
-            'venue' => 'KBR Park', 'city' => 'Hyderabad', 'address' => 'Gate 3, Road No. 2', 'map_url' => 'https://maps.app.goo.gl/x', 'join_url' => null,
+            'venue' => 'KBR Park', 'city_id' => VolunteerCity::firstOrCreate(['slug' => 'hyderabad'], ['name' => 'Hyderabad', 'country' => 'India', 'status' => 'approved'])->id, 'address' => 'Gate 3, Road No. 2', 'map_url' => 'https://maps.app.goo.gl/x', 'join_url' => null,
             'bring' => 'A mat', 'capacity' => 3, 'contact_phone' => '9000000001', 'whatsapp_url' => self::LINK, 'note' => null,
         ];
     }
@@ -176,6 +178,66 @@ class VolunteerEventTest extends TestCase
         $this->getJson("/api/v1/volunteer-events/{$e->slug}")->assertOk()->assertJsonPath('event.status', 'cancelled');
     }
 
+    public function test_new_city_needs_approval_before_events(): void
+    {
+        Sanctum::actingAs($this->volunteer('new', 'w@example.com'));
+        $this->postJson('/api/v1/member/cities', ['name' => 'Vizag', 'country' => 'India'])->assertForbidden();
+
+        $me = $this->volunteer();
+        Sanctum::actingAs($me);
+        $c = $this->postJson('/api/v1/member/cities', ['name' => ' Vizag ', 'country' => 'India', 'whatsapp_url' => self::LINK])->assertCreated()->assertJsonPath('status', 'pending')->json();
+        $this->postJson('/api/v1/member/cities', ['name' => 'vizag', 'country' => 'india'])->assertStatus(422);
+        $this->getJson('/api/v1/cities/vizag')->assertNotFound();
+        $this->assertSame([], $this->getJson('/api/v1/cities')->json());
+        $this->postJson('/api/v1/member/events', $this->payload(['city_id' => $c['id']]))->assertStatus(422)->assertJsonValidationErrors('city_id');
+        $this->postJson("/api/v1/admin/volunteer-cities/{$c['id']}/decide", ['status' => 'approved'])->assertForbidden();
+
+        $admin = $this->admin();
+        Sanctum::actingAs($admin);
+        $this->getJson('/api/v1/admin/volunteer-cities')->assertOk()->assertJsonPath('0.host.name', 'Lakshmi Devi');
+        $this->postJson("/api/v1/admin/volunteer-cities/{$c['id']}/decide", ['status' => 'approved'])->assertOk();
+        // not a member: no group link
+        $this->getJson('/api/v1/cities/vizag')->assertOk()->assertJsonPath('city.has_group', true)->assertJsonPath('whatsapp_url', null)->assertDontSee('chat.whatsapp');
+
+        Sanctum::actingAs($me);
+        $this->getJson('/api/v1/cities/vizag')->assertJsonPath('whatsapp_url', self::LINK);
+        $id = $this->postJson('/api/v1/member/events', $this->payload(['city_id' => $c['id'], 'whatsapp_url' => null]))->assertCreated()->json('id');
+        $this->getJson('/api/v1/cities/vizag')->assertJsonCount(0, 'events');
+        Sanctum::actingAs($admin);
+        $slug = $this->postJson("/api/v1/admin/volunteer-events/{$id}/decide", ['status' => 'approved'])->assertOk()->assertJsonPath('city', 'Vizag')->json('slug');
+        $this->getJson('/api/v1/cities/vizag')->assertJsonCount(1, 'events')->assertDontSee('Gate 3');
+        // no link of its own: people who register get the city's group
+        $this->postJson("/api/v1/volunteer-events/{$slug}/register", $this->guest())->assertCreated()->assertJsonPath('details.whatsapp_url', self::LINK);
+
+        Sanctum::actingAs($me);
+        $this->putJson("/api/v1/member/cities/{$c['id']}", ['name' => 'Other', 'country' => 'India'])->assertStatus(422);
+        $this->putJson("/api/v1/member/cities/{$c['id']}/whatsapp", ['whatsapp_url' => 'https://chat.whatsapp.com/New1'])->assertOk();
+        Sanctum::actingAs($this->volunteer('approved', 'other@example.com'));
+        $this->putJson("/api/v1/member/cities/{$c['id']}/whatsapp", ['whatsapp_url' => null])->assertNotFound();
+
+        $this->sendMail();
+        foreach (['request', 'approved'] as $kind) {
+            Mail::assertSent(VolunteerCityMail::class, fn ($m) => $m->kind === $kind && str_contains($m->render(), 'Vizag'));
+        }
+    }
+
+    public function test_weekly_event_moves_to_the_next_week_and_keeps_its_clock_time(): void
+    {
+        $this->travelTo('2027-03-01 06:00:00');
+        $e = $this->live(['starts_local' => '2027-03-07T06:30', 'ends_local' => '2027-03-07T08:00', 'timezone' => 'America/New_York', 'repeat_until' => '2027-03-28']);
+        $at = fn () => $this->getJson("/api/v1/volunteer-events/{$e->slug}")->json('event');
+        $this->assertSame('2027-03-07T11:30:00+00:00', $at()['starts_at']);
+        $this->travelTo('2027-03-07 13:30:00'); // first one just over; clocks change on 14 March
+        $this->assertSame('2027-03-14T10:30:00+00:00', $at()['starts_at']);
+        $this->assertStringContainsString('then every Sunday until 28 Mar 2027', $e->fresh()->when());
+        $this->travelTo('2027-03-28 13:00:00');
+        $this->assertTrue($at()['is_over']);
+        $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $this->guest())->assertStatus(422);
+
+        Sanctum::actingAs($e->member);
+        $this->postJson('/api/v1/member/events', $this->payload(['starts_local' => '2027-04-04T06:30', 'ends_local' => '2027-04-04T08:00', 'repeat_until' => '2029-01-01']))->assertJsonValidationErrors('repeat_until');
+    }
+
     public function test_other_volunteers_cannot_touch_it(): void
     {
         $e = $this->live();
@@ -187,7 +249,7 @@ class VolunteerEventTest extends TestCase
 
     public function test_online_event_and_all_emails_render(): void
     {
-        $e = $this->live(['mode' => 'online', 'venue' => null, 'city' => null, 'address' => null, 'join_url' => 'https://us05web.zoom.us/j/1', 'whatsapp_url' => null]);
+        $e = $this->live(['mode' => 'online', 'venue' => null, 'city_id' => null, 'address' => null, 'join_url' => 'https://us05web.zoom.us/j/1', 'whatsapp_url' => null]);
         $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $this->guest())->assertCreated()->assertJsonPath('details.join_url', 'https://us05web.zoom.us/j/1');
         foreach (['request', 'approved', 'changes', 'declined', 'cancelled'] as $k) {
             $this->assertStringContainsString($e->title, (new VolunteerEventMail($k, $e))->render());

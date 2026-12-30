@@ -37,6 +37,7 @@ use App\Http\Controllers\Api\Admin\Settings\SettingController as AdminSettingCon
 use App\Http\Controllers\Api\Admin\Site\GoLiveController;
 use App\Http\Controllers\Api\Admin\Site\SiteContentController as AdminSiteContentController;
 use App\Http\Controllers\Api\Admin\Support\SupportAgentController;
+use App\Http\Controllers\Api\Admin\Volunteers\VolunteerCityController as AdminVolunteerCityController;
 use App\Http\Controllers\Api\Admin\Volunteers\VolunteerEventController as AdminVolunteerEventController;
 use App\Http\Controllers\Api\Practitioner\PractitionerController;
 use App\Http\Controllers\Api\Public\Auth\AuthController;
@@ -70,6 +71,7 @@ use App\Http\Controllers\Api\Public\People\VolunteerApplicationController;
 use App\Http\Controllers\Api\Public\Settings\SettingController;
 use App\Http\Controllers\Api\Public\Site\SiteContentController;
 use App\Http\Controllers\Api\Public\Support\GrievanceController;
+use App\Http\Controllers\Api\Public\Volunteers\VolunteerCityController;
 use App\Http\Controllers\Api\Public\Volunteers\VolunteerEventController;
 use App\Http\Controllers\Api\Support\EventRegistrationController as SupportEventRegistrationController;
 use App\Http\Controllers\Api\Support\MemberTicketController;
@@ -112,6 +114,8 @@ Route::prefix('v1')->group(function () {
     Route::post('/volunteer-applications', [VolunteerApplicationController::class, 'store'])->middleware('throttle:5,1');
 
     // Events held by volunteers (approved by admin): details and registration.
+    Route::get('/cities', [VolunteerCityController::class, 'index']);
+    Route::get('/cities/{slug}', [VolunteerCityController::class, 'show']);
     Route::get('/volunteer-events/{slug}', [VolunteerEventController::class, 'show']);
     Route::post('/volunteer-events/{slug}/register', [VolunteerEventController::class, 'register'])->middleware('throttle:10,1,event-register');
 
@@ -180,6 +184,9 @@ Route::prefix('v1')->group(function () {
             Route::post('/events', [HostedEventController::class, 'store'])->middleware('throttle:10,1,event-propose');
             Route::put('/events/{event}', [HostedEventController::class, 'update']);
             Route::put('/events/{event}/whatsapp', [HostedEventController::class, 'whatsapp'])->middleware('throttle:10,1,event-whatsapp');
+            Route::post('/cities', [HostedEventController::class, 'storeCity'])->middleware('throttle:10,1,city-propose');
+            Route::put('/cities/{city}', [HostedEventController::class, 'updateCity']);
+            Route::put('/cities/{city}/whatsapp', [HostedEventController::class, 'cityWhatsapp']);
             Route::post('/events/{event}/cancel', [HostedEventController::class, 'cancel']);
             Route::get('/events/{event}/registrations', [HostedEventController::class, 'registrations']);
 
@@ -336,9 +343,13 @@ Route::prefix('v1')->group(function () {
             Route::get('/volunteer-applications/{volunteerApplication}', [AdminVolunteerApplicationController::class, 'show']);
         });
         // Events proposed by volunteers
+        Route::middleware('permission:volunteers.view')->get('/volunteer-cities', [AdminVolunteerCityController::class, 'index']);
         Route::middleware('permission:volunteers.view')->get('/volunteer-events', [AdminVolunteerEventController::class, 'index']);
         Route::middleware('permission:volunteers.view')->get('/volunteer-events/{event}/registrations', [AdminVolunteerEventController::class, 'registrations']);
         Route::middleware('permission:volunteers.edit')->group(function () {
+            Route::post('/volunteer-cities', [AdminVolunteerCityController::class, 'store']);
+            Route::put('/volunteer-cities/{city}', [AdminVolunteerCityController::class, 'update']);
+            Route::post('/volunteer-cities/{city}/decide', [AdminVolunteerCityController::class, 'decide']);
             Route::put('/volunteer-events/{event}', [AdminVolunteerEventController::class, 'update']);
             Route::post('/volunteer-events/{event}/decide', [AdminVolunteerEventController::class, 'decide']);
             Route::post('/volunteer-events/{event}/cancel', [AdminVolunteerEventController::class, 'cancel']);

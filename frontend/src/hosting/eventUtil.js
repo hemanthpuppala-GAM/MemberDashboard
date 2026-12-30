@@ -47,6 +47,12 @@ export function whenLines(e, zone = e.timezone) {
   return [day(a), `${time(a)} – ${end}, ${place} time`];
 }
 
+/** "Every Sunday until 28 March 2027" for a weekly event, else "". */
+export const weekly = (e) =>
+  e.repeat_until
+    ? `Every ${new Date(e.starts_at).toLocaleDateString("en-GB", { weekday: "long", timeZone: e.timezone })} until ${new Date(`${e.repeat_until}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}`
+    : "";
+
 export const placeOf = (e) =>
   e.mode === "online" ? "Online" : [e.venue, e.city].filter(Boolean).join(", ") + (e.mode === "both" ? " and online" : "");
 

@@ -4,11 +4,29 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** Events proposed by approved volunteers (admin approves each one) and the people who register for them. */
+/** Cities and events proposed by approved volunteers (admin approves each one), and the people who register. */
 return new class extends Migration
 {
     public function up(): void
     {
+        if (! Schema::hasTable('volunteer_cities')) {
+            Schema::create('volunteer_cities', function (Blueprint $table) {
+                $table->id();
+                $table->string('slug', 120)->unique();
+                $table->string('name', 80);
+                $table->string('country', 80);
+                $table->text('about')->nullable();
+                $table->string('whatsapp_url', 300)->nullable(); // the city's group: shown to signed-in members
+                $table->foreignId('member_id')->nullable()->constrained()->nullOnDelete(); // who opened it (null = the team)
+                $table->string('note', 1000)->nullable();
+                $table->string('admin_note', 1000)->nullable();
+                $table->string('status', 20)->default('pending'); // pending | approved | declined
+                $table->foreignId('decided_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->timestamp('decided_at')->nullable();
+                $table->timestamps();
+            });
+        }
+
         if (! Schema::hasTable('volunteer_events')) {
             Schema::create('volunteer_events', function (Blueprint $table) {
                 $table->id();
@@ -21,10 +39,12 @@ return new class extends Migration
                 $table->text('description');
                 $table->dateTime('starts_at'); // UTC
                 $table->dateTime('ends_at');
+                $table->date('repeat_until')->nullable(); // set = the same weekday and time every week, up to this date
                 $table->string('timezone', 60);
                 $table->string('language', 80)->nullable();
                 $table->string('venue', 160)->nullable();   // public
-                $table->string('city', 100)->nullable();    // public
+                $table->foreignId('city_id')->nullable()->constrained('volunteer_cities')->nullOnDelete();
+                $table->string('city', 100)->nullable();    // public (the city's name)
                 $table->string('address', 300)->nullable(); // only for people who registered
                 $table->string('map_url', 500)->nullable();
                 $table->string('join_url', 500)->nullable();
@@ -62,5 +82,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('volunteer_event_registrations');
         Schema::dropIfExists('volunteer_events');
+        Schema::dropIfExists('volunteer_cities');
     }
 };

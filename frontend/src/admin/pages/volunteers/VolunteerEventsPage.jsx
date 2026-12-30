@@ -9,8 +9,9 @@ import Field, { TextArea } from "../../ui/Field";
 import Tabs from "../../ui/Tabs";
 import { api } from "../../../lib/api";
 import { usePermissions } from "../../usePermissions";
+import CityForm from "../../../hosting/CityForm";
 import EventForm from "../../../hosting/EventForm";
-import { STATUS, TYPES, labelOf, placeOf, whenLines } from "../../../hosting/eventUtil";
+import { STATUS, TYPES, labelOf, placeOf, weekly, whenLines } from "../../../hosting/eventUtil";
 
 const TONE = { pending: "warning", changes: "info", approved: "success", declined: "neutral", cancelled: "neutral" };
 const inTab = {
@@ -22,28 +23,32 @@ const inTab = {
 /** Admin → Volunteers → Event requests: nothing a volunteer proposes is public until it is approved here. */
 export default function VolunteerEventsPage() {
   const [events, setEvents] = useState(null);
-  const [tab, setTab] = useState("pending");
+  const [cities, setCities] = useState(null);
+  const [tab, setTab] = useState(() => (new URLSearchParams(window.location.search).get("tab") === "cities" ? "cities" : "pending"));
   const [openId, setOpenId] = useState(null);
 
-  const load = useCallback(() => api.volunteerEvents().then(setEvents).catch((e) => toast.error(e.message)), []);
+  const load = useCallback(() => Promise.all([api.volunteerEvents().then(setEvents), api.volunteerCities().then(setCities)]).catch((e) => toast.error(e.message)), []);
   useEffect(() => {
     load();
   }, [load]);
 
   const count = (k) => (events ? events.filter(inTab[k]).length : null);
-  const shown = (events ?? []).filter(inTab[tab]);
+  const shown = tab === "cities" ? [] : (events ?? []).filter(inTab[tab]);
+  const newCities = cities?.filter((c) => c.status === "pending").length;
   const open = events?.find((e) => e.id === openId);
 
   return (
     <div className="flex flex-col gap-5">
       <Card title="Event requests" description="Volunteers ask to hold an event here. It goes on the website only after you approve it. Only volunteers whose application is approved can ask." padded>
         <Tabs
-          tabs={[{ key: "pending", label: "Waiting", badge: count("pending") }, { key: "approved", label: "Approved", badge: count("approved") }, { key: "other", label: "Past and closed", badge: count("other") }]}
+          tabs={[{ key: "pending", label: "Waiting", badge: count("pending") }, { key: "approved", label: "Approved", badge: count("approved") }, { key: "other", label: "Past and closed", badge: count("other") }, { key: "cities", label: newCities ? `Cities (${newCities} waiting)` : "Cities", badge: cities?.length ?? null }]}
           active={tab}
           onChange={setTab}
+          className="flex-wrap"
         />
+        {tab === "cities" && cities && <Cities cities={cities} onChange={load} />}
         {!events && <p className="py-6 text-[13.5px] text-[var(--a-text-muted)]">Loading…</p>}
-        {events && !shown.length && <p className="py-6 text-[13.5px] text-[var(--a-text-muted)]">{tab === "pending" ? "No requests are waiting." : "Nothing here yet."}</p>}
+        {events && tab !== "cities" && !shown.length && <p className="py-6 text-[13.5px] text-[var(--a-text-muted)]">{tab === "pending" ? "No requests are waiting." : "Nothing here yet."}</p>}
         <ul className="divide-y divide-[var(--a-border)]">
           {shown.map((e) => {
             const [day, time] = whenLines(e);
@@ -66,7 +71,7 @@ export default function VolunteerEventsPage() {
         </ul>
       </Card>
       <Drawer open={Boolean(open)} onClose={() => setOpenId(null)} title="Event request" width="min(560px, 100vw)">
-        {open && <Detail key={`${open.id}-${open.status}`} e={open} onChange={load} />}
+        {open && <Detail key={`${open.id}-${open.status}`} e={open} cities={(cities ?? []).filter((c) => c.status === "approved")} onChange={load} />}
       </Drawer>
     </div>
   );
@@ -83,7 +88,81 @@ function Row({ label, children }) {
 }
 const Out = ({ href }) => <a href={href} target="_blank" rel="noopener noreferrer" className="underline">{href}</a>;
 
-function Detail({ e, onChange }) {
+function Cities({ cities, onChange }) {
+  const canEdit = usePermissions().can("volunteers.edit");
+  const [editing, setEditing] = useState(null); // null | "new" | city
+  const [declining, setDeclining] = useState(null);
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const decide = async (c, status) => {
+    setBusy(true);
+    try {
+      await api.decideVolunteerCity(c.id, status, status === "declined" ? note.trim() || null : null);
+      toast.success(status === "approved" ? `${c.name} is open` : `${c.name} is not open`);
+      setDeclining(null);
+      setNote("");
+      await onChange();
+    } catch (err) {
+      toast.error(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (editing) {
+    return (
+      <div className="pt-5">
+        <CityForm
+          city={editing === "new" ? null : editing}
+          forAdmin
+          saveLabel={editing === "new" ? "Open this city" : "Save changes"}
+          onCancel={() => setEditing(null)}
+          onSave={async (payload) => {
+            await api.saveVolunteerCity(editing.id, { ...payload, note: editing.note ?? null });
+            toast.success("Saved");
+            setEditing(null);
+            await onChange();
+          }}
+        />
+      </div>
+    );
+  }
+  return (
+    <div className="pt-4">
+      {canEdit && <Button size="sm" onClick={() => setEditing("new")}>Add a city</Button>}
+      {!cities.length && <p className="py-5 text-[13.5px] text-[var(--a-text-muted)]">No cities yet.</p>}
+      <ul className="mt-2 divide-y divide-[var(--a-border)]">
+        {cities.map((c) => (
+          <li key={c.id} className="flex flex-col gap-2 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[14.5px] font-semibold text-[var(--a-text-primary)]">{c.name}, {c.country}</span>
+              <Badge tone={TONE[c.status]} dot>{{ pending: "Waiting for approval", approved: "Open", declined: "Not open" }[c.status]}</Badge>
+            </div>
+            <p className="text-[13px] whitespace-pre-line text-[var(--a-text-muted)]">
+              {[c.about, c.host ? `Asked by ${[c.host.name, c.host.phone, c.host.email].filter(Boolean).join(", ")}` : "Added by the team", c.note && `Their message: ${c.note}`, c.whatsapp_url && `WhatsApp: ${c.whatsapp_url}`, c.status === "approved" && `Approved events: ${c.events}`].filter(Boolean).join("\n")}
+            </p>
+            {canEdit && declining === c.id && (
+              <Field label="Note to the volunteer">
+                <TextArea rows={2} value={note} maxLength={1000} onChange={(x) => setNote(x.target.value)} />
+              </Field>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {canEdit && c.status !== "approved" && declining !== c.id && <Button size="sm" icon={Check} disabled={busy} onClick={() => decide(c, "approved")}>Approve</Button>}
+              {c.status === "approved" && <Button as="a" href={c.url} target="_blank" rel="noopener noreferrer" variant="secondary" size="sm" icon={ExternalLink}>See the page</Button>}
+              {canEdit && declining !== c.id && <Button variant="secondary" size="sm" icon={Pencil} onClick={() => setEditing(c)}>Edit</Button>}
+              {canEdit && c.status !== "declined" && declining !== c.id && <Button variant="danger-ghost" size="sm" onClick={() => { setDeclining(c.id); setNote(""); }}>{c.status === "approved" ? "Close page" : "Decline"}</Button>}
+              {declining === c.id && <Button variant="danger" size="sm" disabled={busy} onClick={() => decide(c, "declined")}>{c.status === "approved" ? "Close this page" : "Decline this city"}</Button>}
+              {declining === c.id && <Button variant="secondary" size="sm" onClick={() => setDeclining(null)}>Back</Button>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function Detail({ e, cities, onChange }) {
   const canEdit = usePermissions().can("volunteers.edit");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
@@ -113,6 +192,7 @@ function Detail({ e, onChange }) {
     return (
       <EventForm
         event={e}
+        cities={cities}
         forAdmin
         saveLabel="Save changes"
         onCancel={() => setEditing(false)}
@@ -137,7 +217,7 @@ function Detail({ e, onChange }) {
       </div>
       <dl>
         <Row label="Type">{labelOf(TYPES, e.type)}</Row>
-        <Row label="When">{`${day}\n${time}`}</Row>
+        <Row label="When">{[day, time, weekly(e)].filter(Boolean).join("\n")}</Row>
         <Row label="Where">{[placeOf(e), e.address].filter(Boolean).join("\n")}</Row>
         <Row label="Map">{e.map_url && <Out href={e.map_url} />}</Row>
         <Row label="Online link">{e.join_url && <Out href={e.join_url} />}</Row>

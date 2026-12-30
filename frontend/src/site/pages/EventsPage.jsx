@@ -5,6 +5,7 @@ import { useMemberBadge } from "../useMemberBadge";
 import { useSiteContent } from "../useSiteContent";
 import { usePageQuotes } from "../siteQuotes";
 import { useEventSessions, eventRow, visitorZone } from "../liveSessions";
+import { publicApi } from "../../lib/api";
 import { YOUTUBE_LIVE_URL } from "../sitePages";
 import "./events.css";
 import CmsExtraSections from "../cms/CmsExtraSections";
@@ -201,8 +202,12 @@ export default function EventsPage() {
     india = (c.sessionsIndia || []).map((s) => buildSession(s, "Asia/Kolkata", "IST", now, tz));
     abroad = (c.sessionsAbroad || []).map((s) => buildSession(s, s.tz || "UTC", s.zone || "", now, tz));
   }
+  const [cities, setCities] = useState([]);
+  useEffect(() => {
+    publicApi.cities().then((r) => setCities(Array.isArray(r) ? r : [])).catch(() => {});
+  }, []);
   const abroadKicker = live.daily && abroad.some((s) => !/^(America|Europe\/London|Asia\/Dubai)/.test(s.tz)) ? "Around the world" : c.abroadKicker;
-  const upcoming = live.upcoming ? live.upcoming.slice(0, 5).map((e) => eventRow(e)) : c.upcoming || [];
+  const upcoming = live.upcoming ? [...live.upcoming].sort((a, b) => Boolean(a.volunteer) - Boolean(b.volunteer)).slice(0, 5).sort((a, b) => new Date(a.next_starts_at) - new Date(b.next_starts_at)).map((e) => eventRow(e)) : c.upcoming || [];
   const past = live.past ? live.past.map((e) => eventRow(e, { inEventZone: true })) : c.past || [];
 
   return (
@@ -316,6 +321,14 @@ export default function EventsPage() {
                           </span>
                         </div>
                       ))}
+                      {cities.length > 0 && (
+                        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.9, color: "rgba(246,241,230,.78)" }}>
+                          Sessions in your city:{" "}
+                          {cities.map((x, i) => (
+                            <span key={x.slug}>{i > 0 && ", "}<Link to={`/city/${x.slug}`} style={{ color: "#E8CF83", fontWeight: 600 }}>{x.name}</Link></span>
+                          ))}
+                        </p>
+                      )}
                       <DesignLink href={c.registerHref} isMember={isMember} className="gaw-ev-register" style={{ display: "inline-flex", alignItems: "center", alignSelf: "flex-start", minHeight: 44, fontSize: 13.5, fontWeight: 600 }}>
                         {c.registerLabel}
                       </DesignLink>

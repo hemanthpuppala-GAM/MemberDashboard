@@ -6,6 +6,7 @@ use App\Jobs\SendVolunteerEventMail;
 use App\Models\Auth\User;
 use App\Models\People\Member;
 use App\Models\People\VolunteerApplication;
+use App\Models\Volunteers\VolunteerCity;
 use App\Models\Volunteers\VolunteerEvent;
 use App\Models\Volunteers\VolunteerEventRegistration;
 use Carbon\CarbonImmutable;
@@ -43,10 +44,12 @@ class VolunteerEvents
             'description' => ['required', 'string', 'min:20', 'max:3000'],
             'starts_local' => ['required', 'date_format:Y-m-d\TH:i'],
             'ends_local' => ['required', 'date_format:Y-m-d\TH:i'],
+            'repeat_until' => ['nullable', 'date_format:Y-m-d'],
             'timezone' => ['required', 'timezone:all_with_bc'],
             'language' => ['nullable', 'string', 'max:80'],
             'venue' => ['nullable', 'required_unless:mode,online', 'string', 'max:160'],
-            'city' => ['nullable', 'required_unless:mode,online', 'string', 'max:100'],
+            // A new city gets its own page first (VolunteerCities), then events.
+            'city_id' => ['nullable', 'required_unless:mode,online', Rule::exists('volunteer_cities', 'id')->where('status', 'approved')],
             'address' => ['nullable', 'required_unless:mode,online', 'string', 'max:300'],
             'map_url' => ['nullable', 'url:https', 'max:500'],
             'join_url' => ['nullable', 'url:https', 'max:500'],
@@ -79,7 +82,8 @@ class VolunteerEvents
         return [
             'whatsapp_url.regex' => 'Paste the WhatsApp invite link. It starts with https://chat.whatsapp.com/ (or https://whatsapp.com/channel/ for a channel).',
             'venue.required_unless' => 'Please add the place.',
-            'city.required_unless' => 'Please add the city.',
+            'city_id.required_unless' => 'Please choose the city.',
+            'city_id.exists' => 'This city page is not approved yet.',
             'address.required_unless' => 'Please add the full address.',
             'description.min' => 'Please say a little more about the event.',
             'contact_phone.regex' => 'Please enter a valid phone number.',
@@ -99,15 +103,26 @@ class VolunteerEvents
         if ($mustBeAhead && $start->isPast()) {
             throw ValidationException::withMessages(['starts_local' => 'Please choose a date and time that is still to come.']);
         }
+        if ($until = $data['repeat_until'] ?? null) {
+            $first = substr($data['starts_local'], 0, 10);
+            if ($until <= $first || $until > CarbonImmutable::parse($first)->addYear()->format('Y-m-d')) {
+                throw ValidationException::withMessages(['repeat_until' => 'Choose a last date after the first one, within one year.']);
+            }
+            if ($start->diffInHours($end) >= 24) {
+                throw ValidationException::withMessages(['ends_local' => 'A weekly event must end within a day.']);
+            }
+        }
         unset($data['starts_local'], $data['ends_local']);
         if ($data['mode'] === 'online') {
-            $data = ['venue' => null, 'city' => null, 'address' => null, 'map_url' => null] + $data;
+            $data = ['venue' => null, 'city_id' => null, 'address' => null, 'map_url' => null] + $data;
         }
         if ($data['mode'] === 'in_person') {
             $data['join_url'] = null;
         }
 
-        return ['starts_at' => $start, 'ends_at' => $end] + $data;
+        $city = isset($data['city_id']) ? VolunteerCity::find($data['city_id'])?->name : null;
+
+        return ['starts_at' => $start, 'ends_at' => $end, 'city' => $city, 'repeat_until' => $until] + $data;
     }
 
     public static function propose(Member $member, array $data): VolunteerEvent
@@ -166,7 +181,7 @@ class VolunteerEvents
     public static function adminEdit(VolunteerEvent $event, array $data): VolunteerEvent
     {
         $event->update(self::columns($data, false));
-        if ($event->status === 'approved' && ! $event->isOver() && $event->wasChanged(['starts_at', 'ends_at', 'timezone', 'mode', 'venue', 'city', 'address', 'map_url', 'join_url'])) {
+        if ($event->status === 'approved' && ! $event->isOver() && $event->wasChanged(['starts_at', 'ends_at', 'repeat_until', 'timezone', 'mode', 'venue', 'city', 'address', 'map_url', 'join_url'])) {
             self::mailEveryone('updated', $event);
         }
 

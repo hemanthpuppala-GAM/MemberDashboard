@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { CalendarPlus } from "lucide-react";
+import { CalendarPlus, MapPin } from "lucide-react";
 import Card from "../ui/Card";
 import { memberAuthApi } from "../../lib/memberAuth";
 import { useMemberAuth } from "../../auth/MemberAuthContext";
+import CityForm from "../../hosting/CityForm";
 import EventForm from "../../hosting/EventForm";
-import { STATUS, flatErrors, placeOf, waNumber, whenLines } from "../../hosting/eventUtil";
+import { STATUS, flatErrors, placeOf, waNumber, weekly, whenLines } from "../../hosting/eventUtil";
 
 const TONE = {
   pending: "bg-[#FBF3DC] text-[#7A5E22]",
@@ -21,6 +22,7 @@ export default function MyEventsPage() {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(null); // null | "new" | event
+  const [city, setCity] = useState(null); // null | "new" | city page
   const [sent, setSent] = useState(false);
   const top = useRef(null);
 
@@ -38,14 +40,32 @@ export default function MyEventsPage() {
     top.current?.scrollIntoView({ block: "end" });
   };
 
+  const saveCity = async (payload) => {
+    if (city === "new") await memberAuthApi.proposeCity(payload);
+    else await memberAuthApi.updateCity(city.id, payload);
+    setCity(null);
+    setEditing(null);
+    setSent(true);
+    await load();
+    top.current?.scrollIntoView({ block: "end" });
+  };
+  const openCity = (c) => {
+    setCity(c);
+    setSent(false);
+    top.current?.scrollIntoView({ block: "end" });
+  };
+
   const header = (
     <div ref={top} className="flex flex-wrap items-end justify-between gap-4">
       <div>
         <h2 className="font-display text-[22px] text-[var(--color-ink)]">My events</h2>
         <p className="mt-1 text-[14px] text-[var(--color-ink-soft)]">Hold a meditation, a gathering or a workshop. The team checks each one before it goes on the website.</p>
       </div>
-      {data?.standing === "approved" && !editing && (
+      {data?.standing === "approved" && !editing && !city && (
+        <div className="flex flex-wrap gap-2">
+        <button type="button" className="hf-btn" onClick={() => openCity("new")}><MapPin size={18} /> New city</button>
         <button type="button" className="hf-btn gold" onClick={() => { setEditing("new"); setSent(false); }}><CalendarPlus size={18} /> New event</button>
+        </div>
       )}
     </div>
   );
@@ -53,11 +73,18 @@ export default function MyEventsPage() {
   let body;
   if (!data) {
     body = <p className="text-[14px] text-[var(--color-muted)]">{error || "Loading…"}</p>;
+  } else if (city) {
+    body = (
+      <Card title={city === "new" ? "Open a page for your city" : "Change your city page"} description="The team approves the city first. After that you can add your events there.">
+        {city.admin_note && <Note text={city.admin_note} />}
+        <CityForm key={city.id ?? "new"} city={city === "new" ? null : city} onSave={saveCity} onCancel={() => setCity(null)} saveLabel="Send for approval" />
+      </Card>
+    );
   } else if (editing) {
     body = (
       <Card title={editing === "new" ? "Tell us about your event" : "Change your event"}>
         {editing.admin_note && <Note text={editing.admin_note} />}
-        <EventForm key={editing.id ?? "new"} event={editing === "new" ? null : editing} phone={user?.phone} onSave={save} onCancel={() => setEditing(null)} saveLabel="Send for approval" />
+        <EventForm key={editing.id ?? "new"} event={editing === "new" ? null : editing} phone={user?.phone} cities={data.cities} onNewCity={() => openCity("new")} onSave={save} onCancel={() => setEditing(null)} saveLabel="Send for approval" />
       </Card>
     );
   } else {
@@ -77,6 +104,7 @@ export default function MyEventsPage() {
         {data.standing === "approved" && !data.events.length && (
           <Card><p className="text-[14.5px] text-[var(--color-ink-soft)]">You have no events yet. Press “New event” to add your first one.</p></Card>
         )}
+        {data.standing === "approved" && data.my_cities.map((c) => <CityCard key={c.id} c={c} onEdit={() => openCity(c)} onChange={load} />)}
         {data.events.map((e) => <EventCard key={e.id} e={e} canEdit={data.standing === "approved"} onEdit={() => { setEditing(e); setSent(false); }} onChange={load} />)}
       </>
     );
@@ -93,9 +121,32 @@ function Note({ text }) {
   );
 }
 
+const CITY_STATUS = { pending: "Waiting for approval", approved: "Open", declined: "Not open" };
+
+function CityCard({ c, onEdit, onChange }) {
+  return (
+    <Card>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h3 className="font-display text-[19px] text-[var(--color-ink)]">{c.name} city page</h3>
+        <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${TONE[c.status]}`}>{CITY_STATUS[c.status]}</span>
+      </div>
+      {c.admin_note && c.status !== "approved" && <div className="mt-4 -mb-4"><Note text={c.admin_note} /></div>}
+      {c.status === "approved" && <WhatsappBox url={c.whatsapp_url} hint="Signed-in members see this link on the city page. Change it any time." onSave={async (url) => { await memberAuthApi.cityWhatsapp(c.id, url); await onChange(); }} />}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {c.status === "approved" && <CopyLink url={c.url} label="Copy the city link" />}
+        {c.status === "approved" ? <Link className="hf-btn small" to={`/city/${c.slug}`}>See the page</Link> : <button type="button" className="hf-btn small" onClick={onEdit}>Change details</button>}
+      </div>
+    </Card>
+  );
+}
+
+function CopyLink({ url, label }) {
+  const [copied, setCopied] = useState(false);
+  return <button type="button" className="hf-btn small" onClick={() => navigator.clipboard.writeText(url).then(() => setCopied(true), () => window.prompt(label, url))}>{copied ? "Link copied" : label}</button>;
+}
+
 function EventCard({ e, canEdit, onEdit, onChange }) {
   const [people, setPeople] = useState(null);
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
   const [asking, setAsking] = useState(false);
   const [day, time] = whenLines(e);
@@ -110,17 +161,13 @@ function EventCard({ e, canEdit, onEdit, onChange }) {
     }
   };
   const showPeople = () => (people ? setPeople(null) : run(async () => setPeople(await memberAuthApi.eventPeople(e.id))));
-  const copy = () => run(async () => {
-    await navigator.clipboard.writeText(e.url);
-    setCopied(true);
-  });
 
   return (
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-display text-[19px] text-[var(--color-ink)]">{e.title}</h3>
-          <p className="mt-1 text-[14px] leading-relaxed text-[var(--color-ink-soft)]">{day}<br />{time}<br />{placeOf(e)}</p>
+          <p className="mt-1 text-[14px] leading-relaxed text-[var(--color-ink-soft)]">{day}<br />{time}{e.repeat_until && <><br />{weekly(e)}</>}<br />{placeOf(e)}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${TONE[e.status]}`}>{e.is_over && e.status === "approved" ? "Over" : STATUS[e.status]}</span>
       </div>
@@ -133,7 +180,7 @@ function EventCard({ e, canEdit, onEdit, onChange }) {
         {e.status === "approved" && canEdit && (
           <button type="button" className="hf-btn small" onClick={showPeople} aria-expanded={Boolean(people)}>{e.registered} registered</button>
         )}
-        {live && <button type="button" className="hf-btn small" onClick={copy}>{copied ? "Link copied" : "Copy the event link"}</button>}
+        {live && <CopyLink url={e.url} label="Copy the event link" />}
         {live && <Link className="hf-btn small" to={`/event/${e.slug}`}>See the page</Link>}
         {canEdit && ["pending", "changes", "declined"].includes(e.status) && <button type="button" className="hf-btn small" onClick={onEdit}>Change details</button>}
         {!e.is_over && !["cancelled", "declined"].includes(e.status) && !asking && <button type="button" className="hf-btn small" onClick={() => setAsking(true)}>Cancel event</button>}
@@ -164,20 +211,35 @@ function EventCard({ e, canEdit, onEdit, onChange }) {
 }
 
 function WhatsappLink({ e, onChange }) {
-  const [url, setUrl] = useState(e.whatsapp_url || "");
+  const hint = !e.whatsapp_url && e.city_whatsapp_url ? `Empty now, so people get the ${e.city} group.` : "People get this link after they register. Change it any time.";
+  return (
+    <WhatsappBox
+      url={e.whatsapp_url}
+      hint={hint}
+      canTell={e.status === "approved" && e.registered > 0}
+      onSave={async (url, tell) => {
+        await memberAuthApi.eventWhatsapp(e.id, url, tell);
+        await onChange();
+      }}
+    />
+  );
+}
+
+/** One WhatsApp link with its own Save; `canTell` offers to email it to everyone registered. */
+function WhatsappBox({ url: saved, hint, canTell = false, onSave }) {
+  const [url, setUrl] = useState(saved || "");
   const [tell, setTell] = useState(true);
   const [msg, setMsg] = useState(null); // { ok, text }
   const [busy, setBusy] = useState(false);
-  const changed = url.trim() !== (e.whatsapp_url || "");
-  const canTell = e.status === "approved" && e.registered > 0 && url.trim() !== "";
+  const changed = url.trim() !== (saved || "");
+  const asks = canTell && url.trim() !== "";
 
   const save = async (ev) => {
     ev.preventDefault();
     setBusy(true);
     try {
-      await memberAuthApi.eventWhatsapp(e.id, url.trim() || null, canTell && tell);
-      setMsg({ ok: true, text: canTell && tell ? "Saved. Everyone who registered gets the new link by email." : "Saved." });
-      await onChange();
+      await onSave(url.trim() || null, asks && tell);
+      setMsg({ ok: true, text: asks && tell ? "Saved. Everyone who registered gets the new link by email." : "Saved." });
     } catch (err) {
       setMsg({ ok: false, text: flatErrors(err).whatsapp_url || err.message });
     } finally {
@@ -193,9 +255,9 @@ function WhatsappLink({ e, onChange }) {
           <input className="hf-input !w-auto min-w-[200px] flex-1" type="url" value={url} placeholder="https://chat.whatsapp.com/…" onChange={(x) => { setUrl(x.target.value); setMsg(null); }} />
           <button type="submit" className="hf-btn gold" disabled={busy || !changed}>Save link</button>
         </span>
-        <small>People get this link after they register. Change it any time.</small>
+        <small>{hint}</small>
       </label>
-      {changed && canTell && (
+      {changed && asks && (
         <label className="mt-3 flex items-center gap-2.5 text-[14px]">
           <input type="checkbox" className="h-5 w-5 accent-[#A8853A]" checked={tell} onChange={(x) => setTell(x.target.checked)} />
           Email the new link to everyone who registered

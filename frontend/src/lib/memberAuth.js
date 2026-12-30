@@ -107,6 +107,9 @@ export const memberAuthApi = {
   updateEvent: (id, payload) => memberFetch(`/member/events/${id}`, { method: "PUT", body: payload }),
   eventWhatsapp: (id, whatsapp_url, tell_everyone) => memberFetch(`/member/events/${id}/whatsapp`, { method: "PUT", body: { whatsapp_url, tell_everyone } }),
   cancelEvent: (id) => memberFetch(`/member/events/${id}/cancel`, { method: "POST" }),
+  proposeCity: (payload) => memberFetch("/member/cities", { method: "POST", body: payload }),
+  updateCity: (id, payload) => memberFetch(`/member/cities/${id}`, { method: "PUT", body: payload }),
+  cityWhatsapp: (id, whatsapp_url) => memberFetch(`/member/cities/${id}/whatsapp`, { method: "PUT", body: { whatsapp_url } }),
   eventPeople: (id) => memberFetch(`/member/events/${id}/registrations`),
 
   // Kids Meditation Circle — the parent's own household

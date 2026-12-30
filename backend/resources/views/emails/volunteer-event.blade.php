@@ -10,7 +10,7 @@
 <table role="presentation" width="560" cellspacing="0" cellpadding="0" style="max-width:560px;width:100%;background:#FFFDF8;border:1px solid #E8DDBF;border-radius:16px;overflow:hidden;">
     <tr><td style="background:#14241C;padding:22px 28px;text-align:center;">
         <p style="margin:0;font-size:15px;color:#E8CF83;">Golden Age Wisdom</p>
-        <p style="margin:6px 0 0;font-size:22px;line-height:1.3;color:#F3EAD3;">{{ $event->title }}</p>
+        <p style="margin:6px 0 0;font-size:22px;line-height:1.3;color:#F3EAD3;">{{ $title }}</p>
     </td></tr>
     <tr><td style="padding:28px;">
         <p style="margin:0 0 12px;font-size:17px;line-height:1.6;color:#14241C;">Namaste {{ $greeting }},</p>
