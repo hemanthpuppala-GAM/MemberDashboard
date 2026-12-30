@@ -13,7 +13,9 @@ class MitraChunk extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['video_id', 'code', 'source', 'start_s', 'end_s', 'lang', 'speaker', 'text', 'text_en', 'question', 'answer', 'search_text'];
+    protected $fillable = ['video_id', 'code', 'source', 'start_s', 'end_s', 'lang', 'speaker', 'guided', 'text', 'text_en', 'question', 'answer', 'search_text'];
+
+    protected $casts = ['guided' => 'boolean'];
 
     public function video(): BelongsTo
     {

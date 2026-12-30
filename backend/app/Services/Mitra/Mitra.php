@@ -191,7 +191,7 @@ class Mitra
             return $base + ['found' => false, 'reason' => 'not_in_talks', 'category' => $u['intent'] === 'health' ? 'health' : null, 'flags' => ['health' => $u['intent'] === 'health', 'personal' => $u['intent'] === 'personal', 'crisis' => false], 'llm_calls' => $calls, 'tokens_in' => $usageIn, 'tokens_out' => $usageOut];
         }
 
-        $forModel = array_map(fn ($p) => ['start' => $p['start'], 'end' => $p['end'], 'text' => $p['text'], 'title' => $p['chunk']->video->title, 'type' => $p['chunk']->video->type, 'lang' => $p['chunk']->video->language, 'kind' => $p['chunk']->source, 'code' => $p['chunk']->code, 'speaker' => $p['chunk']->speaker], $passages);
+        $forModel = array_map(fn ($p) => ['start' => $p['start'], 'end' => $p['end'], 'text' => $p['text'], 'title' => $p['chunk']->video->title, 'guided' => $p['chunk']->guided, 'lang' => $p['chunk']->video->language, 'kind' => $p['chunk']->source, 'code' => $p['chunk']->code, 'speaker' => $p['chunk']->speaker], $passages);
         $a = self::timed('answer', fn () => $llm->answer($u + ['hint' => $hint], $forModel));
         $calls++;
         $usageIn += $a['usage']['in'];
