@@ -76,7 +76,7 @@ class VolunteerEventMail extends Mailable
         $e = $this->event;
 
         return [
-            'greeting' => $e->host_name,
+            'greeting' => $e->member?->name ?? $e->host_name, // the member who added it gets this email
             'line' => match ($this->kind) {
                 'approved' => 'Your event is approved and is now on the website. Share this link so people can register (they sign in as members first, it is free): '.$e->url(),
                 'changes' => 'Thank you for offering this event. Please change what the team asks below, then send it again.',
@@ -95,10 +95,10 @@ class VolunteerEventMail extends Mailable
 
         return [
             'greeting' => 'team',
-            'line' => "{$e->host_name} would like to hold this event. It is not on the website until you approve it.",
+            'line' => 'A member asks to hold this event. It is not on the website until you approve it.',
             'note' => $e->note,
             'rows' => array_filter([
-                'Event' => $e->title, 'When' => $e->when(), 'Where' => $e->place(), 'Address' => $e->address, 'About' => $e->description,
+                'Event' => $e->title, 'Hosted by' => $e->host_name, 'Added by' => $e->member?->name, 'When' => $e->when(), 'Where' => $e->place(), 'Address' => $e->address, 'About' => $e->description,
                 'Places' => $e->capacity ?: 'No limit', 'Phone' => $e->contact_phone, 'Email' => $e->member?->email,
             ]),
             'buttons' => [['label' => 'Check and approve', 'url' => GoLive::frontendUrl().'/admin/volunteers/events']],

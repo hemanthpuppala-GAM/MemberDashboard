@@ -285,4 +285,31 @@ class VolunteerEventTest extends TestCase
         Sanctum::actingAs($this->volunteer('approved', 'other@example.com'));
         $this->getJson("/api/v1/volunteer-events/{$e->slug}")->assertJsonPath('details', null);
     }
+
+    public function test_a_member_can_add_an_event_for_another_host(): void
+    {
+        $me = $this->volunteer();
+        Sanctum::actingAs($me);
+        // an old open page does not send the host: their own name
+        $this->postJson('/api/v1/member/events', $this->payload())->assertCreated()->assertJsonPath('host_name', 'Lakshmi Devi');
+        $this->postJson('/api/v1/member/events', $this->payload(['host_name' => ' ']))->assertJsonValidationErrors(['host_name' => 'Please write who hosts the event.']);
+        $id = $this->postJson('/api/v1/member/events', $this->payload(['host_name' => 'Vamsi']))->assertCreated()->assertJsonPath('host_name', 'Vamsi')->json('id');
+        $this->putJson("/api/v1/member/events/{$id}", $this->payload())->assertOk()->assertJsonPath('host_name', 'Vamsi');
+
+        Sanctum::actingAs($this->admin());
+        $row = collect($this->getJson('/api/v1/admin/volunteer-events')->json())->firstWhere('id', $id);
+        $this->assertSame(['Vamsi', 'Lakshmi Devi'], [$row['host_name'], $row['host']['name']]);
+        $slug = $this->postJson("/api/v1/admin/volunteer-events/{$id}/decide", ['status' => 'approved'])->assertOk()->json('slug');
+        // admin corrects the host of an approved event
+        $this->putJson("/api/v1/admin/volunteer-events/{$id}", $this->payload(['host_name' => 'Vamsi Krishna']))->assertOk()->assertJsonPath('status', 'approved');
+        $this->getJson("/api/v1/volunteer-events/{$slug}")->assertJsonPath('event.host_name', 'Vamsi Krishna');
+
+        // the member who added it still manages it and gets its emails, under their own name
+        $e = VolunteerEvent::findOrFail($id);
+        $this->assertSame($me->id, $e->member_id);
+        $this->assertStringContainsString('Lakshmi Devi', (new VolunteerEventMail('approved', $e))->render());
+        $request = (new VolunteerEventMail('request', $e))->render();
+        $this->assertStringContainsString('Vamsi Krishna', $request);
+        $this->assertStringContainsString('Lakshmi Devi', $request);
+    }
 }

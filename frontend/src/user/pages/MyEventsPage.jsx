@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { CalendarPlus, MapPin } from "lucide-react";
 import Card from "../ui/Card";
 import { memberAuthApi } from "../../lib/memberAuth";
-import { useMemberAuth } from "../../auth/MemberAuthContext";
 import CityForm from "../../hosting/CityForm";
 import EventForm from "../../hosting/EventForm";
 import { STATUS, flatErrors, placeOf, waNumber, weekly, whenLines } from "../../hosting/eventUtil";
@@ -18,7 +17,6 @@ const TONE = {
 
 /** Dashboard → My events: a member proposes events, follows the decision, keeps the WhatsApp link current. */
 export default function MyEventsPage() {
-  const { user } = useMemberAuth();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(null); // null | "new" | event
@@ -84,7 +82,7 @@ export default function MyEventsPage() {
     body = (
       <Card title={editing === "new" ? "Tell us about your event" : "Change your event"}>
         {editing.admin_note && <Note text={editing.admin_note} />}
-        <EventForm key={editing.id ?? "new"} event={editing === "new" ? null : editing} phone={user?.phone} cities={data.cities} onNewCity={() => openCity("new")} onSave={save} onCancel={() => setEditing(null)} saveLabel="Send for approval" />
+        <EventForm key={editing.id ?? "new"} event={editing === "new" ? null : editing} cities={data.cities} onNewCity={() => openCity("new")} onSave={save} onCancel={() => setEditing(null)} saveLabel="Send for approval" />
       </Card>
     );
   } else {
@@ -157,7 +155,7 @@ function EventCard({ e, onEdit, onChange }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="font-display text-[19px] text-[var(--color-ink)]">{e.title}</h3>
-          <p className="mt-1 text-[14px] leading-relaxed text-[var(--color-ink-soft)]">{day}<br />{time}{e.repeat_until && <><br />{weekly(e)}</>}<br />{placeOf(e)}</p>
+          <p className="mt-1 text-[14px] leading-relaxed text-[var(--color-ink-soft)]">{day}<br />{time}{e.repeat_until && <><br />{weekly(e)}</>}<br />{placeOf(e)}<br />Hosted by {e.host_name}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${TONE[e.status]}`}>{e.is_over && e.status === "approved" ? "Over" : STATUS[e.status]}</span>
       </div>

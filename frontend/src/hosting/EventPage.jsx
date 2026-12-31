@@ -113,7 +113,7 @@ function About({ e, details }) {
         </Fact>
         {e.language && <Fact icon={Languages}>{e.language}</Fact>}
         {e.bring && <Fact icon={Backpack}>Please bring: {e.bring}</Fact>}
-        <Fact icon={UserRound}>Hosted by {e.host_name}, volunteer</Fact>
+        <Fact icon={UserRound}>Hosted by {e.host_name}</Fact>
         {details?.contact_phone && <Fact icon={Phone}><a href={`tel:${details.contact_phone}`}>{details.contact_phone}</a></Fact>}
         {e.seats_left !== null && !e.is_over && <Fact icon={Users}>{e.seats_left ? `${e.seats_left} of ${e.capacity} places left` : "All places are taken"}</Fact>}
       </dl>

@@ -58,7 +58,7 @@ export default function VolunteerEventsPage() {
                   <span className="min-w-0">
                     <span className="block text-[14.5px] font-semibold text-[var(--a-text-primary)]">{e.title}</span>
                     <span className="mt-0.5 block text-[13px] text-[var(--a-text-muted)]">{day}, {time}</span>
-                    <span className="block text-[13px] text-[var(--a-text-muted)]">{placeOf(e)}, by {e.host_name}</span>
+                    <span className="block text-[13px] text-[var(--a-text-muted)]">{placeOf(e)}, hosted by {e.host_name}</span>
                   </span>
                   <span className="flex items-center gap-2">
                     {e.status === "approved" && <span className="text-[13px] text-[var(--a-text-muted)]">{e.registered} registered</span>}
@@ -228,7 +228,8 @@ function Detail({ e, cities, onChange }) {
         <Row label="Bring">{e.bring}</Row>
         <Row label="Places">{e.capacity ? `${e.capacity} (${e.registered} taken)` : `No limit (${e.registered} registered)`}</Row>
         <Row label="WhatsApp">{e.whatsapp_url && <Out href={e.whatsapp_url} />}</Row>
-        <Row label="Asked by">{[e.host?.name ?? e.host_name, e.host && VOLUNTEER[e.host.volunteer ?? "none"], e.host?.member_code, e.contact_phone, e.host?.email].filter(Boolean).join("\n")}</Row>
+        <Row label="Hosted by">{[e.host_name, e.contact_phone].filter(Boolean).join("\n")}</Row>
+        <Row label="Added by">{e.host && [e.host.name, VOLUNTEER[e.host.volunteer ?? "none"], e.host.member_code, e.host.phone, e.host.email].filter(Boolean).join("\n")}</Row>
         <Row label="Their message">{e.note}</Row>
         <Row label="Your note">{e.admin_note}</Row>
       </dl>

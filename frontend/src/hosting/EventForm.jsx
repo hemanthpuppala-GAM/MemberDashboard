@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { MODES, TYPES, ZONES, flatErrors, viewerZone } from "./eventUtil";
 import "./hosting.css";
 
-const KEYS = ["title", "type", "mode", "description", "starts_local", "ends_local", "repeat_until", "timezone", "language", "venue", "city_id", "address", "map_url", "join_url", "bring", "capacity", "contact_phone", "whatsapp_url", "note"];
+const KEYS = ["title", "type", "mode", "description", "starts_local", "ends_local", "repeat_until", "timezone", "language", "venue", "city_id", "address", "map_url", "join_url", "bring", "capacity", "host_name", "contact_phone", "whatsapp_url", "note"];
 
-const blank = (phone) => ({
+// The host's name and number start empty: the person filling this in is often not the host.
+const blank = () => ({
   ...Object.fromEntries(KEYS.map((k) => [k, ""])),
   type: "meditation",
   mode: "in_person",
   timezone: viewerZone(),
-  contact_phone: phone || "",
 });
 
 /** One hour later on the same wall clock. */
@@ -30,8 +30,8 @@ function F({ label, hint, err, full, children }) {
 }
 
 /** Every detail of a volunteer event. `onSave(payload)` talks to the server; its field errors show here. */
-export default function EventForm({ event, phone, cities = [], onNewCity, onSave, onCancel, saveLabel, forAdmin = false }) {
-  const [v, setV] = useState(() => (event ? Object.fromEntries(KEYS.map((k) => [k, event[k] ?? ""])) : blank(phone)));
+export default function EventForm({ event, cities = [], onNewCity, onSave, onCancel, saveLabel, forAdmin = false }) {
+  const [v, setV] = useState(() => (event ? Object.fromEntries(KEYS.map((k) => [k, event[k] ?? ""])) : blank()));
   const [weeklyOn, setWeeklyOn] = useState(Boolean(event?.repeat_until));
   const [errs, setErrs] = useState({});
   const [error, setError] = useState("");
@@ -132,7 +132,8 @@ export default function EventForm({ event, phone, cities = [], onNewCity, onSave
 
         <F label="What should people bring?" err={errs.bring}>{input("bring", { maxLength: 300, placeholder: "A mat and water" })}</F>
         <F label="How many people can come?" err={errs.capacity} hint="Leave empty for no limit.">{input("capacity", { type: "number", min: 1, inputMode: "numeric" })}</F>
-        <F label="Your phone number *" err={errs.contact_phone} hint="Shown only to people who register.">{input("contact_phone", { type: "tel", autoComplete: "tel" })}</F>
+        <F label="Hosted by *" err={errs.host_name} hint="The host's name, shown on the event page. If it is someone else, ask them first.">{input("host_name", { maxLength: 120, autoComplete: "off" })}</F>
+        <F label="Host's phone number *" err={errs.contact_phone} hint="Shown only to people who register.">{input("contact_phone", { type: "tel", autoComplete: "off" })}</F>
         <F label="WhatsApp group link" err={errs.whatsapp_url} hint="People get it after they register. If you leave it empty, they get the city's group. You can change it any time.">{input("whatsapp_url", { type: "url", placeholder: "https://chat.whatsapp.com/…" })}</F>
         {!forAdmin && (
           <F label="Message to the team" err={errs.note} hint="Only the team sees this." full>

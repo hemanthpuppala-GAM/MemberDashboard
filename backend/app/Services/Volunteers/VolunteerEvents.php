@@ -44,6 +44,8 @@ class VolunteerEvents
     public static function rules(): array
     {
         return [
+            // Who hosts it, when that is not the member who fills in the form. Left out = unchanged (or their own name).
+            'host_name' => ['sometimes', 'required', 'string', 'min:2', 'max:120'],
             'title' => ['required', 'string', 'min:4', 'max:140'],
             'type' => ['required', Rule::in(VolunteerEvent::TYPES)],
             'mode' => ['required', Rule::in(VolunteerEvent::MODES)],
@@ -88,11 +90,13 @@ class VolunteerEvents
     {
         return [
             'whatsapp_url.regex' => 'Paste the WhatsApp invite link. It starts with https://chat.whatsapp.com/ (or https://whatsapp.com/channel/ for a channel).',
+            'host_name.required' => 'Please write who hosts the event.',
             'venue.required_unless' => 'Please add the place.',
             'city_id.required_unless' => 'Please choose the city.',
             'city_id.exists' => 'This city page is not approved yet.',
             'address.required_unless' => 'Please add the full address.',
             'description.min' => 'Please say a little more about the event.',
+            'contact_phone.required' => "Please write the host's phone number.",
             'contact_phone.regex' => 'Please enter a valid phone number.',
             'phone.regex' => 'Please enter a valid phone number.',
         ];
