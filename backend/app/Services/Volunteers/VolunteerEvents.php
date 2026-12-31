@@ -72,11 +72,12 @@ class VolunteerEvents
         return ['whatsapp_url' => self::WHATSAPP, 'tell_everyone' => ['boolean']];
     }
 
-    public static function registerRules(): array
+    /** The email is the member's own; it is asked only when the account has none. */
+    public static function registerRules(Member $member): array
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:120'],
-            'email' => ['required', 'email', 'max:190'],
+            'email' => $member->email ? ['exclude'] : ['required', 'email', 'max:190'],
             'phone' => self::PHONE,
             'city' => ['nullable', 'string', 'max:100'],
             'people' => ['required', 'integer', 'min:1', 'max:10'],

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { SitePage, SiteHeader, Breadcrumb } from "../site/SiteChrome";
-import { memberFetch, oauthRedirectUrl } from "../lib/memberAuth";
+import { memberFetch, signInAndReturn } from "../lib/memberAuth";
 import { useMemberAuth } from "../auth/MemberAuthContext";
 import { weekly, whenLines } from "./eventUtil";
 import "./hosting.css";
@@ -24,15 +24,6 @@ export default function CityPage() {
   useEffect(() => {
     if (city) document.title = `Meditation in ${city.name} · Golden Age Wisdom`;
   }, [city]);
-
-  const signIn = () => {
-    try {
-      sessionStorage.setItem("gaw_after_signin", `/city/${slug}`);
-    } catch {
-      /* storage blocked: they land on the dashboard */
-    }
-    window.location.href = oauthRedirectUrl("google");
-  };
 
   return (
     <SitePage>
@@ -64,7 +55,7 @@ export default function CityPage() {
                   <p>{data.whatsapp_url ? "Join to hear about new sessions." : "Sign in to join and hear about new sessions. It is free."}</p>
                   {data.whatsapp_url
                     ? <a href={data.whatsapp_url} target="_blank" rel="noopener noreferrer" className="hf-btn gold">Join the WhatsApp group</a>
-                    : <button type="button" onClick={signIn} className="hf-btn gold">Sign in with Google</button>}
+                    : <button type="button" onClick={() => signInAndReturn(`/city/${slug}`)} className="hf-btn gold">Sign in with Google</button>}
                 </div>
               )}
               <div className="ev-card">

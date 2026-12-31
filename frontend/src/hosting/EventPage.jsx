@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CalendarDays, MapPin, Backpack, Languages, UserRound, Phone, Video, Users } from "lucide-react";
 import { SitePage, SiteHeader, Breadcrumb } from "../site/SiteChrome";
-import { publicApi } from "../lib/api";
+import { memberAuthApi, signInAndReturn } from "../lib/memberAuth";
 import { useMemberAuth } from "../auth/MemberAuthContext";
 import { TYPES, flatErrors, labelOf, placeOf, viewerZone, weekly, whenLines } from "./eventUtil";
 import "./hosting.css";
@@ -26,27 +26,29 @@ const keep = (slug, token) => {
 
 /**
  * /event/:slug — an approved event held by a volunteer. Address, join link, WhatsApp link and the host's number come
- * only after registering, or from the link in the email (?r=token; &go=whatsapp opens the group as it is set today).
+ * only after registering (signed-in members), or from the link in the email (?r=token; &go=whatsapp opens the group as it is set today).
  */
 export default function EventPage() {
   const { slug } = useParams();
+  const { user, loading } = useMemberAuth();
   const [data, setData] = useState(null);
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {
+    if (loading) return; // a member who registered sees the details on any device
     const q = new URLSearchParams(window.location.search);
     const fromMail = q.get("r");
     // Out of the address bar, so sharing the page never shares someone's private link.
     if (fromMail) window.history.replaceState(window.history.state, "", window.location.pathname);
-    publicApi
-      .volunteerEvent(slug, fromMail || saved(slug))
+    memberAuthApi
+      .event(slug, fromMail || saved(slug))
       .then((res) => {
         if (fromMail && res.details) keep(slug, fromMail);
         setData(res);
         if (q.get("go") === "whatsapp" && res.details?.whatsapp_url) window.location.assign(res.details.whatsapp_url);
       })
       .catch(() => setMissing(true));
-  }, [slug]);
+  }, [slug, loading, user?.id]);
 
   const e = data?.event;
   useEffect(() => {
@@ -121,6 +123,7 @@ function About({ e, details }) {
 }
 
 function Side({ e, details, onDone }) {
+  const { user } = useMemberAuth();
   if (e.status === "cancelled") {
     return <div className="ev-card"><h2 className="serif">This event is cancelled</h2><p>We are sorry. Please see our other events.</p><Link to="/events" className="hf-btn gold">See all events</Link></div>;
   }
@@ -141,15 +144,32 @@ function Side({ e, details, onDone }) {
   if (e.is_over || e.seats_left === 0) {
     return <div className="ev-card"><h2 className="serif">{e.is_over ? "This event is over" : "This event is full"}</h2><Link to="/events" className="hf-btn gold">See all events</Link></div>;
   }
-  return <Register e={e} onDone={onDone} />;
+  return user ? <Register e={e} user={user} onDone={onDone} /> : <SignInFirst e={e} />;
 }
 
-function Register({ e, onDone }) {
-  const { user } = useMemberAuth();
+function SignInFirst({ e }) {
+  return (
+    <div className="ev-card">
+      <h2 className="serif">Register</h2>
+      <p>Please sign in as a member first. If you are new, this makes your free membership.</p>
+      <button type="button" className="hf-btn gold" onClick={() => signInAndReturn(`/event/${e.slug}#register`)}>Continue with Google</button>
+      <p style={{ fontSize: 13, color: "#5A5546" }}>You come back to this page to finish. {e.mode === "online" ? "You get the joining link" : "You get the full address"} right after you register.</p>
+    </div>
+  );
+}
+
+function Register({ e, user, onDone }) {
+  const box = useRef(null);
   const [typed, setTyped] = useState({});
   const [errs, setErrs] = useState({});
   const [busy, setBusy] = useState(false);
-  const v = { name: user?.name || "", email: user?.email || "", phone: user?.phone || "", city: "", people: 1, ...typed };
+  const v = { name: user.name || "", email: user.email || "", phone: user.phone || "", city: "", people: 1, ...typed };
+  // Back from Google: on a phone the form is below the details, so bring it into view.
+  useEffect(() => {
+    if (window.location.hash !== "#register") return;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    box.current?.scrollIntoView({ block: "start" });
+  }, []);
   const set = (k) => (ev) => {
     setTyped((o) => ({ ...o, [k]: ev.target.value }));
     setErrs((x) => ({ ...x, [k]: undefined, form: undefined }));
@@ -159,7 +179,7 @@ function Register({ e, onDone }) {
     ev.preventDefault();
     setBusy(true);
     try {
-      onDone(await publicApi.registerForVolunteerEvent(e.slug, { ...v, city: v.city || null, people: Number(v.people) }));
+      onDone(await memberAuthApi.registerForEvent(e.slug, { ...v, city: v.city || null, people: Number(v.people) }));
     } catch (err) {
       const flat = flatErrors(err);
       setErrs({ ...flat, form: flat.event || (Object.keys(flat).length ? "Please check the marked boxes." : err.message) });
@@ -175,12 +195,14 @@ function Register({ e, onDone }) {
   );
 
   return (
-    <form className="ev-card" onSubmit={submit} noValidate>
+    <form ref={box} className="ev-card" style={{ scrollMarginTop: 96 }} onSubmit={submit} noValidate>
       <h2 className="serif">Register</h2>
       <p>It is free. {e.mode === "online" ? "You get the joining link" : "You get the full address"} right after you register.</p>
       {field("name", "Your name *", { autoComplete: "name" })}
       {field("phone", "WhatsApp number *", { type: "tel", autoComplete: "tel" })}
-      {field("email", "Email *", { type: "email", autoComplete: "email" })}
+      {user.email
+        ? <p style={{ overflowWrap: "anywhere" }}>The details go to your member email: <strong>{user.email}</strong></p>
+        : field("email", "Email *", { type: "email", autoComplete: "email" })}
       {field("city", "City", { autoComplete: "address-level2" })}
       <label className="hf-field">
         <span>How many people are coming? *</span>

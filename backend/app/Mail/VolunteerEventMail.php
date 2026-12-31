@@ -78,7 +78,7 @@ class VolunteerEventMail extends Mailable
         return [
             'greeting' => $e->host_name,
             'line' => match ($this->kind) {
-                'approved' => 'Your event is approved and is now on the website. Share this link so people can register: '.$e->url(),
+                'approved' => 'Your event is approved and is now on the website. Share this link so people can register (they sign in as members first, it is free): '.$e->url(),
                 'changes' => 'Thank you for offering this event. Please change what the team asks below, then send it again.',
                 'declined' => 'Thank you for offering this event. We cannot hold it this time.',
                 'cancelled' => 'The team has cancelled this event. Everyone who registered gets an email.',

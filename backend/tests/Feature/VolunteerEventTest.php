@@ -67,9 +67,12 @@ class VolunteerEventTest extends TestCase
         return VolunteerEvent::findOrFail($id);
     }
 
-    private function guest(array $over = []): array
+    /** A member registers with the email of their own account. */
+    private function join(string $slug, array $over = [], string $email = 'ravi@example.com')
     {
-        return $over + ['name' => 'Ravi', 'email' => 'ravi@example.com', 'phone' => '9000000002', 'people' => 1];
+        Sanctum::actingAs(Member::firstWhere('email', $email) ?? Member::create(['name' => 'Ravi', 'email' => $email, 'password' => 'secret-pass', 'category' => 'meditation', 'join_date' => now()]));
+
+        return $this->postJson("/api/v1/volunteer-events/{$slug}/register", $over + ['name' => 'Ravi', 'phone' => '9000000002', 'people' => 1]);
     }
 
     private function sendMail(): void
@@ -101,7 +104,7 @@ class VolunteerEventTest extends TestCase
         $e = $this->postJson('/api/v1/member/events', $this->payload())->assertCreated()->assertJsonPath('status', 'pending')->json();
         $this->assertSame('2027-01-10T01:00:00+00:00', $e['starts_at']);
         $this->getJson("/api/v1/volunteer-events/{$e['slug']}")->assertNotFound();
-        $this->postJson("/api/v1/volunteer-events/{$e['slug']}/register", $this->guest())->assertNotFound();
+        $this->join($e['slug'])->assertNotFound();
         $this->assertEmpty(collect($this->getJson('/api/v1/events')->json())->where('title', $e['title']));
         $this->sendMail();
         Mail::assertSent(VolunteerEventMail::class, fn ($m) => $m->kind === 'request');
@@ -134,9 +137,9 @@ class VolunteerEventTest extends TestCase
     public function test_registering_gives_the_whatsapp_link_and_it_can_change(): void
     {
         $e = $this->live();
-        $r = $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $this->guest())->assertCreated()->assertJsonPath('details.whatsapp_url', self::LINK)->json();
-        // same email again: no second place
-        $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $this->guest(['email' => 'RAVI@example.com']))->assertCreated();
+        $r = $this->join($e->slug)->assertCreated()->assertJsonPath('details.whatsapp_url', self::LINK)->json();
+        // same member again: no second place
+        $this->join($e->slug)->assertCreated();
         $this->assertSame(1, $e->registrations()->count());
 
         $new = 'https://chat.whatsapp.com/NewGroup999';
@@ -165,17 +168,18 @@ class VolunteerEventTest extends TestCase
     public function test_seats_and_closed_events(): void
     {
         $e = $this->live();
-        $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $this->guest(['people' => 2]))->assertCreated()->assertJsonPath('event.seats_left', 1);
-        $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $this->guest(['email' => 'b@example.com', 'people' => 2]))->assertStatus(422);
+        $this->join($e->slug, ['people' => 2])->assertCreated()->assertJsonPath('event.seats_left', 1);
+        $this->join($e->slug, ['people' => 2], 'b@example.com')->assertStatus(422);
         $this->travelTo('2027-01-11 06:00:00');
-        $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $this->guest(['email' => 'c@example.com']))->assertStatus(422);
+        $this->join($e->slug, [], 'c@example.com')->assertStatus(422);
         $this->assertNull(collect($this->getJson('/api/v1/events')->json())->firstWhere('title', $e->title)['cta_url']);
     }
 
     public function test_admin_change_and_cancel_tell_everyone(): void
     {
         $e = $this->live();
-        $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $this->guest())->assertCreated();
+        $this->join($e->slug)->assertCreated();
+        Sanctum::actingAs(User::firstWhere('email', 'admin@example.com'));
         $this->putJson("/api/v1/admin/volunteer-events/{$e->id}", $this->payload(['venue' => 'Sanjeevaiah Park']))->assertOk()->assertJsonPath('status', 'approved');
         $this->postJson("/api/v1/admin/volunteer-events/{$e->id}/cancel", ['note' => 'Heavy rain'])->assertOk();
         $this->sendMail();
@@ -211,7 +215,7 @@ class VolunteerEventTest extends TestCase
         $slug = $this->postJson("/api/v1/admin/volunteer-events/{$id}/decide", ['status' => 'approved'])->assertOk()->assertJsonPath('city', 'Vizag')->json('slug');
         $this->getJson('/api/v1/cities/vizag')->assertJsonCount(1, 'events')->assertDontSee('Gate 3');
         // no link of its own: people who register get the city's group
-        $this->postJson("/api/v1/volunteer-events/{$slug}/register", $this->guest())->assertCreated()->assertJsonPath('details.whatsapp_url', self::LINK);
+        $this->join($slug)->assertCreated()->assertJsonPath('details.whatsapp_url', self::LINK);
 
         Sanctum::actingAs($me);
         $this->putJson("/api/v1/member/cities/{$c['id']}", ['name' => 'Other', 'country' => 'India'])->assertStatus(422);
@@ -236,7 +240,7 @@ class VolunteerEventTest extends TestCase
         $this->assertStringContainsString('then every Sunday until 28 Mar 2027', $e->fresh()->when());
         $this->travelTo('2027-03-28 13:00:00');
         $this->assertTrue($at()['is_over']);
-        $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $this->guest())->assertStatus(422);
+        $this->join($e->slug)->assertStatus(422);
 
         Sanctum::actingAs($e->member);
         $this->postJson('/api/v1/member/events', $this->payload(['starts_local' => '2027-04-04T06:30', 'ends_local' => '2027-04-04T08:00', 'repeat_until' => '2029-01-01']))->assertJsonValidationErrors('repeat_until');
@@ -254,12 +258,31 @@ class VolunteerEventTest extends TestCase
     public function test_online_event_and_all_emails_render(): void
     {
         $e = $this->live(['mode' => 'online', 'venue' => null, 'city_id' => null, 'address' => null, 'join_url' => 'https://us05web.zoom.us/j/1', 'whatsapp_url' => null]);
-        $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $this->guest())->assertCreated()->assertJsonPath('details.join_url', 'https://us05web.zoom.us/j/1');
+        $this->join($e->slug)->assertCreated()->assertJsonPath('details.join_url', 'https://us05web.zoom.us/j/1');
         foreach (['request', 'approved', 'changes', 'declined', 'cancelled'] as $k) {
             $this->assertStringContainsString($e->title, (new VolunteerEventMail($k, $e))->render());
         }
         foreach (['registered', 'whatsapp', 'updated', 'cancelled'] as $k) {
             $this->assertStringContainsString('Ravi', (new VolunteerEventMail($k, $e, $e->registrations()->first()))->render());
         }
+    }
+
+    public function test_only_a_signed_in_member_can_register(): void
+    {
+        $e = $this->live();
+        $form = ['name' => 'Ravi', 'phone' => '9000000002', 'people' => 1, 'email' => 'someone.else@example.com'];
+        // an admin's sign-in is not a membership, nor is no sign-in at all
+        $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $form)->assertUnauthorized();
+        $this->app['auth']->forgetGuards();
+        $this->postJson("/api/v1/volunteer-events/{$e->slug}/register", $form)->assertUnauthorized()->assertJsonMissingPath('details');
+        $this->assertSame(0, $e->registrations()->count());
+
+        // the email is the member's own, whatever is sent
+        $this->join($e->slug, ['email' => 'someone.else@example.com'])->assertCreated();
+        $this->assertSame(['ravi@example.com'], $e->registrations()->pluck('email')->all());
+        // signed in, they see the details without the emailed link; other members do not
+        $this->getJson("/api/v1/volunteer-events/{$e->slug}")->assertJsonPath('details.whatsapp_url', self::LINK);
+        Sanctum::actingAs($this->volunteer('approved', 'other@example.com'));
+        $this->getJson("/api/v1/volunteer-events/{$e->slug}")->assertJsonPath('details', null);
     }
 }

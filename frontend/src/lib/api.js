@@ -361,8 +361,6 @@ export const publicApi = {
   donationMethods: () => apiFetch("/donation-methods", { auth: false }),
   broadcasts: (page) => apiFetch(`/broadcasts/active${page ? `?page=${encodeURIComponent(page)}` : ""}`, { auth: false }),
   cities: () => apiFetch("/cities", { auth: false }),
-  volunteerEvent: (slug, token) => apiFetch(`/volunteer-events/${encodeURIComponent(slug)}${token ? `?r=${encodeURIComponent(token)}` : ""}`, { auth: false }),
-  registerForVolunteerEvent: (slug, payload) => apiFetch(`/volunteer-events/${encodeURIComponent(slug)}/register`, { method: "POST", body: payload, auth: false }),
   kidsProgram: () => apiFetch("/kids/program", { auth: false }),
   registrationForm: (slug) => apiFetch(`/registration-forms/${slug}`, { auth: false }),
   submitRegistration: (slug, payload) => apiFetch(`/registration-forms/${slug}/submit`, { method: "POST", body: payload, auth: false }),
