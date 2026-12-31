@@ -39,6 +39,16 @@ export function oauthRedirectUrl(provider) {
   return `${API_URL}/auth/${provider}/redirect`;
 }
 
+/** Google sign-in (also the free sign-up), then back to this page (AuthCallbackPage). */
+export function signInAndReturn(path) {
+  try {
+    sessionStorage.setItem("gaw_after_signin", path);
+  } catch {
+    /* storage blocked: they land on the dashboard */
+  }
+  window.location.href = oauthRedirectUrl("google");
+}
+
 /** The member's own time zone, so the server counts streak and challenge days on their calendar. */
 function timeZone() {
   try {
@@ -100,6 +110,10 @@ export const memberAuthApi = {
   updateProfile: (payload) => memberFetch("/member/profile", { method: "PUT", body: payload }),
   updatePassword: (payload) => memberFetch("/member/password", { method: "PUT", body: payload }),
   contact: (payload) => memberFetch("/contact", { method: "POST", body: payload }),
+
+  // An approved event: anyone sees it, members register
+  event: (slug, token) => memberFetch(`/volunteer-events/${encodeURIComponent(slug)}${token ? `?r=${encodeURIComponent(token)}` : ""}`),
+  registerForEvent: (slug, payload) => memberFetch(`/volunteer-events/${encodeURIComponent(slug)}/register`, { method: "POST", body: payload }),
 
   // Events this volunteer holds
   events: () => memberFetch("/member/events"),

@@ -4,6 +4,7 @@ Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code 
 
 ## 2026-12-31 — Kids Circle: parents' WhatsApp link set in Admin
 - ⬅ code change: Admin → Kids Circle has a "Parents' WhatsApp group" box. Registered parents see the link after registering, in the confirmation email (now a gold button) and in My family; never on the public page.
+- ⬅ code change (owner request, `/event/:slug`): only members can register. Someone not signed in sees "Please sign in as a member first" with Continue with Google (new people become free members), then comes back to the form. The email is the member's own, so the Email box is gone. A member who registered sees the details on any device; links in emails already sent still work.
 - 🟡 Phone calendar and Today page (`/today`): built in commit 5c5ef4f, set aside for now by the team.
 
 ## 2026-12-30 — Events held by volunteers, approved by admin
