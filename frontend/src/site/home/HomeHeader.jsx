@@ -192,6 +192,9 @@ export default function HomeHeader({ c, vp, headerRef }) {
               <Link to="/mitra" onClick={close} className="home-menu-util" style={{ ...smallUtil, color: "#E8CF83" }}>
                 ✦ Ask Dhyana Mitra
               </Link>
+              <Link to="/today" onClick={close} className="home-menu-util" style={smallUtil}>
+                Calendar 2027
+              </Link>
               <Link to="/ask" onClick={close} className="home-menu-util" style={smallUtil}>
                 {c.supportLabel}
               </Link>

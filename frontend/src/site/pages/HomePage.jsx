@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { CalendarDays } from "lucide-react";
 import { SitePage, AdminEditLink, DailySitLink } from "../SiteChrome";
 import { useMemberBadge } from "../useMemberBadge";
 import { useSiteContent } from "../useSiteContent";
@@ -281,6 +282,29 @@ export default function HomePage() {
   const nextEvent = useEventSessions().upcoming?.find((e) => !e.volunteer);
   const nextRow = nextEvent ? eventRow(nextEvent) : null;
 
+  const heroLink = {
+    cursor: "pointer",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 10,
+    height: desk ? (wideFit ? 44 : 30) : 44,
+    padding: desk ? "0 4px" : phone ? "0 11px" : "0 14px",
+    borderRadius: 999,
+    border: desk ? "none" : "1px solid rgba(255,255,255,.7)",
+    background: desk ? "transparent" : "rgba(255,253,248,.45)",
+    backdropFilter: desk ? "none" : "blur(16px) saturate(1.3)",
+    WebkitBackdropFilter: desk ? "none" : "blur(16px) saturate(1.3)",
+    boxShadow: desk ? "none" : "0 1px 0 rgba(255,255,255,.8) inset,0 10px 24px -8px rgba(60,42,16,.25)",
+    fontSize: 12,
+    fontWeight: 600,
+    letterSpacing: phone ? ".05em" : ".1em",
+    textTransform: "uppercase",
+    whiteSpace: "nowrap",
+    flex: phone ? "1 1 auto" : "none",
+    minWidth: 0,
+    justifyContent: desk ? "flex-start" : "center",
+  };
+
   return (
     <SitePage>
       <main
@@ -318,38 +342,24 @@ export default function HomePage() {
           </h1>
           <p style={{ margin: 0, fontSize: shortFit ? 14.5 : desk ? "clamp(15px,1.2vw,18px)" : tablet ? 17 : "clamp(15px,4.1vw,16.5px)", fontWeight: 400, lineHeight: phone ? 1.55 : 1.45, color: "#3A3128", textWrap: "pretty", maxWidth: desk || tablet ? "48ch" : "none", animation: "gaw-rise .9s .25s both", gridArea: "p" }}>{c.subline}</p>
           <div style={{ display: "flex", flexWrap: desk ? "nowrap" : "wrap", justifyContent: "flex-start", alignItems: "center", gap: desk ? 24 : 10, marginTop: desk ? 8 : 6, ...(phone ? { width: "100%" } : {}), animation: "gaw-rise .9s .4s both", ...(wideFit ? { gridArea: "c", flexDirection: "column", alignItems: "flex-start", gap: 6, marginTop: 0, minWidth: 0 } : tightFit ? { gridArea: "c", marginTop: 0, minWidth: 0 } : {}) }}>
-            <a
-              href="#film"
-              onClick={openFilm}
-              className="home-watch"
-              style={{
-                cursor: "pointer",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 10,
-                height: desk ? 48 : 44,
-                padding: desk ? "0 4px" : "0 12px",
-                borderRadius: 999,
-                border: desk ? "none" : "1px solid rgba(255,255,255,.7)",
-                background: desk ? "transparent" : "rgba(255,253,248,.45)",
-                backdropFilter: desk ? "none" : "blur(16px) saturate(1.3)",
-                WebkitBackdropFilter: desk ? "none" : "blur(16px) saturate(1.3)",
-                boxShadow: desk ? "none" : "0 1px 0 rgba(255,255,255,.8) inset,0 10px 24px -8px rgba(60,42,16,.25)",
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: ".1em",
-                textTransform: "uppercase",
-                whiteSpace: "nowrap",
-                flex: desk ? "none" : "0 0 auto",
-                minWidth: 0,
-                justifyContent: "center",
-                order: 2,
-                ...(tightFit && !quote ? { display: "none" } : {}),
-              }}
-            >
-              <span aria-hidden="true" style={{ display: "inline-block", width: 0, height: 0, borderLeft: "7px solid currentColor", borderTop: "4.5px solid transparent", borderBottom: "4.5px solid transparent" }} />
-              {c.watchLabel}
-            </a>
+            {/* On desktops these two sit one above the other, so the row stays as wide as it was. */}
+            <span style={{ order: 2, display: "flex", flexDirection: desk && !wideFit ? "column" : "row", alignItems: "flex-start", gap: desk ? (wideFit ? 18 : 2) : 8, ...(phone ? { width: "100%" } : {}) }}>
+              {!(tightFit && !quote) && (
+                <a
+                  href="#film"
+                  onClick={openFilm}
+                  className="home-watch"
+                  style={heroLink}
+                >
+                  <span aria-hidden="true" style={{ display: "inline-block", width: 0, height: 0, borderLeft: "7px solid currentColor", borderTop: "4.5px solid transparent", borderBottom: "4.5px solid transparent" }} />
+                  {c.watchLabel}
+                </a>
+              )}
+              <Link to="/today" className="home-watch" style={heroLink}>
+                <CalendarDays aria-hidden="true" size={15} strokeWidth={2} />
+                Calendar 2027
+              </Link>
+            </span>
               <DailySitLink
                 className="home-sits-cta"
                 style={{ display: "inline-flex", alignItems: "center", gap: 12, height: 48, padding: "0 22px 0 16px", borderRadius: 999, background: "linear-gradient(90deg,#E8CF83,#C9A24A)", border: "1px solid rgba(255,255,255,.5)", boxShadow: "0 1px 0 rgba(255,255,255,.6) inset,0 12px 30px -10px rgba(201,162,74,.7)", whiteSpace: "nowrap", ...(tightFit ? { height: "auto", minHeight: 48, padding: "8px 22px 8px 16px", maxWidth: "100%", borderRadius: 26 } : {}), ...(phone ? { order: 1, width: "100%", whiteSpace: "normal", height: "auto", minHeight: 56, padding: "10px 18px 10px 16px" } : {}) }}
