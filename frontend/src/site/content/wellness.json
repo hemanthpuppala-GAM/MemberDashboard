@@ -153,6 +153,65 @@
   ],
   "pdfLabel": "↓ Full program (PDF)",
   "pdfHref": "assets/detox-diet.pdf",
+  "recipesEyebrow": "Recipes",
+  "recipesTitle": "Pranic salad bowls",
+  "recipesSub": "Fresh, raw and colourful. Nourishing body, mind & spirit.",
+  "recipes": [
+    {
+      "title": "Pranic Rainbow Salad",
+      "subtitle": "Fresh sattvic & high-prana nourishment",
+      "image": "assets/recipes/pranic-rainbow-salad.webp",
+      "ingredients": [
+        "Colorful bell peppers — vitamin-rich & crisp",
+        "Fresh berries — antioxidant-packed sweetness",
+        "Crunchy carrots — vibrant, sweet & grounded",
+        "Lemon & ginger dressing — light, zesty & digestive"
+      ],
+      "steps": [
+        "Slice fresh peppers & carrots",
+        "Toss with vibrant berries",
+        "Drizzle with lemon, ginger & honey",
+        "Eat fresh & mindfully"
+      ],
+      "card": "assets/recipes/pranic-rainbow-salad-card.jpg"
+    },
+    {
+      "title": "Pranic Spinach & Beet Salad",
+      "subtitle": "Fresh sattvic & high-prana nourishment",
+      "image": "assets/recipes/pranic-spinach-beet-salad.webp",
+      "ingredients": [
+        "Spinach & arugula — cooling, peppery & vibrant",
+        "Raw beetroot — earthy, sweet & enzyme-rich",
+        "Mango & crisp apple — juicy, crunchy & refreshing",
+        "Soaked nuts & dressing — walnuts, seeds, lemon & ginger"
+      ],
+      "steps": [
+        "Rinse & dry fresh greens",
+        "Grate beetroot, slice apple & mango",
+        "Top with soaked walnuts & seeds",
+        "Drizzle dressing & eat mindfully"
+      ],
+      "card": "assets/recipes/pranic-spinach-beet-salad-card.jpg"
+    },
+    {
+      "title": "Pranic Beet & Carrot Salad",
+      "subtitle": "Fresh sattvic & high-prana nourishment",
+      "image": "assets/recipes/pranic-beet-carrot-salad.webp",
+      "ingredients": [
+        "Shredded beetroot & carrots — earthy, sweet & enzyme-rich",
+        "Soaked raw peanuts — sprouted, tender & grounding",
+        "Soaked dry fruits — plump raisins, figs & dates",
+        "Lemon & ginger — bright, zesty & digestive"
+      ],
+      "steps": [
+        "Soak raw peanuts & dry fruits",
+        "Finely shred beetroot & carrots",
+        "Toss with coconut & cilantro",
+        "Dress with lemon & eat mindfully"
+      ],
+      "card": "assets/recipes/pranic-beet-carrot-salad-card.jpg"
+    }
+  ],
   "footerTitle": "Sit with us — free, every day.",
   "footerSub": "Guided live on YouTube, Monday to Saturday. No experience needed."
 }

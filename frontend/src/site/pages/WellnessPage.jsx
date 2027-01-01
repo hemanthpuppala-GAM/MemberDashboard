@@ -72,6 +72,45 @@ function SmartLink({ target, children, ...rest }) {
   );
 }
 
+/** "Name — note" → the two parts ("note" may be missing). */
+const splitNote = (line) => {
+  const [name, ...rest] = String(line || "").split(" — ");
+  return [name, rest.join(" — ")];
+};
+
+function RecipeCard({ r }) {
+  return (
+    <article className="wel-recipe">
+      {r.image ? <img src={siteAsset(r.image)} alt={`Bowl of ${r.title}`} width="640" height="640" loading="lazy" className="wel-recipe-bowl" /> : null}
+      <h3 className="serif wel-recipe-title">{r.title}</h3>
+      {r.subtitle ? <p className="serif wel-recipe-sub">{r.subtitle}</p> : null}
+      <h4 className="wel-recipe-head">In the bowl</h4>
+      <ul className="wel-recipe-list">
+        {(r.ingredients || []).map((line, i) => {
+          const [name, note] = splitNote(line);
+          return (
+            <li key={i}>
+              <strong>{name}</strong>
+              {note ? <span>{note}</span> : null}
+            </li>
+          );
+        })}
+      </ul>
+      <h4 className="wel-recipe-head">Preparation</h4>
+      <ol className="wel-recipe-steps">
+        {(r.steps || []).map((step, i) => (
+          <li key={i}>{step}</li>
+        ))}
+      </ol>
+      {r.card ? (
+        <a href={siteAsset(r.card)} target="_blank" rel="noopener noreferrer" className="wel-outline wel-recipe-card" aria-label={`Open the recipe card: ${r.title}`}>
+          Open recipe card
+        </a>
+      ) : null}
+    </article>
+  );
+}
+
 /** /wellness — design: Wellness.dc.html */
 export default function WellnessPage() {
   const c = useSiteContent("wellness");
@@ -281,6 +320,30 @@ export default function WellnessPage() {
                     >
                       {c.pdfLabel}
                     </a>
+                  </div>
+                </div>
+              ),
+            },
+            {
+              key: "recipes",
+              label: "Salad recipes",
+              show: (c.recipes || []).length > 0,
+              content: (
+                <div style={{ maxWidth: 1240, width: "100%", margin: "0 auto", display: "flex", flexDirection: "column", gap: 24 }}>
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, textAlign: "center" }}>
+                    <span style={KICKER}>
+                      <span aria-hidden="true" style={{ width: 18, height: 1, background: "#C9A24A" }} />
+                      {c.recipesEyebrow}
+                    </span>
+                    <h2 className="serif" style={{ margin: 0, fontWeight: 500, fontSize: "clamp(28px,3.4vw,46px)", lineHeight: 1.05, color: "#12201A" }}>
+                      {c.recipesTitle}
+                    </h2>
+                    <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "#3A3128" }}>{c.recipesSub}</p>
+                  </div>
+                  <div className="wel-recipes">
+                    {(c.recipes || []).map((r, i) => (
+                      <RecipeCard key={i} r={r} />
+                    ))}
                   </div>
                 </div>
               ),
