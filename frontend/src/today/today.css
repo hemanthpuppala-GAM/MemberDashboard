@@ -73,60 +73,13 @@
 .td-ask b { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-size: 26px; font-weight: 600; line-height: 1.15; margin: 4px 0 8px; }
 .td-ask span { font-size: 14.5px; }
 
-/* The five golden rules: one picture, before dawn until each rule lights its own part. */
-@property --gr { syntax: "<number>"; inherits: false; initial-value: 0; }
-.gr { overflow: hidden; border-radius: 26px; background: #0f2a26; color: #f6f1e6; }
-.gr header { padding: 22px 20px 16px; text-align: center; }
-.td .gr h2 { font-size: 30px; text-wrap: balance; }
-.gr header p { margin-top: 4px; color: #e8cf83; font-weight: 600; font-size: 15px; text-wrap: balance; }
-.gr-pic { position: relative; scroll-margin-top: 8px; }
-.gr-pic img { display: block; width: 100%; height: auto; }
-.gr-pic .gr-lit {
-  --gr: 0; position: absolute; inset: 0; height: 100%; opacity: 0; pointer-events: none;
-  transition: --gr 1.8s cubic-bezier(.2, .7, .2, 1), opacity .9s ease;
-  -webkit-mask-image: radial-gradient(ellipse calc(var(--w) * var(--gr)) calc(var(--h) * var(--gr)) at var(--at), #000 45%, transparent 100%);
-  mask-image: radial-gradient(ellipse calc(var(--w) * var(--gr)) calc(var(--h) * var(--gr)) at var(--at), #000 45%, transparent 100%);
-}
-.gr-pic .gr-lit.on { --gr: 1; opacity: 1; }
-.gr-lit.meditation { --w: 30%; --h: 20%; --at: 50% 49%; }
-.gr-lit.sun { --w: 88%; --h: 36%; --at: 50% 12%; }
-.gr-lit.earth { --w: 27%; --h: 24%; --at: 51% 88%; }
-.gr-lit.food { --w: 40%; --h: 46%; --at: 92% 66%; }
-.gr-lit.water { --w: 44%; --h: 32%; --at: 8% 78%; }
-.gr-pic .gr-lit.whole { -webkit-mask-image: none; mask-image: none; transition: opacity 2.4s ease .9s; }
-.gr-spot { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 16px !important; font-weight: 700 !important; }
-.td .gr-spot { color: #f6e3a6; }
-.gr-spot::before { content: ""; position: absolute; inset: 6px; z-index: -1; border-radius: 50%; background: rgba(10, 32, 28, .72); border: 1.5px solid #e0bf69; transition: background .5s; }
-.gr-spot { z-index: 1; }
-.td .gr-spot.on { color: #14241c; }
-.gr-spot.on::before { background: #f0d88f; border-color: #fff6da; }
-.gr-spot.next::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 2px solid #f0d88f; animation: gr-ring 2.2s ease-out infinite; }
-.gr.all .gr-spot { opacity: 0; pointer-events: none; transition: opacity 1.2s ease 1.2s; }
-@keyframes gr-ring { from { transform: scale(1); opacity: .9; } to { transform: scale(1.9); opacity: 0; } }
-.gr-say { min-height: 76px; padding: 20px 20px 4px; }
-.gr-hint, .gr-foot { text-wrap: balance; }
-.gr-hint { text-align: center; font-weight: 600; }
-.gr-hint span { display: block; color: #e8cf83; font-size: 15px; }
-.gr-words { animation: gr-in .7s ease both; }
-@keyframes gr-in { from { opacity: 0; transform: translateY(8px); } }
-.td .gr h3 { font-family: "Manrope", "Noto Sans Telugu", sans-serif; font-size: 16px; font-weight: 700; color: #f0d88f; }
-.gr h3 span { font-weight: 600; }
-.gr blockquote { margin: 10px 0 8px; padding: 0; border: 0; color: #fffdf8; font-size: 20px; font-weight: 600; line-height: 1.6; }
-.gr-words p { color: #d9e0d6; font-size: 15.5px; }
-.gr-say a { display: inline-flex; align-items: center; min-height: 44px; color: #f0d88f; font-weight: 700; text-decoration: none; }
-.gr-words small { display: block; margin-top: 4px; padding: 12px 14px; border-radius: 14px; background: rgba(240, 216, 143, .12); color: #f6f1e6; font-size: 14px; line-height: 1.5; }
-.gr-words small span { display: block; margin-top: 6px; }
-.gr-one { margin-top: 14px; padding-top: 16px; border-top: 1px solid rgba(240, 216, 143, .3); text-align: center; animation: gr-in 1.2s ease 1.6s both; }
-.gr-one blockquote { margin: 0; font-family: "Cormorant Garamond", Georgia, serif; font-size: 27px; line-height: 1.2; text-wrap: balance; }
-.gr-list { padding: 10px 12px 4px !important; }
-.gr-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 8px; border: 0; border-radius: 14px; background: none; text-align: left; font-weight: 600 !important; }
-.gr-list button[aria-current] { background: rgba(240, 216, 143, .12); }
-.gr-list i { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #e0bf69; color: #f0d88f; font-style: normal; font-size: 14px; font-weight: 700; transition: background .5s, color .5s; }
-.gr-list .on i { background: #f0d88f; color: #14241c; }
-.gr-list em { font-style: normal; color: #e8cf83; font-size: 14.5px; }
-.gr-foot { padding: 8px 20px 22px !important; color: #c3cec3; font-size: 14px; text-align: center; }
-.gr-foot span { display: block; }
-@media (prefers-reduced-motion: reduce) { .gr *, .gr *::before, .gr *::after { animation: none !important; transition: none !important; } }
+.td-rules h2, .td-rules .td-te { text-wrap: balance; }
+.td-rules ol { margin: 16px 0 18px; display: grid; gap: 14px; }
+.td-rules li { display: flex; align-items: center; gap: 14px; }
+.td-rules i { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: #1b3a2d; color: #f0d88f; }
+.td-rules b { font-size: 16.5px; line-height: 1.3; }
+.td-rules em { font-style: normal; font-weight: 600; font-size: 14.5px; color: #7a5e22; }
+.td-rules small { display: block; font-size: 14px; color: #3c4a42; }
 
 .td-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 14px 0 12px; border-radius: 16px; background: #f3ead3; }
 .td-pick button { min-height: 48px; border: 0; border-radius: 13px; background: transparent; font-size: 14.5px; font-weight: 700; line-height: 1.25; }
