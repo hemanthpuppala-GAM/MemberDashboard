@@ -1,0 +1,36 @@
+{
+  "name": "Golden Age Today",
+  "short_name": "Golden Today",
+  "description": "Today's date, sutra and next session from the Golden Age calendar.",
+  "id": "./today",
+  "start_url": "./today?src=icon",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3EAD3",
+  "theme_color": "#14241C",
+  "lang": "en",
+  "categories": [
+    "health",
+    "lifestyle",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "site/assets/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "site/assets/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "site/assets/pwa/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

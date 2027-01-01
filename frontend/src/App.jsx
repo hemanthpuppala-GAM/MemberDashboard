@@ -18,6 +18,7 @@ import GrievancePage from "./kids/GrievancePage";
 import MitraPage from "./mitra/MitraPage";
 import CityPage from "./hosting/CityPage";
 import EventPage from "./hosting/EventPage";
+import TodayPage from "./today/TodayPage";
 import AuthCallbackPage from "./pages/AuthCallbackPage";
 import AdminApp from "./admin/AdminApp";
 import UserApp from "./user/UserApp";
@@ -81,6 +82,9 @@ function App() {
             {/* An approved event held by a volunteer. */}
             <Route path="/city/:slug" element={<CityPage />} />
             <Route path="/event/:slug" element={<EventPage />} />
+            {/* The 2027 calendar on a phone: date, sutra, next session, add to calendar. QR target on the printed calendar. */}
+            {/* Test site only until the owner approves it for the main site. */}
+            {import.meta.env.BASE_URL.includes("/staging/") && <Route path="/today" element={<TodayPage />} />}
 
             {/* Ask a question — QR target, no login. Poster / Zoom slide carry the QR. */}
             <Route path="/ask" element={<AskPage />} />

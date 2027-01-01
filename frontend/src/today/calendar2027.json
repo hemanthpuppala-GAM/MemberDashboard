@@ -1,0 +1,401 @@
+{
+ "year": 2027,
+ "months": [
+  {
+   "en": "January",
+   "te": "జనవరి",
+   "theme": "Begin",
+   "themeTe": "ఆరంభం",
+   "line": "One breath. One lamp. Day one.",
+   "sutra": [
+    "గమ్ముగా కూర్చో",
+    "క్రియేషన్ అనేది ఎప్పుడూ సైలెన్స్‌లోనే జరుగుతుంది"
+   ],
+   "question": "How should I hold my back?",
+   "clip": "https://youtu.be/x0K_6gRhPuM?t=1935",
+   "clipLang": "Telugu"
+  },
+  {
+   "en": "February",
+   "te": "ఫిబ్రవరి",
+   "theme": "Breathe",
+   "themeTe": "శ్వాస",
+   "line": "Nothing to add. Watch it come, watch it go.",
+   "sutra": [
+    "దృశ్యం లేనప్పుడు ద్రష్ట ఉండడు",
+    "మరి మిగిలేది ఆ అస్తిత్వము"
+   ],
+   "question": "Why do I feel sleepy when I meditate?",
+   "clip": "https://youtu.be/qV6nXzPDKM0?t=1957",
+   "clipLang": "Telugu"
+  },
+  {
+   "en": "March",
+   "te": "మార్చి",
+   "theme": "Be still",
+   "themeTe": "నిశ్చలత",
+   "line": "One whole night, awake and quiet.",
+   "sutra": [
+    "నువ్వు దేవుడి కోసం వెళ్లడం కాదు,",
+    "దేవుడే నీ కోసం రావాలి అన్నంతగా ధ్యానం చేయి"
+   ],
+   "question": "Why do we sit at Brahma Muhurtham?",
+   "clip": "https://youtu.be/gzROLbMfhS0?t=1753",
+   "clipLang": "English"
+  },
+  {
+   "en": "April",
+   "te": "ఏప్రిల్",
+   "theme": "Renew",
+   "themeTe": "నవోదయం",
+   "line": "New year. New leaf. Same silence.",
+   "sutra": [
+    "నా జీవితంలో కూడా కష్టాలు, సమస్యలు ఉన్నాయి",
+    "కానీ దుఃఖం లేదు"
+   ],
+   "question": "How do I stop overthinking?",
+   "clip": "https://youtu.be/gzROLbMfhS0?t=2190",
+   "clipLang": "English"
+  },
+  {
+   "en": "May",
+   "te": "మే",
+   "theme": "Observe",
+   "themeTe": "సాక్షి",
+   "line": "Thoughts pass. You are the one watching.",
+   "sutra": [
+    "ప్రజ్ఞానం నిన్ను పట్టుకుంటుంది",
+    "అది అయిపో అంతే"
+   ],
+   "question": "Is meditation the same as sleep?",
+   "clip": "https://youtu.be/RTiUJu3EVqM?t=1919",
+   "clipLang": "Telugu"
+  },
+  {
+   "en": "June",
+   "te": "జూన్",
+   "theme": "Flow",
+   "themeTe": "ప్రకృతి",
+   "line": "The stream does not practise. It flows.",
+   "sutra": [
+    "ఏదైతే మాటల్లో చెప్పలేమో, ఏదైతే ఇది, అది అని వర్ణించలేమో, ఏదైతే నిన్ను విముక్తుడిని చేస్తుందో, అది అనుభవించాలి... అయిపోవాలి",
+    "దానికే గురుకృప అని పేరు"
+   ],
+   "question": "What is the Earth chakra?",
+   "clip": "https://youtu.be/0qZYElbtXdM?t=31",
+   "clipLang": "Telugu"
+  },
+  {
+   "en": "July",
+   "te": "జూలై",
+   "theme": "Gratitude",
+   "themeTe": "కృతజ్ఞత",
+   "line": "For the one who showed us where to look.",
+   "sutra": [
+    "ఆధ్యాత్మికత అంటే పట్టుకోవడం కాదు, వదిలేయడం",
+    "నేర్చుకో, తెలుసుకో, వదిలేయ్. చివరికి అది అయిపోవాలి అంతే"
+   ],
+   "question": "When does fear leave us?",
+   "clip": "https://youtu.be/Jc8fAFD2Krg?t=162",
+   "clipLang": "Telugu"
+  },
+  {
+   "en": "August",
+   "te": "ఆగస్టు",
+   "theme": "Serve",
+   "themeTe": "సేవ",
+   "line": "Pass the light. Yours will not get smaller.",
+   "sutra": [
+    "మాయ సేవ చేస్తే జ్ఞానం. మాయ కమ్మేస్తే అజ్ఞానం",
+    "మాయ ఉండాలి సేవకురాలిగా"
+   ],
+   "question": "How do I stay steady in a busy market?",
+   "clip": "https://youtu.be/5a7S7G-Cjh4?t=2736",
+   "clipLang": "Telugu"
+  },
+  {
+   "en": "September",
+   "te": "సెప్టెంబర్",
+   "theme": "Ask",
+   "themeTe": "జిజ్ఞాస",
+   "line": "Every honest question is already a step.",
+   "sutra": [
+    "సేవ చేస్తే జ్ఞానం పట్టుకోనక్కర్లేదు",
+    "జ్ఞానమే నిన్ను పట్టుకుంటుంది"
+   ],
+   "question": "Should I meditate to get experiences?",
+   "clip": "https://youtu.be/Jc8fAFD2Krg?t=556",
+   "clipLang": "Telugu"
+  },
+  {
+   "en": "October",
+   "te": "అక్టోబర్",
+   "theme": "Shine",
+   "themeTe": "వెలుగు",
+   "line": "First, the lamp inside.",
+   "sutra": [
+    "అజ్ఞానికి అన్నీ ఉంటాయి",
+    "ధ్యానికి ఏమీ ఉండవు"
+   ],
+   "question": "Why did our elders light a lamp?",
+   "clip": "https://youtu.be/1khSrRYQjFk?t=1470",
+   "clipLang": "Telugu"
+  },
+  {
+   "en": "November",
+   "te": "నవంబర్",
+   "theme": "Gather",
+   "themeTe": "సత్సంగం",
+   "line": "Alone we sit. Together we glow.",
+   "sutra": [
+    "సంకల్పం అందరిది అయినప్పుడు",
+    "మహాసంకల్పం అవుతుంది"
+   ],
+   "question": "Is surrender the same as letting go?",
+   "clip": "https://youtu.be/1khSrRYQjFk?t=1788",
+   "clipLang": "Telugu"
+  },
+  {
+   "en": "December",
+   "te": "డిసెంబర్",
+   "theme": "One world",
+   "themeTe": "విశ్వశాంతి",
+   "line": "Twelve months. One light.",
+   "sutra": [
+    "పట్టుకోవాల్సింది గురువుని కాదు,",
+    "గురు తత్వాన్ని"
+   ],
+   "question": "Why should we protect the Earth?",
+   "clip": "https://youtu.be/Dhnh8jxNmqw?t=1446",
+   "clipLang": "Telugu"
+  }
+ ],
+ "days": [
+  {
+   "date": "2027-01-01",
+   "en": "New Year",
+   "te": "నూతన సంవత్సరం"
+  },
+  {
+   "date": "2027-01-15",
+   "en": "Sankranti",
+   "te": "సంక్రాంతి"
+  },
+  {
+   "date": "2027-01-26",
+   "en": "Republic Day",
+   "te": "గణతంత్ర దినోత్సవం"
+  },
+  {
+   "date": "2027-03-06",
+   "en": "Maha Shivaratri",
+   "te": "మహా శివరాత్రి"
+  },
+  {
+   "date": "2027-03-22",
+   "en": "Holi",
+   "te": "హోలీ"
+  },
+  {
+   "date": "2027-04-07",
+   "en": "Ugadi",
+   "te": "ఉగాది"
+  },
+  {
+   "date": "2027-04-15",
+   "en": "Sri Rama Navami",
+   "te": "శ్రీరామ నవమి"
+  },
+  {
+   "date": "2027-05-20",
+   "en": "Buddha Purnima",
+   "te": "బుద్ధ పూర్ణిమ"
+  },
+  {
+   "date": "2027-06-21",
+   "en": "Yoga Day",
+   "te": "యోగా దినోత్సవం"
+  },
+  {
+   "date": "2027-07-18",
+   "en": "Guru Purnima",
+   "te": "గురు పూర్ణిమ"
+  },
+  {
+   "date": "2027-08-15",
+   "en": "Independence Day",
+   "te": "స్వాతంత్ర్య దినోత్సవం"
+  },
+  {
+   "date": "2027-08-17",
+   "en": "Raksha Bandhan",
+   "te": "రాఖీ పౌర్ణమి"
+  },
+  {
+   "date": "2027-08-25",
+   "en": "Krishnashtami",
+   "te": "కృష్ణాష్టమి"
+  },
+  {
+   "date": "2027-09-04",
+   "en": "Vinayaka Chavithi",
+   "te": "వినాయక చవితి"
+  },
+  {
+   "date": "2027-09-14",
+   "en": "1 year of our Hyderabad gathering",
+   "te": "మన హైదరాబాద్ సభకు ఏడాది"
+  },
+  {
+   "date": "2027-09-21",
+   "en": "Day of Peace",
+   "te": "శాంతి దినోత్సవం"
+  },
+  {
+   "date": "2027-10-02",
+   "en": "Gandhi Jayanti",
+   "te": "గాంధీ జయంతి"
+  },
+  {
+   "date": "2027-10-09",
+   "en": "Dasara",
+   "te": "దసరా"
+  },
+  {
+   "date": "2027-10-24",
+   "en": "1 year of our Kadapa gathering",
+   "te": "మన కడప సభకు ఏడాది"
+  },
+  {
+   "date": "2027-10-29",
+   "en": "Deepavali",
+   "te": "దీపావళి"
+  },
+  {
+   "date": "2027-11-14",
+   "en": "Kartika Purnima",
+   "te": "కార్తీక పూర్ణిమ"
+  },
+  {
+   "date": "2027-12-20",
+   "en": "1 year of our Tirupati gathering",
+   "te": "మన తిరుపతి సభకు ఏడాది"
+  },
+  {
+   "date": "2027-12-21",
+   "en": "World Meditation Day",
+   "te": "ప్రపంచ ధ్యాన దినోత్సవం"
+  },
+  {
+   "date": "2027-12-25",
+   "en": "Christmas",
+   "te": "క్రిస్మస్"
+  }
+ ],
+ "fullMoons": [
+  "2027-01-22",
+  "2027-02-20",
+  "2027-03-22",
+  "2027-04-20",
+  "2027-05-20",
+  "2027-06-18",
+  "2027-07-18",
+  "2027-08-17",
+  "2027-09-15",
+  "2027-10-15",
+  "2027-11-14",
+  "2027-12-13"
+ ],
+ "world": [
+  {
+   "id": "peace",
+   "title": "World Peace Meditation",
+   "te": "ప్రపంచ శాంతి ధ్యానం",
+   "start": "20:30",
+   "end": "21:00",
+   "tz": "Asia/Kolkata"
+  },
+  {
+   "id": "wisdom",
+   "title": "Wisdom session with Dr. Harikrishna",
+   "te": "జ్ఞాన సభ",
+   "start": "21:00",
+   "end": "22:00",
+   "tz": "Asia/Kolkata"
+  }
+ ],
+ "regions": [
+  {
+   "id": "india",
+   "name": "India",
+   "tz": "Asia/Kolkata",
+   "morning": [
+    {
+     "start": "04:10",
+     "end": "05:10"
+    }
+   ]
+  },
+  {
+   "id": "uae",
+   "name": "UAE",
+   "tz": "Asia/Dubai",
+   "morning": [
+    {
+     "start": "04:30",
+     "end": "05:30"
+    }
+   ]
+  },
+  {
+   "id": "uk",
+   "name": "United Kingdom",
+   "tz": "Europe/London",
+   "morning": [
+    {
+     "start": "04:00",
+     "end": "05:00",
+     "until": "2027-01-02"
+    },
+    {
+     "start": "04:30",
+     "end": "05:30",
+     "from": "2027-01-03"
+    }
+   ]
+  },
+  {
+   "id": "usa-eastern",
+   "name": "USA Eastern",
+   "tz": "America/New_York",
+   "morning": [
+    {
+     "start": "05:10",
+     "end": "06:10"
+    }
+   ]
+  },
+  {
+   "id": "usa-central",
+   "name": "USA Central",
+   "tz": "America/Chicago",
+   "morning": [
+    {
+     "start": "04:10",
+     "end": "05:10"
+    }
+   ]
+  },
+  {
+   "id": "usa-pacific",
+   "name": "USA Pacific",
+   "tz": "America/Los_Angeles",
+   "morning": [
+    {
+     "start": "04:10",
+     "end": "05:10"
+    }
+   ]
+  }
+ ]
+}
