@@ -9,6 +9,8 @@ const PAGES = [
   ...cal.months.map((m) => ({ en: m.en, te: m.te })),
   { en: "Whole year", te: "సంవత్సరం మొత్తం" },
 ].map((p, i) => ({ ...p, src: `${BASE}site/assets/cal2027/pages/${String(i + 1).padStart(2, "0")}` }));
+// Pictures are cached for a year: raise this whenever the page files change.
+const V = "?v=2";
 const LAST = PAGES.length - 1;
 const TURN = 620;
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,7 +53,7 @@ function Large({ n, go, onClose }) {
       </div>
       <div className={`td-pane${near ? " near" : ""}`} ref={pane}>
         <button type="button" onClick={zoom} aria-label={near ? "Zoom out" : "Zoom in"}>
-          <img src={`${p.src}.webp`} alt={`${p.en} page of the Golden Age calendar 2027`} width="1500" height="2122" />
+          <img src={`${p.src}.webp${V}`} alt={`${p.en} page of the Golden Age calendar 2027`} width="1500" height="2122" />
         </button>
       </div>
       <div className="td-lbar">
@@ -107,10 +109,10 @@ export default function CalendarBook({ start }) {
           onTouchStart={(e) => (touch.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null)}
           onTouchEnd={end}
         >
-          <img src={`${PAGES[under].src}-s.webp`} srcSet={`${PAGES[under].src}-s.webp 600w, ${PAGES[under].src}.webp 1500w`} sizes="(max-width: 460px) 88vw, 400px" alt={`${PAGES[n].en} page of the calendar`} width="600" height="849" />
-          {turning && <img className={turning.back ? "turn back" : "turn"} src={`${PAGES[turning.leaf].src}-s.webp`} alt="" width="600" height="849" />}
+          <img src={`${PAGES[under].src}-s.webp${V}`} srcSet={`${PAGES[under].src}-s.webp${V} 600w, ${PAGES[under].src}.webp${V} 1500w`} sizes="(max-width: 460px) 88vw, 400px" alt={`${PAGES[n].en} page of the calendar`} width="600" height="849" />
+          {turning && <img className={turning.back ? "turn back" : "turn"} src={`${PAGES[turning.leaf].src}-s.webp${V}`} alt="" width="600" height="849" />}
         </button>
-        {[n - 1, n + 1].filter((i) => i >= 0 && i <= LAST).map((i) => <img key={i} hidden src={`${PAGES[i].src}-s.webp`} alt="" />)}
+        {[n - 1, n + 1].filter((i) => i >= 0 && i <= LAST).map((i) => <img key={i} hidden src={`${PAGES[i].src}-s.webp${V}`} alt="" />)}
       </div>
       <div className="td-turn">
         <button type="button" onClick={() => go(n - 1)} disabled={n === 0} aria-label="Previous page">‹</button>
@@ -120,7 +122,7 @@ export default function CalendarBook({ start }) {
         <button type="button" onClick={() => go(n + 1)} disabled={n === LAST} aria-label="Next page">›</button>
       </div>
       <p className="td-note">Swipe to turn. Tap a page to see it large.</p>
-      <a className="td-save" href={`${BASE}cal/Golden-Age-Calendar-2027.pdf`} download>Save all {PAGES.length} pages (PDF)</a>
+      <a className="td-save" href={`${BASE}cal/Golden-Age-Calendar-2027.pdf${V}`} download>Save all {PAGES.length} pages (PDF)</a>
       {large && <Large n={n} go={go} onClose={() => setLarge(false)} />}
     </section>
   );
