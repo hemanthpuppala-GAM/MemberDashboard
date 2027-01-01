@@ -4,6 +4,7 @@ import cal from "./calendar2027.json";
 import { useMemberSchedule } from "../user/useMemberSchedule";
 import { visitorZone } from "../site/liveSessions";
 import CalendarBook from "./CalendarBook";
+import GoldenRules from "./GoldenRules";
 import { drawLeaf } from "./shareLeaf";
 import "./today.css";
 
@@ -376,6 +377,8 @@ export default function TodayPage() {
           <b>{month.question}</b>
           <span>▶ His talk in {month.clipLang}, at that exact moment</span>
         </a>
+
+        <GoldenRules />
 
         <OnMyPhone today={today} />
         <Widget />
