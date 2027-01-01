@@ -4,6 +4,7 @@ Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code 
 
 ## 2027-01-01 — Detox guide without dairy
 - ⬅ code change (owner request): `site/assets/detox-diet.pdf` no longer has section 4.4 "Natural Dairy" or "and dairy" in section 6; sections after it are renumbered. The detox programme has no milk, ghee or curd.
+- ⬅ code change (owner request): `/wellness#recipes` is a fourth chapter, "Salad recipes": three bowls (Rainbow, Spinach & Beet, Beet & Carrot) with photo, ingredients, preparation and the original recipe card. Edited in Admin → Site content → Wellness.
 
 ## 2026-12-31 — Kids Circle: parents' WhatsApp link set in Admin
 - ⬅ code change: Admin → Kids Circle has a "Parents' WhatsApp group" box. Registered parents see the link after registering, in the confirmation email (now a gold button) and in My family; never on the public page.
