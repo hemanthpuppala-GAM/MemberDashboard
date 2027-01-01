@@ -83,7 +83,8 @@ function App() {
             <Route path="/city/:slug" element={<CityPage />} />
             <Route path="/event/:slug" element={<EventPage />} />
             {/* The 2027 calendar on a phone: date, sutra, next session, add to calendar. QR target on the printed calendar. */}
-            <Route path="/today" element={<TodayPage />} />
+            {/* Test site only until the owner approves it for the main site. */}
+            {import.meta.env.BASE_URL.includes("/staging/") && <Route path="/today" element={<TodayPage />} />}
 
             {/* Ask a question — QR target, no login. Poster / Zoom slide carry the QR. */}
             <Route path="/ask" element={<AskPage />} />
