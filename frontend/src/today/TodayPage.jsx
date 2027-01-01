@@ -378,7 +378,7 @@ export default function TodayPage() {
           <span>▶ His talk in {month.clipLang}, at that exact moment</span>
         </a>
 
-        <GoldenRules />
+        <GoldenRules key={today} today={today} />
 
         <OnMyPhone today={today} />
         <Widget />
