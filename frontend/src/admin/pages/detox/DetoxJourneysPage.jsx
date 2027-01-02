@@ -212,7 +212,7 @@ function Whatsapp({ link, onChange }) {
     api.saveDetoxWhatsapp(value.trim()).then((r) => { setValue(r.whatsapp_link ?? ""); setError(""); toast.success("Saved"); onChange(); }).catch((er) => setError(er.errors?.whatsapp_link?.[0] ?? er.message));
   };
   return (
-    <Card title="Detox WhatsApp group" description="Only members who passed the health check and started see this link.">
+    <Card title="Detox WhatsApp group" description="Only members who have started a journey see this link.">
       <form onSubmit={save} className="flex flex-col gap-3">
         <Field label="Invite link" htmlFor="dxa-wa" error={error} hint="Starts with https://chat.whatsapp.com/. Leave it empty to hide the button.">
           <TextInput id="dxa-wa" value={value} onChange={(e) => setValue(e.target.value)} />
@@ -245,7 +245,6 @@ function Person({ j, canEdit, canProfile, onClose }) {
           {error && <p className="dxa-bad">{error}</p>}
           {full && full.day > 0 && <div className="dxa-tree" dangerouslySetInnerHTML={{ __html: tree(rec, full.day, { flat: true, label: `${j.name}’s tree` }) }} />}
           {j.day > 0 && <p>Ticked {ticked(j)} of {j.day} days{j.quiet >= 3 ? `, quiet for ${j.quiet} days` : ""}.</p>}
-          {j.doctor_advised && <p>Needed a doctor’s advice before starting.</p>}
           {j.unwell_day && <p className="dxa-bad">Felt unwell on day {j.unwell_day}.</p>}
           {full && canEdit && (
             <div>

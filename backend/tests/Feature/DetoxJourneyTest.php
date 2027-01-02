@@ -52,23 +52,18 @@ class DetoxJourneyTest extends TestCase
 
     private function start(array $over = [])
     {
-        return $this->postJson('/api/v1/member/detox', $over + ['health' => ['none'], 'consent' => true, 'meal_hour' => 11, 'lang' => 'kn', 'letter' => 'Be patient']);
+        return $this->postJson('/api/v1/member/detox', $over + ['consent' => true, 'meal_hour' => 11, 'lang' => 'kn', 'letter' => 'Be patient']);
     }
 
-    public function test_the_health_check_decides_who_may_start(): void
+    public function test_a_member_agrees_before_starting(): void
     {
         $this->getJson('/api/v1/member/detox')->assertUnauthorized();
         $this->member();
-        $this->start(['health' => ['preg']])->assertStatus(422);
-        $this->start(['health' => ['young', 'none'], 'doctor_ok' => true])->assertStatus(422);
-        $this->start(['health' => ['diab']])->assertStatus(422);
-        $this->start(['health' => []])->assertStatus(422);
         $this->start(['consent' => false])->assertStatus(422);
         $this->start(['meal_hour' => 11.3])->assertStatus(422);
-        $this->start(['health' => ['diab'], 'doctor_ok' => true])->assertCreated()
+        $this->start()->assertCreated()
             ->assertJsonPath('journey.state', 'waiting')->assertJsonPath('journey.day', 0)->assertJsonPath('journey.starts_on', '2027-01-03')
             ->assertJsonPath('journey.letter', null)->assertJsonPath('journey.has_letter', true);
-        $this->assertTrue(DetoxJourney::first()->doctor_advised);
         $this->start()->assertStatus(409);
     }
 
@@ -224,7 +219,7 @@ class DetoxJourneyTest extends TestCase
     public function test_a_detox_viewer_sees_the_numbers_and_nothing_else(): void
     {
         $this->member();
-        $this->start(['health' => ['diab'], 'doctor_ok' => true])->assertCreated();
+        $this->start()->assertCreated();
         $this->post('/api/v1/member/detox/notes', ['body' => 'SHAREDTEXT', 'shared' => '1'])->assertSuccessful();
         $this->admin();
         $this->putJson('/api/v1/admin/detox/whatsapp', ['whatsapp_link' => self::LINK])->assertOk();
@@ -233,7 +228,7 @@ class DetoxJourneyTest extends TestCase
         $viewer->roles()->attach(Role::where('name', 'detox_viewer')->firstOrFail());
         $this->assertSame(['detox.view'], array_values($viewer->permissionNames()));
         Sanctum::actingAs($viewer);
-        $list = $this->getJson('/api/v1/admin/detox')->assertOk()->assertJsonPath('journeys.0.name', 'Anita')->assertJsonPath('journeys.0.phone', null)->assertJsonPath('journeys.0.doctor_advised', false)->assertJsonPath('whatsapp_link', null);
+        $list = $this->getJson('/api/v1/admin/detox')->assertOk()->assertJsonPath('journeys.0.name', 'Anita')->assertJsonPath('journeys.0.phone', null)->assertJsonPath('whatsapp_link', null);
         $id = $list->json('journeys.0.id');
         $one = $this->getJson("/api/v1/admin/detox/journeys/{$id}")->assertOk()->assertJsonPath('notes', []);
         foreach ([$list, $one] as $r) {
