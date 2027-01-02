@@ -53,9 +53,7 @@ export default function StartJourney({ groups, onStarted }) {
             <Art svg={SEED} className="dx-seed" />
             <h2 className="dx-h1">{t("Plant your seed")}</h2>
             <p>{t("41 days. Each day grows one leaf, in the colours of the food you ate. Your tree will be yours alone.")}</p>
-            <p className="dx-msg dx-stop">
-              <b>{t("Not for pregnant or breastfeeding women, or anyone under 18.")}</b> {t("If you have an illness or take medicine every day, ask your doctor first.")}
-            </p>
+            <p className="dx-msg dx-stop">{t("Not for pregnant or breastfeeding women, or anyone under 18.")}</p>
             <h3 id="dx-when">{t("When do you want to start?")}</h3>
             <div role="group" aria-labelledby="dx-when">
               {days.map(([value, name, on]) => <Tick key={value} on={start === value} label={name} note={on && showDate(on, lang)} onClick={() => setStart(value)} />)}
@@ -79,7 +77,7 @@ export default function StartJourney({ groups, onStarted }) {
             <h3>{t("Only you see")}</h3>
             <ul className="dx-list dx-gold">{ONLY_YOU.map((x) => <li key={x}>{t(x)}</li>)}</ul>
             <p className="dx-small">{t("Only you can see these. They are stored encrypted.")}</p>
-            <Tick on={consent} label={t("I agree")} note={t("I am 18 or over, and not pregnant or breastfeeding. I can stop and delete everything at any time.")} onClick={() => setConsent(!consent)} />
+            <Tick on={consent} label={t("I agree")} note={t("You can stop and delete everything at any time.")} onClick={() => setConsent(!consent)} />
             {nav(<button type="button" className="dx-btn" disabled={!consent} onClick={() => setStep(2)}>{t("Next")}</button>)}
           </>
         )}

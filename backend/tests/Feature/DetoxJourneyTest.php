@@ -6,7 +6,6 @@ use App\Models\Auth\Permission;
 use App\Models\Auth\Role;
 use App\Models\Auth\User;
 use App\Models\Detox\DetoxGroup;
-use App\Models\Detox\DetoxJourney;
 use App\Models\People\Member;
 use App\Models\People\PracticeSession;
 use App\Models\Support\Ticket;
