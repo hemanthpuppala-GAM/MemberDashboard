@@ -21,12 +21,6 @@ use Illuminate\Validation\Rule;
 /** The member's own 41-day detox journey. */
 class DetoxController extends Controller
 {
-    /** Cannot join at all. */
-    private const STOP = ['young', 'preg'];
-
-    /** A doctor's yes first. */
-    private const DOCTOR = ['diab', 'thy', 'gut', 'thin', 'old', 'med', 'work'];
-
     public function show(Request $request)
     {
         $journey = $request->user()->detoxJourney;
@@ -45,17 +39,11 @@ class DetoxController extends Controller
         $data = $request->validate([
             'group_id' => ['nullable', 'integer', 'exists:detox_groups,id'],
             'starts_on' => ['nullable', 'date_format:Y-m-d'], // on their own; a group has its own day
-            'health' => ['required', 'array', 'min:1'],
-            'health.*' => [Rule::in([...self::STOP, ...self::DOCTOR, 'none'])],
-            'doctor_ok' => ['boolean'],
             'consent' => ['accepted'],
             'meal_hour' => $this->hourRule(true),
             'lang' => ['required', Rule::in(['en', 'te', 'kn'])],
             'letter' => ['nullable', 'string', 'max:5000'],
         ]);
-        abort_if(array_intersect($data['health'], self::STOP), 422, 'This journey is not for under-18s, or during pregnancy or breastfeeding.');
-        $needsDoctor = (bool) array_intersect($data['health'], self::DOCTOR);
-        abort_if($needsDoctor && ! ($data['doctor_ok'] ?? false), 422, 'Please see your doctor first.');
 
         $zone = MemberPracticeStats::zone($request);
         $today = CarbonImmutable::now($zone)->toDateString();
@@ -64,7 +52,6 @@ class DetoxController extends Controller
         abort_if(! $group && ($own < $today || $own > CarbonImmutable::parse($today)->addDays(90)->toDateString()), 422, 'Please pick a day from today up to 90 days ahead.');
         abort_if($group && $group->starts_on->toDateString() < $today, 422, 'This group has already started. Please pick another.');
 
-        // The health answers themselves are not kept: only that a doctor's advice was needed.
         $journey = DetoxJourney::create([
             'member_id' => $member->id,
             'group_id' => $group?->id,
@@ -72,7 +59,6 @@ class DetoxController extends Controller
             'timezone' => $zone,
             'lang' => $data['lang'],
             'meal_hour' => $data['meal_hour'],
-            'doctor_advised' => $needsDoctor,
             'consented_at' => now(),
             'letter' => trim((string) ($data['letter'] ?? '')) ?: null,
         ]);

@@ -12,9 +12,9 @@ use App\Services\Volunteers\VolunteerEvents;
 use Illuminate\Http\Request;
 
 /**
- * Admin → Detox journeys. Members are promised that the team sees only ticks, colours, shared notes, "doctor's advice
- * needed" and "I don't feel well": nothing here may return feelings, the enema tick, private notes, photos or the letter.
- * Someone who may only view (detox.view) gets the numbers: no phone, shared notes, doctor's line or WhatsApp link.
+ * Admin → Detox journeys. Members are promised that the team sees only ticks, colours, shared notes and
+ * "I don't feel well": nothing here may return feelings, the enema tick, private notes, photos or the letter.
+ * Someone who may only view (detox.view) gets the numbers: no phone, shared notes or WhatsApp link.
  */
 class DetoxAdminController extends Controller
 {
@@ -109,7 +109,6 @@ class DetoxAdminController extends Controller
             'starts_on' => $j->starts_on->toDateString(),
             'marks' => array_values($marks),
             'quiet' => $j->state() === 'active' ? $quiet : 0,
-            'doctor_advised' => $this->mayEdit() && $j->doctor_advised,
             'unwell_day' => $j->unwell_day,
             'needs_call' => $j->unwell_at !== null && $j->contacted_at === null,
         ];

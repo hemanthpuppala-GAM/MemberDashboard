@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Storage;
 
 /** A member's 41 days. The letter, private notes, photos, feelings and enema tick never leave for an admin. */
 #[Fillable([
-    'member_id', 'group_id', 'starts_on', 'timezone', 'lang', 'meal_hour', 'doctor_advised', 'consented_at', 'letter', 'paused_on',
+    'member_id', 'group_id', 'starts_on', 'timezone', 'lang', 'meal_hour', 'consented_at', 'letter', 'paused_on',
     'unwell_at', 'unwell_day', 'contacted_at', 'jar_made_on', 'jar_stirred_on', 'jar_in_use',
 ])]
 class DetoxJourney extends Model
@@ -27,7 +27,7 @@ class DetoxJourney extends Model
         return [
             'starts_on' => 'immutable_date', 'paused_on' => 'immutable_date', 'jar_made_on' => 'immutable_date', 'jar_stirred_on' => 'immutable_date',
             'consented_at' => 'datetime', 'unwell_at' => 'datetime', 'contacted_at' => 'datetime',
-            'meal_hour' => 'float', 'doctor_advised' => 'boolean', 'jar_in_use' => 'boolean', 'letter' => 'encrypted',
+            'meal_hour' => 'float', 'jar_in_use' => 'boolean', 'letter' => 'encrypted',
         ];
     }
 
