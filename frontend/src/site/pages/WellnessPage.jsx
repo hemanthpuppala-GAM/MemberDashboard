@@ -8,6 +8,7 @@ import { siteAsset } from "../siteAssets";
 import "./wellness.css";
 import CmsExtraSections from "../cms/CmsExtraSections";
 import Chapters from "../chapters/Chapters";
+import { SHOW_DETOX } from "../../detox/access";
 import recipesKn from "../../recipes/kn.json";
 import recipesTe from "../../recipes/te.json";
 
@@ -347,11 +348,14 @@ export default function WellnessPage() {
                       {rt(c.recipesTitle)}
                     </h2>
                     <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "#3A3128" }}>{rt(c.recipesSub)}</p>
-                    <div className="wel-langs" role="group" aria-label="Recipe language">
-                      {RECIPE_LANGS.map(([code, name]) => (
-                        <button key={code} type="button" lang={code} aria-pressed={recipeLang === code} onClick={() => setRecipeLang(code)}>{name}</button>
-                      ))}
-                    </div>
+                    {/* On the test site until it is approved, together with the detox journey. */}
+                    {SHOW_DETOX && (
+                      <div className="wel-langs" role="group" aria-label="Recipe language">
+                        {RECIPE_LANGS.map(([code, name]) => (
+                          <button key={code} type="button" lang={code} aria-pressed={recipeLang === code} onClick={() => setRecipeLang(code)}>{name}</button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <div className="wel-recipes" lang={recipeLang}>
                     {(c.recipes || []).map((r, i) => (
