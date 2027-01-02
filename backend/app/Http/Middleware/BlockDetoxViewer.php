@@ -11,7 +11,8 @@ class BlockDetoxViewer
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_if(collect($request->user()?->permissionNames())->every(fn (string $p) => str_starts_with($p, 'detox.')), 403, 'You do not have permission to do that.');
+        $may = collect($request->user()?->permissionNames());
+        abort_if($may->isNotEmpty() && $may->every(fn (string $p) => str_starts_with($p, 'detox.')), 403, 'You do not have permission to do that.');
 
         return $next($request);
     }
