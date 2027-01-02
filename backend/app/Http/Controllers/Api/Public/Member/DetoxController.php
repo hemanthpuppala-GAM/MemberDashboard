@@ -44,6 +44,7 @@ class DetoxController extends Controller
         abort_if($member->detoxJourney()->exists(), 409, 'Your journey has already started.');
         $data = $request->validate([
             'group_id' => ['nullable', 'integer', 'exists:detox_groups,id'],
+            'starts_on' => ['nullable', 'date_format:Y-m-d'], // on their own; a group has its own day
             'health' => ['required', 'array', 'min:1'],
             'health.*' => [Rule::in([...self::STOP, ...self::DOCTOR, 'none'])],
             'doctor_ok' => ['boolean'],
@@ -59,13 +60,15 @@ class DetoxController extends Controller
         $zone = MemberPracticeStats::zone($request);
         $today = CarbonImmutable::now($zone)->toDateString();
         $group = isset($data['group_id']) ? DetoxGroup::find($data['group_id']) : null;
+        $own = $data['starts_on'] ?? CarbonImmutable::parse($today)->addDay()->toDateString();
+        abort_if(! $group && ($own < $today || $own > CarbonImmutable::parse($today)->addDays(90)->toDateString()), 422, 'Please pick a day from today up to 90 days ahead.');
         abort_if($group && $group->starts_on->toDateString() < $today, 422, 'This group has already started. Please pick another.');
 
         // The health answers themselves are not kept: only that a doctor's advice was needed.
         $journey = DetoxJourney::create([
             'member_id' => $member->id,
             'group_id' => $group?->id,
-            'starts_on' => $group ? $group->starts_on->toDateString() : CarbonImmutable::parse($today)->addDay()->toDateString(),
+            'starts_on' => $group ? $group->starts_on->toDateString() : $own,
             'timezone' => $zone,
             'lang' => $data['lang'],
             'meal_hour' => $data['meal_hour'],

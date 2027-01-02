@@ -7,6 +7,7 @@ Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code 
 - ⬅ code change (admin): People → Detox journeys: who started, ticked today, is quiet, needs a call or finished; everyone's 41 days; groups; the WhatsApp group link. Daily feelings, private notes, photos, the letter and the enema tick are never shown to the team.
 - ⬅ code change (owner request, admin): new role "Detox Viewer" (Users → New user → Role). It opens only Detox journeys: names, ticks, trees and counts. No phone numbers, shared notes, doctor's line, WhatsApp link or buttons that change anything.
 - ⬅ code change (owner request): every recipe is in English, Telugu and Kannada. The detox page gains a Salads card (the three bowls, with ingredients and steps); `/wellness#recipes` gains an English / తెలుగు / ಕನ್ನಡ switch. Words are in `frontend/src/recipes`. The picture cards stay in English. Both show on the test site only for now.
+- ⬅ code change (owner request): the first step asks "When do you want to start?" with Today, Tomorrow, any open groups, and Another day (a calendar, up to 90 days ahead), each showing the date. The kanji reminder waits until 4 days before day 1. Nothing is picked beforehand.
 - The detox pages, and the language switch on `/wellness#recipes`, are hidden on the main site until `OPEN` in `frontend/src/detox/access.js` is true.
 
 ## 2027-01-01 — Detox guide without dairy

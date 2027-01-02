@@ -157,3 +157,4 @@
 @media (max-width: 419px) { .dx-feel > div { grid-template-columns: repeat(5, 1fr); justify-items: center; } .dx-feel b { grid-column: 1 / -1; justify-self: start; } }
 @media (max-width: 1023px) { .dx-wide-only { display: none; } }
 @media (prefers-reduced-motion: reduce) { .dx * { animation: none !important; transition: none !important; } }
+.dx-start h3 + [role="group"] { margin-top: 8px; }
