@@ -9,6 +9,7 @@ Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code 
 - ⬅ code change (owner request): every recipe is in English, Telugu and Kannada. The detox page gains a Salads card (the three bowls, with ingredients and steps); `/wellness#recipes` gains an English / తెలుగు / ಕನ್ನಡ switch. Words are in `frontend/src/recipes`. The picture cards stay in English. Both show on the test site only for now.
 - ⬅ code change (owner request): the first step asks "When do you want to start?" with Today, Tomorrow, any open groups, and Another day (a calendar, up to 90 days ahead), each showing the date. The kanji reminder waits until 4 days before day 1. Nothing is picked beforehand.
 - ⬅ code change (owner request): clear soups are no longer part of the day. Between meals is water; a clear soup is only for someone who is very hungry, so they are listed last and "Today's idea" shows a thick soup. The FAQ keeps His own answer.
+- ⬅ code change (owner request): the enema tick and its question use only what He says in the talk; our own doctor and safety lines there are removed.
 - ⬅ code change (owner request): no health check before starting, only one line on the first screen: "Not for pregnant or breastfeeding women, or anyone under 18." The steps are start day and meal times, who sees what, the letter.
 - The detox pages, and the language switch on `/wellness#recipes`, are hidden on the main site until `OPEN` in `frontend/src/detox/access.js` is true.
 
