@@ -4,6 +4,7 @@ namespace App\Models\People;
 
 use App\Models\Auth\User;
 use App\Models\Concerns\LogsActivity;
+use App\Models\Detox\DetoxJourney;
 use App\Models\Support\SupportAgent;
 use App\Models\Support\Ticket;
 use App\Services\People\MemberLinker;
@@ -104,7 +105,7 @@ class Member extends Authenticatable
 
     public function detoxJourney(): HasOne
     {
-        return $this->hasOne(\App\Models\Detox\DetoxJourney::class);
+        return $this->hasOne(DetoxJourney::class);
     }
 
     public function practiceSessions(): HasMany
