@@ -735,8 +735,9 @@ export const SITE_CONTENT_SCHEMAS = {
           { key: "detoxEyebrow", label: "Eyebrow", type: "text" },
           { key: "detoxTitle", label: "Title", type: "text" },
           { key: "detoxBadge", label: "Badge", type: "text" },
+          { key: "detoxNote", label: "Who it is not for", type: "text" },
           { key: "pdfLabel", label: "PDF button", type: "text" },
-          { key: "pdfHref", label: "PDF link", type: "text", placeholder: "assets/detox-diet.pdf" },
+          { key: "pdfHref", label: "PDF link", type: "text", placeholder: "assets/detox-recipes.pdf" },
           { type: "heading", label: "Six tabs", hint: "Six tabs. Bullet points: one per line." },
           {
             type: "list",
@@ -755,7 +756,7 @@ export const SITE_CONTENT_SCHEMAS = {
         ],
       },
       {
-        title: "Salad recipes",
+        title: "Recipes: salads, soups and kanji",
         description: "Shown as the last chapter. Remove every recipe to hide it.",
         columns: 3,
         fields: [
@@ -767,13 +768,14 @@ export const SITE_CONTENT_SCHEMAS = {
             key: "recipes",
             itemLabel: (r) => r.title || "Recipe",
             addable: true,
-            newItem: { title: "", subtitle: "", image: "", ingredients: [], steps: [], card: "" },
+            newItem: { title: "", subtitle: "", group: "", image: "", ingredients: [], steps: [], card: "" },
             layout: "cards",
             fields: [
               { key: "title", label: "Name", type: "text" },
               { key: "subtitle", label: "Line under the name", type: "text" },
+              { key: "group", label: "Group (name — note). Leave empty for a salad", type: "text" },
               { key: "image", label: "Bowl photo (square, shown round)", type: "image" },
-              { key: "ingredients", label: "In the bowl (one per line: name — note)", type: "lines", rows: 5 },
+              { key: "ingredients", label: "In the bowl / You need (one per line: name — note)", type: "lines", rows: 5 },
               { key: "steps", label: "Preparation (one step per line)", type: "lines", rows: 5 },
               { key: "card", label: "Recipe card picture (opens full size)", type: "image" },
             ],

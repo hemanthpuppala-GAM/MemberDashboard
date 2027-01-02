@@ -81,16 +81,28 @@ const splitNote = (line) => {
   return [name, rest.join(" — ")];
 };
 
+/** Recipes in page order, one block per group ("Name — note" in Admin; the salads have none). */
+const byGroup = (recipes) => {
+  const groups = [];
+  for (const r of recipes || []) {
+    const name = r.group || "";
+    const last = groups.find((g) => g.name === name);
+    if (last) last.items.push(r);
+    else groups.push({ name, items: [r] });
+  }
+  return groups;
+};
+
 /** Recipes can be read in three languages. A line changed in Admin shows in English until its translation is added in src/recipes. */
 const RECIPE_LANGS = [["en", "English", {}], ["te", "తెలుగు", recipesTe], ["kn", "ಕನ್ನಡ", recipesKn]];
 
 function RecipeCard({ r, t }) {
   return (
     <article className="wel-recipe">
-      {r.image ? <img src={siteAsset(r.image)} alt={`Bowl of ${r.title}`} width="640" height="640" loading="lazy" className="wel-recipe-bowl" /> : null}
+      {r.image ? <img src={siteAsset(r.image)} alt={r.title} width="640" height="640" loading="lazy" className="wel-recipe-bowl" /> : null}
       <h3 className="serif wel-recipe-title">{t(r.title)}</h3>
       {r.subtitle ? <p className="serif wel-recipe-sub">{t(r.subtitle)}</p> : null}
-      <h4 className="wel-recipe-head">{t("In the bowl")}</h4>
+      <h4 className="wel-recipe-head">{t(r.group ? "You need" : "In the bowl")}</h4>
       <ul className="wel-recipe-list">
         {(r.ingredients || []).map((line, i) => {
           const [name, note] = splitNote(t(line));
@@ -127,6 +139,9 @@ export default function WellnessPage() {
   const [recipeLang, setRecipeLang] = useState("en");
   const book = RECIPE_LANGS.find(([code]) => code === recipeLang)[2];
   const rt = (line) => book[line] ?? line;
+
+  const recipeGroups = byGroup(c.recipes);
+  const groupRefs = useRef([]);
 
   const detox = c.detox || [];
   const ti = Math.min(tab, Math.max(0, detox.length - 1));
@@ -263,6 +278,7 @@ export default function WellnessPage() {
                       {c.detoxTitle}
                     </h2>
                     <span style={{ display: "inline-flex", padding: "7px 16px", borderRadius: 999, border: "1px solid rgba(138,111,52,.45)", fontSize: 11, fontWeight: 700, letterSpacing: ".16em", textTransform: "uppercase", color: "#7A5E22" }}>{c.detoxBadge}</span>
+                    {c.detoxNote ? <p className="wel-note">{c.detoxNote}</p> : null}
                   </div>
 
                   <div role="tablist" aria-label={c.detoxTitle} onKeyDown={onTabKey} style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
@@ -322,8 +338,8 @@ export default function WellnessPage() {
 
                   <div style={{ display: "flex", justifyContent: "center" }}>
                     <a
-                      href={siteAsset(c.pdfHref || "assets/detox-diet.pdf")}
-                      download="GoldenAge Detox Diet.pdf"
+                      href={siteAsset(c.pdfHref || "assets/detox-recipes.pdf")}
+                      download="Golden Age Detox Recipes.pdf"
                       className="gaw-pill-gold"
                       style={{ ...PILL, height: 46, padding: "0 24px", fontSize: 12, fontWeight: 700, boxShadow: "0 12px 30px -10px rgba(201,162,74,.7)" }}
                     >
@@ -335,7 +351,7 @@ export default function WellnessPage() {
             },
             {
               key: "recipes",
-              label: "Salad recipes",
+              label: "Recipes",
               show: (c.recipes || []).length > 0,
               content: (
                 <div style={{ maxWidth: 1240, width: "100%", margin: "0 auto", display: "flex", flexDirection: "column", gap: 24 }}>
@@ -357,11 +373,32 @@ export default function WellnessPage() {
                       </div>
                     )}
                   </div>
-                  <div className="wel-recipes" lang={recipeLang}>
-                    {(c.recipes || []).map((r, i) => (
-                      <RecipeCard key={i} r={r} t={rt} />
-                    ))}
-                  </div>
+                  {recipeGroups.length > 1 && (
+                    <div className="wel-jump" lang={recipeLang}>
+                      {recipeGroups.map((g, i) => (
+                        <button key={g.name} type="button" onClick={() => groupRefs.current[i]?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                          {splitNote(rt(g.name || "Salads"))[0]}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {recipeGroups.map((g, i) => {
+                    const [name, note] = splitNote(rt(g.name || "Salads"));
+                    return (
+                      <section key={g.name} ref={(el) => (groupRefs.current[i] = el)} className="wel-group" lang={recipeLang}>
+                        {recipeGroups.length > 1 && (
+                          <h3 className="serif wel-group-title">
+                            {name} {note ? <span>{note}</span> : null}
+                          </h3>
+                        )}
+                        <div className="wel-recipes">
+                          {g.items.map((r) => (
+                            <RecipeCard key={r.title} r={r} t={rt} />
+                          ))}
+                        </div>
+                      </section>
+                    );
+                  })}
                 </div>
               ),
             },

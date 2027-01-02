@@ -21,7 +21,68 @@
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
-/* Salad recipes */
+/* Detox plan: who it is not for */
+.gaw-site .wel-note {
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 14px;
+  background: #f6dcd0;
+  color: #12201a;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* Recipes: salads, soups, kanji */
+.gaw-site .wel-jump {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.gaw-site .wel-jump button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid #14241c;
+  background: transparent;
+  color: #14241c;
+  cursor: pointer;
+}
+.gaw-site .wel-jump button:hover {
+  background: #14241c;
+  color: #f6f1e6;
+}
+.gaw-site .wel-group {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  scroll-margin-top: 96px;
+}
+.gaw-site .wel-group-title {
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  font-weight: 500;
+  font-size: clamp(26px, 3vw, 36px);
+  line-height: 1.2;
+  color: #12201a;
+}
+.gaw-site .wel-group-title span {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #14241c;
+  color: #f6f1e6;
+  font-family: Manrope, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+}
 .gaw-site .wel-recipes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));

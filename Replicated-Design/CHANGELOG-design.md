@@ -11,6 +11,7 @@ Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code 
 - ⬅ code change (owner request): clear soups are no longer part of the day. Between meals is water; a clear soup is only for someone who is very hungry, so they are listed last and "Today's idea" shows a thick soup. The FAQ keeps His own answer.
 - ⬅ code change (owner request): the enema tick and its question use only what He says in the talk; our own doctor and safety lines there are removed.
 - ⬅ code change (owner request): no health check before starting, only one line on the first screen: "Not for pregnant or breastfeeding women, or anyone under 18." The steps are start day and meal times, who sees what, the letter.
+- ⬅ code change (owner request): `/wellness` recipes now hold the three salads, two thick soups, four clear soups and the kanji, in groups with jump buttons and in three languages. The Detox plan tab matches the journey: two salad bowls at 11 AM and 7 PM, a Soups tab in place of Smoothies, no milk, and the line on who it is not for. Its PDF button gives the recipe book in three languages in place of the old diet guide.
 - The detox pages, and the language switch on `/wellness#recipes`, are open on the main site (owner request). `OPEN` in `frontend/src/detox/access.js` hides them again.
 
 ## 2027-01-01 — Detox guide without dairy
