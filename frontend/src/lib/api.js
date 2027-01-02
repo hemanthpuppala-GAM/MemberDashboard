@@ -263,6 +263,14 @@ export const api = {
     apiFetch(`/admin/registration-forms/${formId}/submissions/${submissionId}`, { method: "DELETE" }),
   registrationSubmissionsExportPath: (formId) => `/admin/registration-forms/${formId}/submissions/export`,
 
+  // Detox journeys (ticks, colours and shared notes only: members are promised the rest stays theirs)
+  detoxJourneys: () => apiFetch("/admin/detox"),
+  detoxJourney: (id) => apiFetch(`/admin/detox/journeys/${id}`),
+  detoxContacted: (id) => apiFetch(`/admin/detox/journeys/${id}/contacted`, { method: "POST" }),
+  saveDetoxWhatsapp: (whatsapp_link) => apiFetch("/admin/detox/whatsapp", { method: "PUT", body: { whatsapp_link } }),
+  addDetoxGroup: (payload) => apiFetch("/admin/detox/groups", { method: "POST", body: payload }),
+  deleteDetoxGroup: (id) => apiFetch(`/admin/detox/groups/${id}`, { method: "DELETE" }),
+
   // Kids Meditation Circle (children's data — members.view / members.edit)
   saveKidsWhatsapp: (whatsapp_link) => apiFetch("/admin/kids/whatsapp", { method: "PUT", body: { whatsapp_link } }),
   kidsAnalytics: () => apiFetch("/admin/kids/analytics"),

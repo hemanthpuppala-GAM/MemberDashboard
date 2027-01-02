@@ -2,6 +2,11 @@
 
 Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code change to mirror in Design / ↩ mirrored in Design)
 
+## 2027-01-02 — 41-day detox journey (test site only)
+- ⬅ code change (new member page `/dashboard/detox`, no design file): each day grows one Bodhi leaf, painted in the colours of the food eaten (green, yellow, orange, red, purple, white, brown); its veins light up with the five golden rules (meditation ticks itself after a sit). Tabs: Today, My tree, Kanji, Notes. Health check before starting, own meal times 8 hours apart (11 AM and 7 PM recommended), two salad bowls, six soups, kanji jar, enema tick, FAQ from His talk, a letter to open on day 41, "I don't feel well" (pauses and tells the team). No milk anywhere. English, Telugu and Kannada.
+- ⬅ code change (admin): People → Detox journeys: who started, ticked today, is quiet, needs a call or finished; everyone's 41 days; groups; the WhatsApp group link. Daily feelings, private notes, photos, the letter and the enema tick are never shown to the team.
+- Both are hidden on the main site until `OPEN` in `frontend/src/detox/access.js` is true.
+
 ## 2027-01-01 — Detox guide without dairy
 - ⬅ code change (owner request): `site/assets/detox-diet.pdf` no longer has section 4.4 "Natural Dairy" or "and dairy" in section 6; sections after it are renumbered. The detox programme has no milk, ghee or curd.
 - ⬅ code change (owner request): `/wellness#recipes` is a fourth chapter, "Salad recipes": three bowls (Rainbow, Spinach & Beet, Beet & Carrot) with photo, ingredients, preparation and the original recipe card. Edited in Admin → Site content → Wellness.

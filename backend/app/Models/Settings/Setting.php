@@ -35,6 +35,7 @@ class Setting extends Model
 
         // Kids Circle: the parents' WhatsApp group. Only registered families get it. Empty = KIDS_WHATSAPP_LINK from .env.
         'kids.whatsapp_link' => '',
+        'detox.whatsapp_link' => '',
 
         'banner.enabled' => 'false',
         'banner.text' => 'Daily meditation is live now — join the circle.',
@@ -69,6 +70,12 @@ class Setting extends Model
 
     /** Never returned by GET /admin/settings — write-only. */
     public const WRITE_ONLY_KEYS = ['email.smtp_password', 'advanced.elevenlabs_api_key', 'advanced.gemini_api_key'];
+
+    /** The detox group: sent only to members who have started the journey. */
+    public static function detoxWhatsapp(): ?string
+    {
+        return trim((string) static::value('detox.whatsapp_link')) ?: null;
+    }
 
     public static function kidsWhatsapp(): ?string
     {

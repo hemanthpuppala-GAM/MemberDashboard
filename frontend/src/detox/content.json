@@ -1,0 +1,122 @@
+{
+ "faq": [
+  [
+   "Can I eat between the two meals?",
+   "No solid food, not even one chip. You can have clear soup every 2 to 3 hours."
+  ],
+  [
+   "What should my meals be?",
+   "80 to 100% salad: fresh, unprocessed greens and vegetables."
+  ],
+  [
+   "When should I drink water?",
+   "Not straight after food. Wait at least 40 minutes, better one hour."
+  ],
+  [
+   "Can I have tea or coffee?",
+   "If you have the habit, only black coffee or green tea. No milk."
+  ],
+  [
+   "What should I avoid?",
+   "Sugar, maida, ajinomoto, food colours, milk and milk products, and anything that comes in a packet. In place of sugar, a little jaggery or honey."
+  ],
+  [
+   "Which dressing can I use?",
+   "Make it at home: grind coriander and mint, or soaked cashews. No shop dressings or mayonnaise."
+  ],
+  [
+   "Can I have green juice in the morning?",
+   "Yes. Curry leaf, ash gourd, amla or beetroot juice is fine."
+  ],
+  [
+   "How do I wash the vegetables?",
+   "Soak them for 15 to 20 minutes in water with a little tamarind juice. Then rinse in clean water."
+  ],
+  [
+   "I feel weak or hungry. What can I do?",
+   "Have clear soup. It takes about a week to adjust. If you feel faint or dizzy, stop fasting and eat."
+  ],
+  [
+   "How long should I do enema?",
+   "He shares another teacher’s advice: keep it up for a month, as one week is too little. He does not say how often. Not daily unless your doctor advises it."
+  ],
+  [
+   "Should I stop my medicines?",
+   "No. He says He is not asking anyone to do that. Only your doctor can change your medicine. If you take insulin, see your doctor before you start."
+  ]
+ ],
+ "soups": [
+  {
+   "id": "a",
+   "clear": true,
+   "name": "Turmeric, lemon and coriander broth",
+   "needs": "½ inch raw turmeric, ¼ cup coriander stems, ½ tsp cumin, lemon, rock salt, 2½ cups water",
+   "steps": [
+    "Put the sliced turmeric, coriander stems and cumin in the water.",
+    "Boil gently for 8 to 10 minutes, until golden.",
+    "Strain into a bowl.",
+    "Add rock salt and lemon juice. Serve warm."
+   ]
+  },
+  {
+   "id": "b",
+   "clear": true,
+   "name": "Ridge gourd and curry leaf soup",
+   "needs": "1½ cups peeled ridge gourd, 6–8 curry leaves, ¼ tsp crushed cumin, coriander, rock salt, 2½ cups water",
+   "steps": [
+    "Put the ridge gourd, curry leaves and cumin in the water.",
+    "Cook gently for 8 to 10 minutes, until soft.",
+    "Strain it fully if you drink it between meals. With a meal, you can leave a few pieces in.",
+    "Add coriander and rock salt. Serve warm."
+   ]
+  },
+  {
+   "id": "c",
+   "clear": true,
+   "name": "Horse gram and cumin clear rasam",
+   "needs": "2 tbsp soaked horse gram, ½ tsp cumin, 3 peppercorns, a thin piece of ginger, coriander, lime, 3 cups water",
+   "steps": [
+    "Put the horse gram, cumin, pepper and ginger in the water.",
+    "Pressure-cook or boil gently until the horse gram is soft.",
+    "Strain off only the clear broth on top.",
+    "Add coriander and lime juice. Serve warm."
+   ]
+  },
+  {
+   "id": "d",
+   "clear": true,
+   "name": "Clear green leaves soup",
+   "needs": "2 cups spinach and moringa leaves, coriander, mint, ginger, cumin, turmeric, lemon, rock salt, 2½ cups water",
+   "steps": [
+    "Simmer the ginger, cumin and turmeric in the water.",
+    "Add the leaves and herbs. Simmer for 2 to 3 minutes.",
+    "Strain through a fine sieve, pressing gently.",
+    "Add rock salt and lemon juice. Serve warm."
+   ]
+  },
+  {
+   "id": "e",
+   "clear": false,
+   "name": "Pumpkin, carrot and orange soup",
+   "needs": "1 cup pumpkin, ½ cup carrots, ½ tsp grated ginger, a splash of fresh orange juice, coriander, 2 cups water",
+   "steps": [
+    "Simmer the pumpkin, carrots and ginger in the water.",
+    "When soft, blend until smooth.",
+    "Stir in the orange juice.",
+    "Top with coriander. Serve warm."
+   ]
+  },
+  {
+   "id": "f",
+   "clear": false,
+   "name": "Pumpkin, moong dal and cumin soup",
+   "needs": "1 cup pumpkin, 3 tbsp soaked yellow moong dal, ½ tsp roasted cumin powder, mint, 2½ cups water",
+   "steps": [
+    "Simmer the pumpkin and moong dal in the water.",
+    "Stir in the cumin powder. Cook until creamy.",
+    "Mash or blend lightly.",
+    "Top with mint. Serve warm."
+   ]
+  }
+ ]
+}

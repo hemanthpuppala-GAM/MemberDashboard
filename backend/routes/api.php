@@ -17,6 +17,7 @@ use App\Http\Controllers\Api\Admin\Content\TestimonialController as AdminTestimo
 use App\Http\Controllers\Api\Admin\Content\VolunteerCategoryController as AdminVolunteerCategoryController;
 use App\Http\Controllers\Api\Admin\DashboardController;
 use App\Http\Controllers\Api\Admin\DashboardLayoutController;
+use App\Http\Controllers\Api\Admin\Detox\DetoxAdminController;
 use App\Http\Controllers\Api\Admin\Engage\AnnouncementController;
 use App\Http\Controllers\Api\Admin\Engage\BroadcastController as AdminBroadcastController;
 use App\Http\Controllers\Api\Admin\Engage\QrCodeController;
@@ -57,6 +58,7 @@ use App\Http\Controllers\Api\Public\Engage\RegistrationFormController;
 use App\Http\Controllers\Api\Public\Kids\KidsProgramController;
 use App\Http\Controllers\Api\Public\Languages\LanguageController;
 use App\Http\Controllers\Api\Public\Languages\UiStringController;
+use App\Http\Controllers\Api\Public\Member\DetoxController;
 use App\Http\Controllers\Api\Public\Member\HostedEventController;
 use App\Http\Controllers\Api\Public\Member\JournalController;
 use App\Http\Controllers\Api\Public\Member\KidsController as MemberKidsController;
@@ -178,6 +180,18 @@ Route::prefix('v1')->group(function () {
             Route::get('/live-sessions', [LiveSessionController::class, 'index']);
             Route::get('/referral', [ReferralController::class, 'index']);
             Route::put('/profile', [MemberProfileController::class, 'update']);
+
+            // The 41-day detox journey: their own leaves, notes, kanji jar and letter.
+            Route::get('/detox', [DetoxController::class, 'show']);
+            Route::post('/detox', [DetoxController::class, 'store'])->middleware('throttle:10,1,detox-start');
+            Route::put('/detox', [DetoxController::class, 'update']);
+            Route::delete('/detox', [DetoxController::class, 'destroy']);
+            Route::put('/detox/days/{day}', [DetoxController::class, 'day'])->whereNumber('day');
+            Route::post('/detox/unwell', [DetoxController::class, 'unwell'])->middleware('throttle:10,1,detox-unwell');
+            Route::post('/detox/resume', [DetoxController::class, 'resume']);
+            Route::post('/detox/notes', [DetoxController::class, 'storeNote'])->middleware('throttle:20,1,detox-note');
+            Route::delete('/detox/notes/{note}', [DetoxController::class, 'destroyNote'])->whereNumber('note');
+            Route::get('/detox/notes/{note}/photo', [DetoxController::class, 'photo'])->whereNumber('note');
 
             // Events this volunteer holds.
             Route::get('/events', [HostedEventController::class, 'index']);
@@ -419,6 +433,18 @@ Route::prefix('v1')->group(function () {
         });
         Route::middleware('permission:members.edit')->put('/kids/whatsapp', [KidsAdminController::class, 'whatsapp']);
         Route::middleware('permission:members.edit')->post('/kids/attendance', [KidsAdminController::class, 'attendance']);
+
+        // ---- Detox journeys (never feelings, private notes, photos, letters or the enema tick) ----
+        Route::middleware('permission:members.view')->group(function () {
+            Route::get('/detox', [DetoxAdminController::class, 'index']);
+            Route::get('/detox/journeys/{journey}', [DetoxAdminController::class, 'show']);
+        });
+        Route::middleware('permission:members.edit')->group(function () {
+            Route::put('/detox/whatsapp', [DetoxAdminController::class, 'whatsapp']);
+            Route::post('/detox/groups', [DetoxAdminController::class, 'storeGroup']);
+            Route::delete('/detox/groups/{group}', [DetoxAdminController::class, 'destroyGroup']);
+            Route::post('/detox/journeys/{journey}/contacted', [DetoxAdminController::class, 'contacted']);
+        });
 
         // ---- Members ----
         // ---- Membership drives (bulk sign-up by phone) ----

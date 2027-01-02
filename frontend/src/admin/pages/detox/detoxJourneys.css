@@ -1,0 +1,33 @@
+/* Admin → Detox journeys */
+.dxa { font-size: 14px; color: var(--a-text-primary); }
+.dxa-muted { color: var(--a-text-muted); font-size: 13px; }
+.dxa-bad { color: var(--a-danger); font-weight: 600; }
+.dxa-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.dxa-tiles button { text-align: start; border: 1px solid var(--a-border); background: var(--a-bg-surface); border-radius: 16px; padding: 14px 16px; }
+.dxa-tiles [aria-pressed="true"] { border-color: var(--a-accent); box-shadow: inset 0 0 0 1px var(--a-accent); }
+.dxa-tiles b { font-weight: 600; }
+.dxa-tiles strong { display: block; font-size: 32px; line-height: 1.25; }
+.dxa-tiles span { font-size: 12.5px; color: var(--a-text-muted); }
+.dxa-grid { overflow-x: auto; }
+.dxa-grid table { border-collapse: separate; border-spacing: 2px; font-size: 13px; }
+.dxa-grid th { position: sticky; left: 0; z-index: 1; background: var(--a-bg-surface); padding-right: 12px; text-align: start; font-weight: 600; white-space: nowrap; max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.dxa-grid th button, .dxa-name { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; min-height: 30px; }
+.dxa-grid td { padding: 0; width: 17px; min-width: 17px; height: 26px; border-radius: 4px; font-size: 12px; text-align: center; }
+.dxa-grid thead td, .dxa-grid thead th { color: var(--a-text-muted); font-weight: 400; white-space: nowrap; }
+.dxa-grid .dxa-sum { padding: 0 8px; width: auto; font-size: 13px; white-space: nowrap; }
+.dxa-bars td { height: 64px; vertical-align: bottom; border-radius: 0; }
+.dxa-bars th { vertical-align: bottom; }
+.dxa-bars i { display: block; background: #c9a24a; border-radius: 4px 4px 0 0; min-height: 1px; }
+.dxa .dxa-c0 { background: #fff; box-shadow: inset 0 0 0 1px #cbbd9f; }
+.dxa .dxa-c1 { background: #c5d9ba; }
+.dxa .dxa-c2 { background: #78a877; }
+.dxa .dxa-c3 { background: #2f6b4c; }
+.dxa .dxa-un { box-shadow: inset 0 0 0 3px #c2410c; font-weight: 800; color: #13221b; }
+.dxa .dxa-c3.dxa-un { color: #fff; }
+.dxa-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: 13px; }
+.dxa-key i { display: inline-block; width: 16px; height: 16px; line-height: 16px; border-radius: 4px; vertical-align: -3px; margin-right: 6px; text-align: center; font-style: normal; font-size: 11px; }
+.dxa-key .dxa-un { color: var(--a-text-primary); }
+.dxa-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; border-top: 1px solid var(--a-border); padding: 12px 0; }
+.dxa-row > div:first-child { flex: 1 1 160px; }
+.dxa-tree svg { width: 100%; height: auto; border-radius: 16px; display: block; }
+.dxa-note { margin-top: 8px; white-space: pre-line; overflow-wrap: anywhere; }

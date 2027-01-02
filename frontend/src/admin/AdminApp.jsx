@@ -32,6 +32,8 @@ import SiteContentEditorPage from "./pages/site/SiteContentEditorPage";
 
 import QueryInboxPage from "./pages/people/QueryInboxPage";
 import KidsCirclePage from "./pages/kids/KidsCirclePage";
+import DetoxJourneysPage from "./pages/detox/DetoxJourneysPage";
+import { SHOW_DETOX } from "../detox/access";
 import MitraAdminPage from "./pages/mitra/MitraAdminPage";
 import MembersListPage from "./pages/people/MembersListPage";
 import MemberProfilePage from "./pages/people/MemberProfilePage";
@@ -98,6 +100,7 @@ export default function AdminApp() {
 
                 <Route path="queries" element={guarded("members.view", <QueryInboxPage />)} />
                 <Route path="kids" element={guarded("members.view", <KidsCirclePage />)} />
+                {SHOW_DETOX && <Route path="detox" element={guarded("members.view", <DetoxJourneysPage />)} />}
                 <Route path="members" element={guarded("members.view", <MembersListPage />)} />
                 <Route path="members/:id" element={guarded("members.view", <MemberProfilePage />)} />
                 <Route path="members/:id/journey" element={guarded("members.view", <MemberJourneyPage />)} />
