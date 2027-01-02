@@ -2,16 +2,16 @@
 
 Format: date · item · status (🟡 designed / ✅ implemented @sha / ⬅ code change to mirror in Design / ↩ mirrored in Design)
 
-## 2027-01-02 — 41-day detox journey (test site only)
+## 2027-01-02 — 41-day detox journey
 - ⬅ code change (new member page `/dashboard/detox`, no design file): each day grows one Bodhi leaf, painted in the colours of the food eaten (green, yellow, orange, red, purple, white, brown); its veins light up with the five golden rules (meditation ticks itself after a sit). Tabs: Today, My tree, Kanji, Notes. Own meal times 8 hours apart (11 AM and 7 PM recommended), two salad bowls, six soups, kanji jar, enema tick, FAQ from His talk, a letter to open on day 41, "I don't feel well" (pauses and tells the team). No milk anywhere. English, Telugu and Kannada.
 - ⬅ code change (admin): People → Detox journeys: who started, ticked today, is quiet, needs a call or finished; everyone's 41 days; groups; the WhatsApp group link. Daily feelings, private notes, photos, the letter and the enema tick are never shown to the team.
 - ⬅ code change (owner request, admin): new role "Detox Viewer" (Users → New user → Role). It opens only Detox journeys: names, ticks, trees and counts. No phone numbers, shared notes, doctor's line, WhatsApp link or buttons that change anything.
-- ⬅ code change (owner request): every recipe is in English, Telugu and Kannada. The detox page gains a Salads card (the three bowls, with ingredients and steps); `/wellness#recipes` gains an English / తెలుగు / ಕನ್ನಡ switch. Words are in `frontend/src/recipes`. The picture cards stay in English. Both show on the test site only for now.
+- ⬅ code change (owner request): every recipe is in English, Telugu and Kannada. The detox page gains a Salads card (the three bowls, with ingredients and steps); `/wellness#recipes` gains an English / తెలుగు / ಕನ್ನಡ switch. Words are in `frontend/src/recipes`. The picture cards stay in English.
 - ⬅ code change (owner request): the first step asks "When do you want to start?" with Today, Tomorrow, any open groups, and Another day (a calendar, up to 90 days ahead), each showing the date. The kanji reminder waits until 4 days before day 1. Nothing is picked beforehand.
 - ⬅ code change (owner request): clear soups are no longer part of the day. Between meals is water; a clear soup is only for someone who is very hungry, so they are listed last and "Today's idea" shows a thick soup. The FAQ keeps His own answer.
 - ⬅ code change (owner request): the enema tick and its question use only what He says in the talk; our own doctor and safety lines there are removed.
 - ⬅ code change (owner request): no health check before starting, only one line on the first screen: "Not for pregnant or breastfeeding women, or anyone under 18." The steps are start day and meal times, who sees what, the letter.
-- The detox pages, and the language switch on `/wellness#recipes`, are hidden on the main site until `OPEN` in `frontend/src/detox/access.js` is true.
+- The detox pages, and the language switch on `/wellness#recipes`, are open on the main site (owner request). `OPEN` in `frontend/src/detox/access.js` hides them again.
 
 ## 2027-01-01 — Detox guide without dairy
 - ⬅ code change (owner request): `site/assets/detox-diet.pdf` no longer has section 4.4 "Natural Dairy" or "and dairy" in section 6; sections after it are renumbered. The detox programme has no milk, ghee or curd.
