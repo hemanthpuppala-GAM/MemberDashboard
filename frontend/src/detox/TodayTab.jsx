@@ -11,7 +11,9 @@ const TALK = "https://www.youtube.com/watch?v=Qkh2lwbFlhU";
 const RULES = ["Meditation", "Morning sunlight", "Earthing", "Unprocessed food", "Alkaline water"];
 const FEELINGS = [["energy", "Energy"], ["sleep", "Sleep"], ["gut", "Digestion"], ["mood", "Mood"]];
 const SALADS = ["Rainbow: peppers, carrot, berries", "Spinach and beetroot", "Beetroot and carrot"];
+/** Clear soups are not part of the day: only for someone who is very hungry. Thick ones go with a meal. */
 const CLEAR = content.soups.filter((s) => s.clear);
+const THICK = content.soups.filter((s) => !s.clear);
 const phase = (d) =>
   d < 8
     ? ["Days 1 to 7: begin with ease", "Hunger, tiredness or a mild headache are common now. Drink water, rest, and eat enough at both meals."]
@@ -113,7 +115,7 @@ export default function TodayTab({ j, day, setDay, rec, editDay, onGrow, saveMea
       {j.state !== "done" && (
         <Card title={t("Fasting clock")}>
           {j.state === "active" && <Clock meal={meal} />}
-          <p className="dx-small">{t("Between the meals: no solid food. Clear soup or water is fine. An hour early or late is okay, and you can change your time any day.")}</p>
+          <p className="dx-small">{t("Between the meals: drink water, no solid food. Very hungry? You can have a clear soup, but it is not a must. An hour early or late is okay, and you can change your time any day.")}</p>
           <MealTimes hour={meal} onChange={saveMeal} />
         </Card>
       )}
@@ -145,7 +147,7 @@ export default function TodayTab({ j, day, setDay, rec, editDay, onGrow, saveMea
                 <br />
                 {t("Salad")}: {t(SALADS[(day - 1) % 3])}
                 <br />
-                {t("Soup")}: {t(CLEAR[(day - 1) % CLEAR.length].name)}
+                {t("Soup")}: {t(THICK[(day - 1) % THICK.length].name)}
               </p>
             </div>
           </Card>
@@ -244,14 +246,14 @@ function Soups() {
   );
   return (
     <Card title={t("Soups")}>
-      <h3>{t("Between meals: clear, strained")}</h3>
-      {row(CLEAR)}
       <h3>{t("With a meal: thick, filling")}</h3>
-      {row(content.soups.filter((s) => !s.clear))}
+      {row(THICK)}
+      <h3>{t("Clear soups: only if very hungry")}</h3>
+      {row(CLEAR)}
       {soup && (
         <Sheet title={t(soup.name)} onClose={() => setSoup(null)}>
           <img className="dx-round" alt="" src={`${PIC}soup-${soup.id}.webp`} />
-          <p><b>{t(soup.clear ? "Drink it between meals" : "Have it with a meal, not in between")}</b></p>
+          <p><b>{t(soup.clear ? "Only if you are very hungry between meals. It is not a must." : "Have it with a meal, not in between")}</b></p>
           <p className="dx-small">{t(soup.needs)}</p>
           <ol className="dx-how">{soup.steps.map((x) => <li key={x}>{t(x)}</li>)}</ol>
           <details className="dx-cardpic">
