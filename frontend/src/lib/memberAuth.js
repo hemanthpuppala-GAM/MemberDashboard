@@ -62,7 +62,8 @@ export async function memberFetch(path, { method = "GET", body, auth = true } = 
   const headers = { Accept: "application/json" };
   const zone = timeZone();
   if (zone) headers["X-Timezone"] = zone;
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const isForm = body instanceof FormData; // photo uploads: the browser sets the content type itself
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   if (auth) {
     const token = getMemberToken();
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -71,7 +72,7 @@ export async function memberFetch(path, { method = "GET", body, auth = true } = 
   const res = await fetch(`${API_URL}${path}`, {
     method,
     headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
 
   const isJson = res.headers.get("content-type")?.includes("application/json");
@@ -84,6 +85,13 @@ export async function memberFetch(path, { method = "GET", body, auth = true } = 
     throw err;
   }
   return data;
+}
+
+/** A private picture as an object URL (an <img> cannot send the sign-in token). The caller revokes it. */
+async function memberImage(path) {
+  const res = await fetch(`${API_URL}${path}`, { headers: { Authorization: `Bearer ${getMemberToken()}` } });
+  if (!res.ok) throw new Error(`Request failed (${res.status})`);
+  return URL.createObjectURL(await res.blob());
 }
 
 export const memberAuthApi = {
@@ -125,6 +133,18 @@ export const memberAuthApi = {
   updateCity: (id, payload) => memberFetch(`/member/cities/${id}`, { method: "PUT", body: payload }),
   cityWhatsapp: (id, whatsapp_url) => memberFetch(`/member/cities/${id}/whatsapp`, { method: "PUT", body: { whatsapp_url } }),
   eventPeople: (id) => memberFetch(`/member/events/${id}/registrations`),
+
+  // The 41-day detox journey
+  detox: () => memberFetch("/member/detox"),
+  startDetox: (payload) => memberFetch("/member/detox", { method: "POST", body: payload }),
+  updateDetox: (payload) => memberFetch("/member/detox", { method: "PUT", body: payload }),
+  saveDetoxDay: (day, payload) => memberFetch(`/member/detox/days/${day}`, { method: "PUT", body: payload }),
+  detoxUnwell: () => memberFetch("/member/detox/unwell", { method: "POST" }),
+  resumeDetox: () => memberFetch("/member/detox/resume", { method: "POST" }),
+  addDetoxNote: (form) => memberFetch("/member/detox/notes", { method: "POST", body: form }),
+  deleteDetoxNote: (id) => memberFetch(`/member/detox/notes/${id}`, { method: "DELETE" }),
+  detoxPhoto: (id) => memberImage(`/member/detox/notes/${id}/photo`),
+  deleteDetox: () => memberFetch("/member/detox", { method: "DELETE" }),
 
   // Kids Meditation Circle — the parent's own household
   kids: () => memberFetch("/member/kids"),

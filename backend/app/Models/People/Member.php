@@ -4,6 +4,7 @@ namespace App\Models\People;
 
 use App\Models\Auth\User;
 use App\Models\Concerns\LogsActivity;
+use App\Models\Detox\DetoxJourney;
 use App\Models\Support\SupportAgent;
 use App\Models\Support\Ticket;
 use App\Services\People\MemberLinker;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -32,6 +34,8 @@ class Member extends Authenticatable
 
     protected static function booted(): void
     {
+        // Its photos live on disk, so a database cascade alone would leave them behind.
+        static::deleting(fn (Member $member) => $member->detoxJourney?->delete());
         static::creating(function (Member $member) {
             if (! $member->referral_code) {
                 do {
@@ -97,6 +101,11 @@ class Member extends Authenticatable
     public function journeys(): HasMany
     {
         return $this->hasMany(MemberJourney::class)->latest();
+    }
+
+    public function detoxJourney(): HasOne
+    {
+        return $this->hasOne(DetoxJourney::class);
     }
 
     public function practiceSessions(): HasMany

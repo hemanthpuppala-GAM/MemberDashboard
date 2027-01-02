@@ -7,7 +7,7 @@ use App\Models\Auth\Role;
 use Illuminate\Database\Seeder;
 
 /**
- * Seeds permissions + the four built-in roles, matching PERMISSION_GROUPS /
+ * Seeds permissions + the built-in roles, matching PERMISSION_GROUPS /
  * ROLES in frontend/src/admin/mock/mockData.js. Wildcard entries in that
  * mock ("cms.*", or "all" for super_admin) are expanded here into concrete
  * role_permissions rows — see BACKEND_DB_API_PLAN.md §5.
@@ -21,6 +21,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'users' => ['view', 'create', 'edit', 'delete'],
         'roles' => ['view', 'create', 'edit', 'delete'],
         'members' => ['view', 'edit', 'assign', 'delete'],
+        'detox' => ['view', 'edit'],
         'reports' => ['view'],
         'announcements' => ['view', 'create', 'edit', 'delete'],
         'broadcast' => ['view', 'create', 'edit', 'delete'],
@@ -45,7 +46,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'admin',
             'display_name' => 'Admin',
             'description' => 'All content + practitioner management. Cannot delete roles or other admins.',
-            'permissions' => ['cms.*', 'languages.*', 'translations.*', 'members.*', 'reports.view', 'announcements.*', 'broadcast.*', 'qrcode.*', 'settings.view', 'music.*', 'testimonials.*', 'contact_channels.*', 'donations.*', 'volunteers.*', 'registration_forms.*'],
+            'permissions' => ['cms.*', 'languages.*', 'translations.*', 'members.*', 'detox.*', 'reports.view', 'announcements.*', 'broadcast.*', 'qrcode.*', 'settings.view', 'music.*', 'testimonials.*', 'contact_channels.*', 'donations.*', 'volunteers.*', 'registration_forms.*'],
         ],
         [
             'name' => 'content_manager',
@@ -58,6 +59,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'display_name' => 'Practitioner',
             'description' => 'Own dashboard only: assigned members, journey notes, announcements.',
             'permissions' => ['members.view', 'members.edit'],
+        ],
+        [
+            'name' => 'detox_viewer',
+            'display_name' => 'Detox Viewer',
+            'description' => 'Sees the detox journeys page only. Cannot change anything; no phone numbers or notes.',
+            'permissions' => ['detox.view'],
         ],
     ];
 

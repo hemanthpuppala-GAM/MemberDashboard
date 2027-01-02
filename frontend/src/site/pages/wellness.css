@@ -118,3 +118,11 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+/* Recipe language switch */
+.gaw-site .wel-langs { display: inline-flex; border: 1px solid #b9aa8a; border-radius: 999px; padding: 3px; margin-top: 6px; }
+.gaw-site .wel-langs button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: none; color: #14241c; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.gaw-site .wel-langs [aria-pressed="true"] { background: #14241c; color: #f6f1e6; }
+.gaw-site .wel-recipes:is([lang="te"], [lang="kn"]) .wel-recipe-title { font-size: 22px; line-height: 1.35; }
+.gaw-site .wel-recipes:is([lang="te"], [lang="kn"]) .wel-recipe-head { font-size: 14px; letter-spacing: 0; }
+.gaw-site .wel-recipes:is([lang="te"], [lang="kn"]) .wel-recipe-sub { font-style: normal; font-size: 15px; }

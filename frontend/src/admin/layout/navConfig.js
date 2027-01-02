@@ -2,8 +2,9 @@ import {
   LayoutDashboard, FileText, Image, Inbox, UsersRound, UserCog, ShieldCheck,
   Megaphone, Radio, QrCode, BarChart3, Globe, Settings, Files, Phone, Landmark,
   Music2, MessageSquareQuote, HeartHandshake, ListChecks, CalendarClock, Timer,
-  ClipboardList, Headset, LifeBuoy, UserPlus, RefreshCw, Quote, Rocket, Baby, Sparkles,
+  ClipboardList, Headset, LifeBuoy, UserPlus, RefreshCw, Quote, Rocket, Baby, Sparkles, Leaf,
 } from "lucide-react";
+import { SHOW_DETOX } from "../../detox/access";
 
 /**
  * `permission` on a leaf item gates that link — see Sidebar.jsx, which hides
@@ -38,6 +39,7 @@ export const NAV = [
       { to: "/support", label: "Support desk", icon: LifeBuoy, permission: "members.view" },
       { to: "/admin/members", label: "Members", icon: UsersRound, permission: "members.view" },
       { to: "/admin/kids", label: "Kids Circle", icon: Baby, permission: "members.view" },
+      ...(SHOW_DETOX ? [{ to: "/admin/detox", label: "Detox journeys", icon: Leaf, permission: "detox.view" }] : []),
       { to: "/admin/membership-drives", label: "Membership drives", icon: UserPlus, permission: "members.view" },
       { to: "/admin/data-sync", label: "Data sync", icon: RefreshCw, permission: "members.view" },
       { to: "/admin/users", label: "Users", icon: UserCog, permission: "users.view" },
@@ -67,12 +69,13 @@ export const NAV = [
   { type: "link", to: "/admin/translations", icon: FileText, label: "Translations", permission: "translations.view" },
   { type: "link", to: "/admin/settings", icon: Settings, label: "Settings", permission: "settings.view" },
   // Open to every admin-panel user (no permission), by the team's choice.
-  { type: "link", to: "/admin/go-live", icon: Rocket, label: "Go live" },
+  { type: "link", to: "/admin/go-live", icon: Rocket, label: "Go live", notForViewers: true },
 ];
 
 export const BREADCRUMB_RULES = [
   { pattern: /^\/admin\/?$/, crumbs: () => ["Dashboard"] },
   { pattern: /^\/admin\/kids\/?$/, crumbs: () => ["People", "Kids Circle"] },
+  { pattern: /^\/admin\/detox\/?$/, crumbs: () => ["People", "Detox journeys"] },
   { pattern: /^\/admin\/cms\/pages\/new\/?$/, crumbs: () => ["CMS", "Pages", "New page"] },
   { pattern: /^\/admin\/cms\/pages\/([^/]+)\/copy\/?$/, crumbs: (m) => ["CMS", "Pages", m[1], "Page copy"] },
   { pattern: /^\/admin\/cms\/pages\/([^/]+)\/sections\/([^/]+)\/?$/, crumbs: (m) => ["CMS", "Pages", m[1], "Section"] },
