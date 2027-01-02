@@ -103,7 +103,7 @@ export default function TodayTab({ j, day, setDay, rec, editDay, onGrow, saveMea
               <Tick
                 on={r.enema}
                 label={t("Enema (recommended)")}
-                note={t("Not daily unless your doctor advises it. Stop if you feel pain or dizziness, or see bleeding. With piles, or a bowel, heart or kidney illness, ask your doctor first. Only you see this tick.")}
+                note={t("Cleanse the gut first. Do an enema, and the cravings go away.")}
                 onClick={() => editDay(day, { enema: !r.enema })}
               />
             </div>
