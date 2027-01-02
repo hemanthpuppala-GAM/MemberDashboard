@@ -81,6 +81,7 @@ use App\Http\Controllers\Api\Support\SupportAuthController;
 use App\Http\Controllers\Api\Support\SupportDashboardController;
 use App\Http\Controllers\Api\Support\TicketController as SupportTicketController;
 use App\Services\Auth\OAuthService;
+use App\Http\Middleware\BlockDetoxViewer;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -435,11 +436,11 @@ Route::prefix('v1')->group(function () {
         Route::middleware('permission:members.edit')->post('/kids/attendance', [KidsAdminController::class, 'attendance']);
 
         // ---- Detox journeys (never feelings, private notes, photos, letters or the enema tick) ----
-        Route::middleware('permission:members.view')->group(function () {
+        Route::middleware('permission:detox.view')->group(function () {
             Route::get('/detox', [DetoxAdminController::class, 'index']);
             Route::get('/detox/journeys/{journey}', [DetoxAdminController::class, 'show']);
         });
-        Route::middleware('permission:members.edit')->group(function () {
+        Route::middleware('permission:detox.edit')->group(function () {
             Route::put('/detox/whatsapp', [DetoxAdminController::class, 'whatsapp']);
             Route::post('/detox/groups', [DetoxAdminController::class, 'storeGroup']);
             Route::delete('/detox/groups/{group}', [DetoxAdminController::class, 'destroyGroup']);
@@ -546,12 +547,14 @@ Route::prefix('v1')->group(function () {
         });
 
         // ---- Settings ----
-        // Go live — open to every admin-panel user (no extra permission), by the team's choice.
-        Route::get('/go-live', [GoLiveController::class, 'show']);
-        Route::post('/go-live/schedule', [GoLiveController::class, 'schedule']);
-        Route::delete('/go-live/schedule', [GoLiveController::class, 'cancel']);
-        Route::post('/go-live/now', [GoLiveController::class, 'now']);
-        Route::post('/go-live/rollback', [GoLiveController::class, 'rollback']);
+        // Go live — open to every admin-panel user (no extra permission), by the team's choice; not to a Detox Viewer.
+        Route::middleware(BlockDetoxViewer::class)->group(function () {
+            Route::get('/go-live', [GoLiveController::class, 'show']);
+            Route::post('/go-live/schedule', [GoLiveController::class, 'schedule']);
+            Route::delete('/go-live/schedule', [GoLiveController::class, 'cancel']);
+            Route::post('/go-live/now', [GoLiveController::class, 'now']);
+            Route::post('/go-live/rollback', [GoLiveController::class, 'rollback']);
+        });
 
         Route::middleware('permission:settings.view')->get('/settings', [AdminSettingController::class, 'index']);
         Route::middleware('permission:settings.edit')->group(function () {

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Auth\Permission;
 use App\Models\Auth\Role;
 use App\Models\Auth\User;
 use App\Models\Detox\DetoxGroup;
@@ -202,5 +203,40 @@ class DetoxJourneyTest extends TestCase
         $this->travelTo('2027-01-07 06:00:00'); // day 5: days 2, 3, 4 empty
         $this->admin();
         $this->getJson('/api/v1/admin/detox')->assertJsonPath('journeys.0.quiet', 3)->assertJsonPath('journeys.0.marks', [4, 0, 0, 0, 0]);
+    }
+
+    public function test_a_detox_viewer_sees_the_numbers_and_nothing_else(): void
+    {
+        $this->member();
+        $this->start(['health' => ['diab'], 'doctor_ok' => true])->assertCreated();
+        $this->post('/api/v1/member/detox/notes', ['body' => 'SHAREDTEXT', 'shared' => '1'])->assertSuccessful();
+        $this->admin();
+        $this->putJson('/api/v1/admin/detox/whatsapp', ['whatsapp_link' => self::LINK])->assertOk();
+
+        $viewer = User::create(['name' => 'Viewer', 'email' => 'viewer@example.com', 'password' => 'secret-pass']);
+        $viewer->roles()->attach(Role::where('name', 'detox_viewer')->firstOrFail());
+        $this->assertSame(['detox.view'], array_values($viewer->permissionNames()));
+        Sanctum::actingAs($viewer);
+        $list = $this->getJson('/api/v1/admin/detox')->assertOk()->assertJsonPath('journeys.0.name', 'Anita')->assertJsonPath('journeys.0.phone', null)->assertJsonPath('journeys.0.doctor_advised', false)->assertJsonPath('whatsapp_link', null);
+        $id = $list->json('journeys.0.id');
+        $one = $this->getJson("/api/v1/admin/detox/journeys/{$id}")->assertOk()->assertJsonPath('notes', []);
+        foreach ([$list, $one] as $r) {
+            $this->assertStringNotContainsString('9000000001', $r->content());
+            $this->assertStringNotContainsString('SHAREDTEXT', $r->content());
+        }
+        $this->postJson("/api/v1/admin/detox/journeys/{$id}/contacted")->assertForbidden();
+        $this->postJson('/api/v1/admin/detox/groups', ['name' => 'X', 'starts_on' => '2027-02-01'])->assertForbidden();
+        $this->putJson('/api/v1/admin/detox/whatsapp', ['whatsapp_link' => ''])->assertForbidden();
+        $this->getJson('/api/v1/admin/members')->assertForbidden();
+        $this->getJson('/api/v1/admin/users')->assertForbidden();
+        $this->getJson('/api/v1/admin/go-live')->assertForbidden();
+        $this->postJson('/api/v1/admin/go-live/now')->assertForbidden();
+        $this->postJson('/api/v1/admin/go-live/rollback')->assertForbidden();
+
+        $manager = User::create(['name' => 'Manager', 'email' => 'manager@example.com', 'password' => 'secret-pass']);
+        $manager->roles()->attach(tap(Role::firstOrCreate(['name' => 'content_manager'], ['display_name' => 'Content Manager']), fn ($r) => $r->permissions()->attach(Permission::firstOrCreate(['name' => 'cms.view'], ['group' => 'cms']))));
+        Sanctum::actingAs($manager);
+        $this->getJson('/api/v1/admin/go-live')->assertOk(); // unchanged for the others
+        $this->getJson('/api/v1/admin/detox')->assertForbidden();
     }
 }

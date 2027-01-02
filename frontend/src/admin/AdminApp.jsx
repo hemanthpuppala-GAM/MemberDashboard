@@ -34,6 +34,7 @@ import QueryInboxPage from "./pages/people/QueryInboxPage";
 import KidsCirclePage from "./pages/kids/KidsCirclePage";
 import DetoxJourneysPage from "./pages/detox/DetoxJourneysPage";
 import { SHOW_DETOX } from "../detox/access";
+import { usePermissions } from "./usePermissions";
 import MitraAdminPage from "./pages/mitra/MitraAdminPage";
 import MembersListPage from "./pages/people/MembersListPage";
 import MemberProfilePage from "./pages/people/MemberProfilePage";
@@ -67,6 +68,16 @@ function guarded(permission, element) {
   return <PermissionRoute permission={permission}>{element}</PermissionRoute>;
 }
 
+/** Someone who may only view the detox journeys lands there, not on an empty dashboard. */
+function Home() {
+  const { onlyDetox } = usePermissions();
+  return SHOW_DETOX && onlyDetox ? <Navigate to="/admin/detox" replace /> : <DashboardPage />;
+}
+
+function NotForViewers({ children }) {
+  return usePermissions().onlyDetox ? <Navigate to="/admin" replace /> : children;
+}
+
 export default function AdminApp() {
   return (
     <AdminThemeProvider>
@@ -78,7 +89,7 @@ export default function AdminApp() {
 
             <Route element={<ProtectedRoute />}>
               <Route element={<AdminLayout />}>
-                <Route index element={<DashboardPage />} />
+                <Route index element={<Home />} />
 
                 <Route path="cms/pages" element={guarded("cms.view", <PagesListPage />)} />
                 <Route path="cms/pages/new" element={guarded("cms.create", <NewPageWizard />)} />
@@ -100,7 +111,7 @@ export default function AdminApp() {
 
                 <Route path="queries" element={guarded("members.view", <QueryInboxPage />)} />
                 <Route path="kids" element={guarded("members.view", <KidsCirclePage />)} />
-                {SHOW_DETOX && <Route path="detox" element={guarded("members.view", <DetoxJourneysPage />)} />}
+                {SHOW_DETOX && <Route path="detox" element={guarded("detox.view", <DetoxJourneysPage />)} />}
                 <Route path="members" element={guarded("members.view", <MembersListPage />)} />
                 <Route path="members/:id" element={guarded("members.view", <MemberProfilePage />)} />
                 <Route path="members/:id/journey" element={guarded("members.view", <MemberJourneyPage />)} />
@@ -110,7 +121,7 @@ export default function AdminApp() {
                 <Route path="membership-drives" element={guarded("members.view", <MembershipDrivesPage />)} />
                 <Route path="membership-drives/:id" element={guarded("members.view", <MembershipDrivePage />)} />
                 <Route path="data-sync" element={guarded("members.view", <DataSyncPage />)} />
-                <Route path="go-live" element={<GoLivePage />} />
+                <Route path="go-live" element={<NotForViewers><GoLivePage /></NotForViewers>} />
 
                 <Route path="announcements" element={guarded("announcements.view", <AnnouncementsPage />)} />
                 <Route path="broadcasts" element={guarded("broadcast.view", <BroadcastsPage />)} />

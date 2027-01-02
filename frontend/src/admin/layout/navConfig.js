@@ -39,7 +39,7 @@ export const NAV = [
       { to: "/support", label: "Support desk", icon: LifeBuoy, permission: "members.view" },
       { to: "/admin/members", label: "Members", icon: UsersRound, permission: "members.view" },
       { to: "/admin/kids", label: "Kids Circle", icon: Baby, permission: "members.view" },
-      ...(SHOW_DETOX ? [{ to: "/admin/detox", label: "Detox journeys", icon: Leaf, permission: "members.view" }] : []),
+      ...(SHOW_DETOX ? [{ to: "/admin/detox", label: "Detox journeys", icon: Leaf, permission: "detox.view" }] : []),
       { to: "/admin/membership-drives", label: "Membership drives", icon: UserPlus, permission: "members.view" },
       { to: "/admin/data-sync", label: "Data sync", icon: RefreshCw, permission: "members.view" },
       { to: "/admin/users", label: "Users", icon: UserCog, permission: "users.view" },
@@ -69,7 +69,7 @@ export const NAV = [
   { type: "link", to: "/admin/translations", icon: FileText, label: "Translations", permission: "translations.view" },
   { type: "link", to: "/admin/settings", icon: Settings, label: "Settings", permission: "settings.view" },
   // Open to every admin-panel user (no permission), by the team's choice.
-  { type: "link", to: "/admin/go-live", icon: Rocket, label: "Go live" },
+  { type: "link", to: "/admin/go-live", icon: Rocket, label: "Go live", notForViewers: true },
 ];
 
 export const BREADCRUMB_RULES = [

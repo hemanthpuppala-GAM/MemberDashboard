@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 /**
  * Admin → Detox journeys. Members are promised that the team sees only ticks, colours, shared notes, "doctor's advice
  * needed" and "I don't feel well": nothing here may return feelings, the enema tick, private notes, photos or the letter.
+ * Someone who may only view (detox.view) gets the numbers: no phone, shared notes, doctor's line or WhatsApp link.
  */
 class DetoxAdminController extends Controller
 {
@@ -24,7 +25,7 @@ class DetoxAdminController extends Controller
             ->where('completed_at', '>=', $all->min('starts_on')->subDay())->get(['member_id', 'completed_at'])->groupBy('member_id');
 
         return response()->json([
-            'whatsapp_link' => Setting::detoxWhatsapp(),
+            'whatsapp_link' => $this->mayEdit() ? Setting::detoxWhatsapp() : null,
             'groups' => DetoxGroup::withCount('journeys')->orderByDesc('starts_on')->get()
                 ->map(fn (DetoxGroup $g) => $g->only(['id', 'name']) + ['starts_on' => $g->starts_on->toDateString(), 'members' => $g->journeys_count]),
             'journeys' => $all->map(fn (DetoxJourney $j) => $this->row($j, $sits->get($j->member_id, collect())->pluck('completed_at')))->values(),
@@ -38,7 +39,7 @@ class DetoxAdminController extends Controller
         return response()->json($this->row($journey) + [
             'leaves' => $journey->days()->get()->map->toTeam(),
             'sat' => array_keys($journey->satDays()),
-            'notes' => $journey->notes()->where('shared', true)->get()->map->only(['day', 'body', 'created_at'])->values(),
+            'notes' => $this->mayEdit() ? $journey->notes()->where('shared', true)->get()->map->only(['day', 'body', 'created_at'])->values() : [],
         ]);
     }
 
@@ -75,6 +76,11 @@ class DetoxAdminController extends Controller
         return response()->json(null, 204);
     }
 
+    private function mayEdit(): bool
+    {
+        return (bool) request()->user()?->hasPermission('detox.edit');
+    }
+
     private function row(DetoxJourney $j, ?iterable $sits = null): array
     {
         $sat = $j->satDays($sits);
@@ -95,7 +101,7 @@ class DetoxAdminController extends Controller
             'id' => $j->id,
             'member_id' => $j->member_id,
             'name' => $j->member?->name,
-            'phone' => $j->member?->phone,
+            'phone' => $this->mayEdit() ? $j->member?->phone : null,
             'group' => $j->group?->name,
             'lang' => $j->lang,
             'state' => $j->state(),
@@ -103,7 +109,7 @@ class DetoxAdminController extends Controller
             'starts_on' => $j->starts_on->toDateString(),
             'marks' => array_values($marks),
             'quiet' => $j->state() === 'active' ? $quiet : 0,
-            'doctor_advised' => $j->doctor_advised,
+            'doctor_advised' => $this->mayEdit() && $j->doctor_advised,
             'unwell_day' => $j->unwell_day,
             'needs_call' => $j->unwell_at !== null && $j->contacted_at === null,
         ];

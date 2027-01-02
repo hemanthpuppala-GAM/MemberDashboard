@@ -37,7 +37,7 @@ export default function DetoxJourneysPage() {
   const [name, setName] = useState("");
   const [open, setOpen] = useState(null);
   const { can } = usePermissions();
-  const canEdit = can("members.edit");
+  const canEdit = can("detox.edit");
 
   const load = useCallback(() => api.detoxJourneys().then((d) => { setData(d); setError(""); }).catch((e) => setError(e.message)), []);
   useEffect(() => {
@@ -90,20 +90,20 @@ export default function DetoxJourneysPage() {
             <div key={j.id} className="dxa-row">
               <div>
                 <button type="button" className="dxa-name" onClick={() => setOpen(j)}>{j.name}</button>
-                <p className={j.needs_call ? "dxa-bad" : "dxa-muted"}>{j.needs_call ? `Felt unwell on day ${j.unwell_day}. Call first.` : `Quiet for ${j.quiet} days.`}</p>
+                <p className={j.needs_call ? "dxa-bad" : "dxa-muted"}>{j.needs_call ? `Felt unwell on day ${j.unwell_day}.${canEdit ? " Call first." : ""}` : `Quiet for ${j.quiet} days.`}</p>
               </div>
-              <Reach j={j} />
+              {canEdit && <Reach j={j} />}
               {j.needs_call && canEdit && <Button variant="secondary" size="sm" onClick={() => contacted(j)}>I have spoken to them</Button>}
             </div>
           ))}
         </Card>
         <div className="flex flex-col gap-5">
           <Groups groups={data.groups} canEdit={canEdit} onChange={load} />
-          <Whatsapp link={data.whatsapp_link} canEdit={canEdit} onChange={load} />
+          {canEdit && <Whatsapp link={data.whatsapp_link} onChange={load} />}
         </div>
       </div>
 
-      <Person key={open?.id} j={open} onClose={() => setOpen(null)} />
+      <Person key={open?.id} j={open} canEdit={canEdit} canProfile={can("members.view")} onClose={() => setOpen(null)} />
     </div>
   );
 }
@@ -204,7 +204,7 @@ function Groups({ groups, canEdit, onChange }) {
   );
 }
 
-function Whatsapp({ link, canEdit, onChange }) {
+function Whatsapp({ link, onChange }) {
   const [value, setValue] = useState(link ?? "");
   const [error, setError] = useState("");
   const save = (e) => {
@@ -215,15 +215,15 @@ function Whatsapp({ link, canEdit, onChange }) {
     <Card title="Detox WhatsApp group" description="Only members who passed the health check and started see this link.">
       <form onSubmit={save} className="flex flex-col gap-3">
         <Field label="Invite link" htmlFor="dxa-wa" error={error} hint="Starts with https://chat.whatsapp.com/. Leave it empty to hide the button.">
-          <TextInput id="dxa-wa" value={value} disabled={!canEdit} onChange={(e) => setValue(e.target.value)} />
+          <TextInput id="dxa-wa" value={value} onChange={(e) => setValue(e.target.value)} />
         </Field>
-        {canEdit && <div><Button type="submit">Save link</Button></div>}
+        <div><Button type="submit">Save link</Button></div>
       </form>
     </Card>
   );
 }
 
-function Person({ j, onClose }) {
+function Person({ j, canEdit, canProfile, onClose }) {
   const [full, setFull] = useState(null);
   const [error, setError] = useState("");
   const id = j?.id;
@@ -247,7 +247,7 @@ function Person({ j, onClose }) {
           {j.day > 0 && <p>Ticked {ticked(j)} of {j.day} days{j.quiet >= 3 ? `, quiet for ${j.quiet} days` : ""}.</p>}
           {j.doctor_advised && <p>Needed a doctor’s advice before starting.</p>}
           {j.unwell_day && <p className="dxa-bad">Felt unwell on day {j.unwell_day}.</p>}
-          {full && (
+          {full && canEdit && (
             <div>
               <b>Notes shared with the team</b>
               {!full.notes.length && <p className="dxa-muted">None yet.</p>}
@@ -256,8 +256,8 @@ function Person({ j, onClose }) {
           )}
           <p className="dxa-muted">Other notes, photos, daily feelings, the letter and the enema tick are private. The team cannot open them.</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Reach j={j} />
-            <Button as={Link} to={`/admin/members/${j.member_id}`} variant="ghost" size="sm">Member profile</Button>
+            {canEdit && <Reach j={j} />}
+            {canProfile && <Button as={Link} to={`/admin/members/${j.member_id}`} variant="ghost" size="sm">Member profile</Button>}
           </div>
         </div>
       )}

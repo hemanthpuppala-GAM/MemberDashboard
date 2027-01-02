@@ -14,3 +14,8 @@ export function hasAnyPermission(permissions, requiredList) {
   if (!requiredList?.length) return true;
   return requiredList.some((p) => hasPermission(permissions, p));
 }
+
+/** Someone who may only look at the detox journeys: no dashboard, no Go live. */
+export function onlyDetox(permissions) {
+  return permissions.length > 0 && permissions.every((p) => p.startsWith("detox."));
+}

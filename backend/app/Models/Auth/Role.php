@@ -14,7 +14,7 @@ class Role extends Model
 
     public const SUPER_ADMIN = 'super_admin';
 
-    public const SYSTEM_ROLES = ['super_admin', 'admin', 'content_manager', 'practitioner'];
+    public const SYSTEM_ROLES = ['super_admin', 'admin', 'content_manager', 'practitioner', 'detox_viewer'];
 
     public function getName(): string
     {

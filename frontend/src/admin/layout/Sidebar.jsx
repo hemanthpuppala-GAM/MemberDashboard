@@ -33,14 +33,14 @@ function NavItem({ to, end, icon: Icon, label, nested }) {
 export default function Sidebar({ onNavigate }) {
   const { pathname } = useLocation();
   const [openGroups, setOpenGroups] = useState(() => new Set(["cms", "people", "engage"]));
-  const { can } = usePermissions();
+  const { can, onlyDetox } = usePermissions();
 
   const visibleNav = useMemo(
     () =>
       NAV.map((entry) =>
         entry.type === "group" ? { ...entry, items: entry.items.filter((item) => can(item.permission)) } : entry
-      ).filter((entry) => (entry.type === "group" ? entry.items.length > 0 : can(entry.permission))),
-    [can]
+      ).filter((entry) => (entry.type === "group" ? entry.items.length > 0 : can(entry.permission) && !(onlyDetox && entry.notForViewers))),
+    [can, onlyDetox]
   );
 
   const toggleGroup = (key) =>
