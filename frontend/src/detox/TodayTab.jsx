@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import content from "./content.json";
+import { recipes } from "../site/content/wellness.json"; // the same three bowls as the website
 import { COLOURS, clockFace, face, hasAny, leaf, ruleCount, veins } from "./art";
 import { clockTime, showDate, useLang } from "./lang";
 import { Art, AutoTick, Card, MealTimes, Sheet, Tick } from "./ui";
@@ -116,6 +117,7 @@ export default function TodayTab({ j, day, setDay, rec, editDay, onGrow, saveMea
         </Card>
       )}
 
+      <Salads />
       <Soups />
 
       {open && (
@@ -186,6 +188,43 @@ function Clock({ meal }) {
         <small>{t("Meals at {a} and {b}, then a 16-hour fast", { a: clockTime(meal, lang), b: clockTime(meal + 8, lang) })}</small>
       </div>
     </div>
+  );
+}
+
+function Salads() {
+  const { t } = useLang();
+  const [n, setN] = useState(-1);
+  const r = recipes[n];
+  return (
+    <Card title={t("Salads")}>
+      <p className="dx-small">{t("One bowl at each meal. Tap one for the recipe.")}</p>
+      <div className="dx-soups">
+        {SALADS.map((name, i) => (
+          <button key={name} type="button" onClick={() => setN(i)}>
+            <img alt="" src={`${PIC}salad-${i + 1}.webp`} width="112" height="112" loading="lazy" />
+            {t(name)}
+          </button>
+        ))}
+      </div>
+      {r && (
+        <Sheet title={t(r.title)} onClose={() => setN(-1)}>
+          <img className="dx-round" alt="" src={`${PIC}salad-${n + 1}.webp`} />
+          <h3>{t("In the bowl")}</h3>
+          <ul className="dx-list">
+            {r.ingredients.map((x) => {
+              const [name, note] = t(x).split(" — ");
+              return <li key={x}><b>{name}</b>{note && <small><br />{note}</small>}</li>;
+            })}
+          </ul>
+          <h3>{t("Preparation")}</h3>
+          <ol className="dx-how">{r.steps.map((x) => <li key={x}>{t(x)}</li>)}</ol>
+          <details className="dx-cardpic">
+            <summary>{t("See the recipe card")}</summary>
+            <img alt={t(r.title)} src={`${import.meta.env.BASE_URL}site/${r.card}`} loading="lazy" />
+          </details>
+        </Sheet>
+      )}
+    </Card>
   );
 }
 

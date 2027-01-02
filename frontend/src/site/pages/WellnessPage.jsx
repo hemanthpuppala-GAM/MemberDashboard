@@ -8,6 +8,8 @@ import { siteAsset } from "../siteAssets";
 import "./wellness.css";
 import CmsExtraSections from "../cms/CmsExtraSections";
 import Chapters from "../chapters/Chapters";
+import recipesKn from "../../recipes/kn.json";
+import recipesTe from "../../recipes/te.json";
 
 const PAD = "clamp(20px,5vw,72px)";
 const SERIF = "'Cormorant Garamond',serif";
@@ -78,16 +80,19 @@ const splitNote = (line) => {
   return [name, rest.join(" — ")];
 };
 
-function RecipeCard({ r }) {
+/** Recipes can be read in three languages. A line changed in Admin shows in English until its translation is added in src/recipes. */
+const RECIPE_LANGS = [["en", "English", {}], ["te", "తెలుగు", recipesTe], ["kn", "ಕನ್ನಡ", recipesKn]];
+
+function RecipeCard({ r, t }) {
   return (
     <article className="wel-recipe">
       {r.image ? <img src={siteAsset(r.image)} alt={`Bowl of ${r.title}`} width="640" height="640" loading="lazy" className="wel-recipe-bowl" /> : null}
-      <h3 className="serif wel-recipe-title">{r.title}</h3>
-      {r.subtitle ? <p className="serif wel-recipe-sub">{r.subtitle}</p> : null}
-      <h4 className="wel-recipe-head">In the bowl</h4>
+      <h3 className="serif wel-recipe-title">{t(r.title)}</h3>
+      {r.subtitle ? <p className="serif wel-recipe-sub">{t(r.subtitle)}</p> : null}
+      <h4 className="wel-recipe-head">{t("In the bowl")}</h4>
       <ul className="wel-recipe-list">
         {(r.ingredients || []).map((line, i) => {
-          const [name, note] = splitNote(line);
+          const [name, note] = splitNote(t(line));
           return (
             <li key={i}>
               <strong>{name}</strong>
@@ -96,15 +101,15 @@ function RecipeCard({ r }) {
           );
         })}
       </ul>
-      <h4 className="wel-recipe-head">Preparation</h4>
+      <h4 className="wel-recipe-head">{t("Preparation")}</h4>
       <ol className="wel-recipe-steps">
         {(r.steps || []).map((step, i) => (
-          <li key={i}>{step}</li>
+          <li key={i}>{t(step)}</li>
         ))}
       </ol>
       {r.card ? (
         <a href={siteAsset(r.card)} target="_blank" rel="noopener noreferrer" className="wel-outline wel-recipe-card" aria-label={`Open the recipe card: ${r.title}`}>
-          Open recipe card
+          {t("Open recipe card")}
         </a>
       ) : null}
     </article>
@@ -118,6 +123,9 @@ export default function WellnessPage() {
   const { isMember } = useMemberBadge();
   const [tab, setTab] = useState(0);
   const tabRefs = useRef([]);
+  const [recipeLang, setRecipeLang] = useState("en");
+  const book = RECIPE_LANGS.find(([code]) => code === recipeLang)[2];
+  const rt = (line) => book[line] ?? line;
 
   const detox = c.detox || [];
   const ti = Math.min(tab, Math.max(0, detox.length - 1));
@@ -331,18 +339,23 @@ export default function WellnessPage() {
               content: (
                 <div style={{ maxWidth: 1240, width: "100%", margin: "0 auto", display: "flex", flexDirection: "column", gap: 24 }}>
                   <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, textAlign: "center" }}>
-                    <span style={KICKER}>
+                    <span style={recipeLang === "en" ? KICKER : { ...KICKER, letterSpacing: 0, fontSize: 14 }}>
                       <span aria-hidden="true" style={{ width: 18, height: 1, background: "#C9A24A" }} />
-                      {c.recipesEyebrow}
+                      {rt(c.recipesEyebrow)}
                     </span>
                     <h2 className="serif" style={{ margin: 0, fontWeight: 500, fontSize: "clamp(28px,3.4vw,46px)", lineHeight: 1.05, color: "#12201A" }}>
-                      {c.recipesTitle}
+                      {rt(c.recipesTitle)}
                     </h2>
-                    <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "#3A3128" }}>{c.recipesSub}</p>
+                    <p style={{ margin: 0, fontSize: 14.5, lineHeight: 1.6, color: "#3A3128" }}>{rt(c.recipesSub)}</p>
+                    <div className="wel-langs" role="group" aria-label="Recipe language">
+                      {RECIPE_LANGS.map(([code, name]) => (
+                        <button key={code} type="button" lang={code} aria-pressed={recipeLang === code} onClick={() => setRecipeLang(code)}>{name}</button>
+                      ))}
+                    </div>
                   </div>
-                  <div className="wel-recipes">
+                  <div className="wel-recipes" lang={recipeLang}>
                     {(c.recipes || []).map((r, i) => (
-                      <RecipeCard key={i} r={r} />
+                      <RecipeCard key={i} r={r} t={rt} />
                     ))}
                   </div>
                 </div>

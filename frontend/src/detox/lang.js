@@ -1,9 +1,11 @@
 import { createContext, useContext } from "react";
 import kn from "./kn.json";
 import te from "./te.json";
+import saladsKn from "../recipes/kn.json";
+import saladsTe from "../recipes/te.json";
 
 /** Text is written in English where it is used; te.json and kn.json hold the Telugu and Kannada for each line ({x} is filled in). */
-const BOOKS = { te, kn };
+const BOOKS = { te: { ...saladsTe, ...te }, kn: { ...saladsKn, ...kn } };
 export const LANGS = [["en", "English"], ["te", "తెలుగు"], ["kn", "ಕನ್ನಡ"]];
 /** Parts of the day: night, morning, afternoon, evening. */
 const PARTS = { te: ["రాత్రి", "ఉదయం", "మధ్యాహ్నం", "సాయంత్రం"], kn: ["ರಾತ್ರಿ", "ಬೆಳಿಗ್ಗೆ", "ಮಧ್ಯಾಹ್ನ", "ಸಂಜೆ"] };
