@@ -72,6 +72,18 @@ class DetoxJourneyTest extends TestCase
         $this->start()->assertStatus(409);
     }
 
+    public function test_a_member_picks_today_or_tomorrow(): void
+    {
+        $this->travelTo('2027-01-02 19:00:00'); // already 3 January in India
+        $this->member();
+        $this->start(['start' => 'yesterday'])->assertStatus(422);
+        $this->start(['start' => 'today'])->assertCreated()->assertJsonPath('journey.starts_on', '2027-01-03')
+            ->assertJsonPath('journey.state', 'active')->assertJsonPath('journey.day', 1);
+        $this->putJson('/api/v1/member/detox/days/1', self::DAY)->assertOk();
+        $this->member('b@example.com');
+        $this->start(['start' => 'tomorrow'])->assertCreated()->assertJsonPath('journey.starts_on', '2027-01-04')->assertJsonPath('journey.state', 'waiting');
+    }
+
     public function test_days_are_the_members_own_and_only_today_and_yesterday_change(): void
     {
         $m = $this->member();
