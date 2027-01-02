@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { memberAuthApi } from "../lib/memberAuth";
 import { blankDay, leaf } from "./art";
-import { showDate, useLang } from "./lang";
+import { isoDay, showDate, useLang } from "./lang";
 import { Art, MealTimes, Tick } from "./ui";
 
 /** [key, line, blocks] — "stop" cannot join, "doctor" needs a doctor's yes. The server checks the same rules. */
@@ -18,18 +18,15 @@ const HEALTH = [
 ];
 const TEAM_SEES = ["Your daily ticks and your tree", "That your doctor’s advice was needed", "When you ask for help or feel unwell", "Notes you choose to share"];
 const ONLY_YOU = ["Your other notes, photos and your letter", "How you feel each day", "The enema tick"];
-/** Today (0) or tomorrow (1) on the member's own calendar, as 2027-01-02. */
-const isoDay = (add) => {
-  const d = new Date();
-  d.setDate(d.getDate() + add);
-  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
-};
+/** How many days ahead day 1 may be. The server checks the same limit. */
+const AHEAD = 90;
 const SEED = `<svg viewBox="0 0 220 120" aria-hidden="true"><path d="M10 82Q110 52 210 82V118H10Z" fill="#6b4522"/><ellipse cx="110" cy="88" rx="13" ry="9" fill="#e8cf83" stroke="#7a5a17" stroke-width="2"/><path d="M110 80Q108 58 112 40" stroke="#4f8a3f" stroke-width="4" fill="none" stroke-linecap="round"/><g transform="translate(90 32) scale(.34) rotate(-20 50 9)">${leaf({ ...blankDay(1), colours: ["green"] })}</g></svg>`;
 
 export default function StartJourney({ groups, onStarted }) {
   const { t, lang } = useLang();
   const [step, setStep] = useState(0);
-  const [start, setStart] = useState(null); // a group's id, "today" or "tomorrow": the member picks, nothing is chosen for them
+  const [start, setStart] = useState(null); // a group's id, "today", "tomorrow" or "other": the member picks, nothing is chosen for them
+  const [date, setDate] = useState("");
   const [meal, setMeal] = useState(11);
   const [health, setHealth] = useState([]);
   const [doctorOk, setDoctorOk] = useState(false);
@@ -42,7 +39,9 @@ export default function StartJourney({ groups, onStarted }) {
     top.current?.closest("main")?.scrollTo(0, 0);
   }, [step]);
 
-  const days = [["today", t("Today"), isoDay(0)], ["tomorrow", t("Tomorrow"), isoDay(1)], ...groups.map((g) => [g.id, g.name, g.starts_on])];
+  const days = [["today", t("Today"), isoDay(0)], ["tomorrow", t("Tomorrow"), isoDay(1)], ...groups.map((g) => [g.id, g.name, g.starts_on]), ["other", t("Another day"), date]];
+  const startsOn = { today: isoDay(0), tomorrow: isoDay(1), other: date }[start];
+  const dayOk = typeof start === "number" || (startsOn >= isoDay(0) && startsOn <= isoDay(AHEAD));
   const has = (kind) => HEALTH.some(([k, , b]) => b === kind && health.includes(k));
   const stop = has("stop");
   const doctor = !stop && has("doctor");
@@ -55,7 +54,7 @@ export default function StartJourney({ groups, onStarted }) {
     setBusy(true);
     setError("");
     try {
-      onStarted(await memberAuthApi.startDetox({ ...(typeof start === "number" ? { group_id: start } : { start }), health, doctor_ok: doctorOk, consent, meal_hour: meal, lang, letter }));
+      onStarted(await memberAuthApi.startDetox({ ...(typeof start === "number" ? { group_id: start } : { starts_on: startsOn }), health, doctor_ok: doctorOk, consent, meal_hour: meal, lang, letter }));
     } catch (e) {
       setError(e.status === 422 || e.status === 409 ? e.message : t("Something went wrong. Please try again."));
       setBusy(false);
@@ -78,11 +77,17 @@ export default function StartJourney({ groups, onStarted }) {
             <p>{t("41 days. Each day grows one leaf, in the colours of the food you ate. Your tree will be yours alone.")}</p>
             <h3 id="dx-when">{t("When do you want to start?")}</h3>
             <div role="group" aria-labelledby="dx-when">
-              {days.map(([value, name, date]) => <Tick key={value} on={start === value} label={name} note={showDate(date, lang)} onClick={() => setStart(value)} />)}
+              {days.map(([value, name, on]) => <Tick key={value} on={start === value} label={name} note={on && showDate(on, lang)} onClick={() => setStart(value)} />)}
             </div>
+            {start === "other" && (
+              <label className="dx-label">
+                {t("Pick your day 1")}
+                <input type="date" value={date} min={isoDay(0)} max={isoDay(AHEAD)} onChange={(e) => setDate(e.target.value)} />
+              </label>
+            )}
             <h3>{t("My meal times")}</h3>
             <MealTimes hour={meal} onChange={setMeal} />
-            <button type="button" className="dx-btn dx-gap" disabled={!start} onClick={() => setStep(1)}>{t("Next")}</button>
+            <button type="button" className="dx-btn dx-gap" disabled={!dayOk} onClick={() => setStep(1)}>{t("Next")}</button>
           </>
         )}
         {step === 1 && (

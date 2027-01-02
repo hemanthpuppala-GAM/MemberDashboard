@@ -72,16 +72,20 @@ class DetoxJourneyTest extends TestCase
         $this->start()->assertStatus(409);
     }
 
-    public function test_a_member_picks_today_or_tomorrow(): void
+    public function test_a_member_picks_their_own_first_day(): void
     {
         $this->travelTo('2027-01-02 19:00:00'); // already 3 January in India
         $this->member();
-        $this->start(['start' => 'yesterday'])->assertStatus(422);
-        $this->start(['start' => 'today'])->assertCreated()->assertJsonPath('journey.starts_on', '2027-01-03')
+        foreach (['2027-01-02', '2027-04-04', 'soon'] as $wrong) {
+            $this->start(['starts_on' => $wrong])->assertStatus(422);
+        }
+        $this->start(['starts_on' => '2027-01-03'])->assertCreated()->assertJsonPath('journey.starts_on', '2027-01-03')
             ->assertJsonPath('journey.state', 'active')->assertJsonPath('journey.day', 1);
         $this->putJson('/api/v1/member/detox/days/1', self::DAY)->assertOk();
         $this->member('b@example.com');
-        $this->start(['start' => 'tomorrow'])->assertCreated()->assertJsonPath('journey.starts_on', '2027-01-04')->assertJsonPath('journey.state', 'waiting');
+        $this->start(['starts_on' => '2027-02-10'])->assertCreated()->assertJsonPath('journey.starts_on', '2027-02-10')->assertJsonPath('journey.state', 'waiting');
+        $this->travelTo('2027-02-10 06:00:00');
+        $this->getJson('/api/v1/member/detox')->assertJsonPath('journey.state', 'active')->assertJsonPath('journey.day', 1);
     }
 
     public function test_days_are_the_members_own_and_only_today_and_yesterday_change(): void

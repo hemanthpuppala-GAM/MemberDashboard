@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import content from "./content.json";
 import { recipes } from "../site/content/wellness.json"; // the same three bowls as the website
 import { COLOURS, clockFace, face, hasAny, leaf, ruleCount, veins } from "./art";
-import { clockTime, showDate, useLang } from "./lang";
+import { clockTime, isoDay, showDate, useLang } from "./lang";
 import { Art, AutoTick, Card, MealTimes, Sheet, Tick } from "./ui";
 
 const PIC = `${import.meta.env.BASE_URL}site/assets/detox/`;
@@ -41,6 +41,7 @@ export default function TodayTab({ j, day, setDay, rec, editDay, onGrow, saveMea
   const lit = veins(r).filter((x) => x === 1).length;
   const rules = ruleCount(r);
   const ph = phase(day);
+  const soon = j.starts_on <= isoDay(4); // a jar made weeks ahead would spoil
   const flip = (k) => editDay(day, { [k]: r[k] ? 0 : 1 });
   const ticks = [
     ["kanji", "Kanji", t("100–200 ml a day")],
@@ -56,8 +57,8 @@ export default function TodayTab({ j, day, setDay, rec, editDay, onGrow, saveMea
           <p>{t("Day 1 is {date}.", { date: showDate(j.starts_on, lang) })}</p>
           {!j.jar && (
             <>
-              <p className="dx-gap">{t("Kanji takes 2 to 4 days to get ready. Make your first jar now.")}</p>
-              <button type="button" className="dx-btn dx-gap" onClick={() => goTo("jar")}>{t("Make kanji")}</button>
+              <p className="dx-gap">{t(soon ? "Kanji takes 2 to 4 days to get ready. Make your first jar now." : "Kanji takes 2 to 4 days to get ready. Make your first jar 4 days before day 1.")}</p>
+              {soon && <button type="button" className="dx-btn dx-gap" onClick={() => goTo("jar")}>{t("Make kanji")}</button>}
             </>
           )}
         </Card>

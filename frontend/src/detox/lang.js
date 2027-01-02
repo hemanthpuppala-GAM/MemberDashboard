@@ -25,6 +25,13 @@ export function clockTime(hour, lang) {
   return `${parts[h < 4 || h >= (lang === "kn" ? 20 : 19) ? 0 : h < 12 ? 1 : h < 16 ? 2 : 3]} ${label}`;
 }
 
+/** So many days from today on the member's own calendar, as 2027-01-02. */
+export const isoDay = (add) => {
+  const d = new Date();
+  d.setDate(d.getDate() + add);
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+};
+
 export const showDate = (iso, lang) => new Date(`${iso}T12:00:00`).toLocaleDateString({ te: "te-IN", kn: "kn-IN" }[lang] ?? "en-GB", { weekday: "long", day: "numeric", month: "long" });
 
 export const LangContext = createContext({ lang: "en", t: translator("en") });
